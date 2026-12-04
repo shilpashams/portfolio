@@ -3,7 +3,6 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Projects from './components/Projects';
 import ExperiencePage from './components/ExperiencePage';
-import Skills from './components/Skills';
 import Footer from './components/Footer';
 import AdventuresOfDetail from './components/AdventuresOfDetail';
 import PredictiveAutoscaleDetail from './components/PredictiveAutoscaleDetail';
@@ -108,7 +107,6 @@ function App() {
       <Navbar />
       <Hero />
       <Projects onViewDetails={(title) => navigate(title)} />
-      <Skills />
       <Footer />
     </div>
   );
