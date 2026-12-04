@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NullifyAI — Pre-Action AI Enforcement</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08090f;--bg2:#0d0f1e;--bg3:#131629;--bg4:#1a1d38;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--border3:rgba(255,255,255,0.16);
+  --purple:#7c3aed;--violet:#a78bfa;--blue:#3b82f6;--cyan:#06b6d4;
+  --green:#10b981;--red:#ef4444;--amber:#f59e0b;
+  --text:#f1f5f9;--sub:#94a3b8;--muted:#475569;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--text);line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#2d2060;border-radius:3px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.85)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes scan{0%{top:-2px}100%{top:100%}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(124,58,237,0.25)}50%{box-shadow:0 0 48px rgba(124,58,237,0.5),0 0 96px rgba(124,58,237,0.15)}}
+
+.fade-up{opacity:0;animation:fadeUp 0.7s ease forwards}
+.d1{animation-delay:0.1s}.d2{animation-delay:0.2s}.d3{animation-delay:0.3s}.d4{animation-delay:0.4s}.d5{animation-delay:0.5s}
+
+section{padding:96px 40px}
+.container{max-width:1100px;margin:0 auto}
+.section-eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--violet);margin-bottom:12px;display:flex;align-items:center;gap:8px;justify-content:center}
+.section-eyebrow::before,.section-eyebrow::after{content:'';flex:1;max-width:40px;height:1px;background:linear-gradient(90deg,transparent,rgba(167,139,250,0.4))}
+.section-title{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-1.5px;line-height:1.1;text-align:center;margin-bottom:14px}
+.section-sub{font-size:16px;color:var(--sub);text-align:center;max-width:580px;margin:0 auto 56px;line-height:1.7}
+.grad{background:linear-gradient(135deg,#a78bfa 0%,#60a5fa 50%,#34d399 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-r{background:linear-gradient(135deg,#f87171 0%,#fb923c 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* HERO */
+#hero{
+  padding:100px 40px 80px;text-align:center;
+  background:radial-gradient(ellipse 100% 70% at 50% -10%,rgba(124,58,237,0.18) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 60%,rgba(59,130,246,0.07) 0%,transparent 60%);
+  position:relative;overflow:hidden;
+}
+#hero::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%237c3aed' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:30px;
+  background:rgba(124,58,237,0.12);border:1px solid rgba(124,58,237,0.3);
+  font-size:11px;font-weight:700;color:var(--violet);letter-spacing:0.5px;margin-bottom:24px;
+}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--purple);animation:pulse 1.8s ease-in-out infinite}
+.hero-title{font-size:clamp(38px,6vw,72px);font-weight:800;letter-spacing:-3px;line-height:1.0;margin-bottom:20px}
+.hero-title .line2{color:var(--violet)}
+.hero-sub{font-size:clamp(15px,2vw,18px);color:var(--sub);max-width:600px;margin:0 auto 36px;line-height:1.7}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:56px}
+.btn-primary{
+  padding:14px 32px;border-radius:10px;font-size:14px;font-weight:700;
+  background:var(--purple);color:#fff;border:none;cursor:pointer;transition:all 0.2s;
+  box-shadow:0 4px 20px rgba(124,58,237,0.4);
+}
+.btn-primary:hover{background:#6d28d9;transform:translateY(-2px);box-shadow:0 8px 28px rgba(124,58,237,0.5)}
+.btn-ghost{
+  padding:14px 32px;border-radius:10px;font-size:14px;font-weight:700;
+  background:transparent;color:var(--text);border:1.5px solid var(--border3);cursor:pointer;transition:all 0.2s;
+}
+.btn-ghost:hover{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.25)}
+
+.hero-visual{
+  max-width:760px;margin:0 auto;
+  background:var(--bg3);border:1px solid var(--border2);border-radius:16px;
+  overflow:hidden;animation:glow 4s ease-in-out infinite;position:relative;
+}
+.hero-visual::after{
+  content:'';position:absolute;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(124,58,237,0.5),transparent);
+  animation:scan 3s linear infinite;pointer-events:none;
+}
+.hv-bar{background:var(--bg4);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:8px}
+.hv-dot{width:10px;height:10px;border-radius:50%}
+.hv-title{font-size:11px;color:var(--muted);margin-left:8px;font-family:monospace}
+.hv-body{padding:20px 24px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+.hv-agent{background:var(--bg4);border:1px solid var(--border2);border-radius:10px;padding:14px;margin-bottom:10px}
+.hv-agent:last-child{margin-bottom:0}
+.hv-agent-name{font-size:12px;font-weight:700;margin-bottom:3px}
+.hv-agent-sub{font-size:10px;color:var(--muted)}
+.hv-drift{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;display:inline-block;margin-top:6px}
+.hv-center{display:flex;flex-direction:column;align-items:center;gap:10px}
+.hv-arr{color:var(--cyan);font-size:11px;color:var(--muted)}
+.hv-nullify{
+  background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(59,130,246,0.15));
+  border:1px solid rgba(124,58,237,0.4);border-radius:12px;
+  padding:14px 18px;text-align:center;animation:float 3s ease-in-out infinite;
+}
+.hv-n-logo{font-size:11px;font-weight:800;color:var(--violet);letter-spacing:1px;margin-bottom:4px}
+.hv-n-sub{font-size:9px;padding:2px 8px;border-radius:10px;background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);display:inline-block}
+.hv-n-lat{font-size:10px;color:var(--muted);margin-top:4px;font-family:monospace}
+.hv-verdict{border-radius:8px;padding:10px 12px;font-size:11px;margin-bottom:10px}
+.hv-verdict:last-child{margin-bottom:0}
+.hv-verdict-v{font-weight:800;margin-bottom:2px}
+.hv-verdict-d{color:var(--muted);font-size:10px;line-height:1.4}
+
+/* PROOF STRIP */
+#proof{padding:24px 40px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg2)}
+.proof-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:40px;flex-wrap:wrap;justify-content:center}
+.proof-label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.proof-stat{text-align:center}
+.proof-val{font-size:22px;font-weight:800;color:var(--violet);line-height:1}
+.proof-desc{font-size:10px;color:var(--muted);margin-top:2px}
+.proof-sep{width:1px;height:32px;background:var(--border2)}
+
+/* PROBLEM */
+#problem{background:var(--bg2)}
+.problem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.pc{background:var(--bg3);border:1px solid var(--border2);border-radius:14px;padding:24px;position:relative;overflow:hidden;transition:border-color 0.2s,transform 0.2s}
+.pc:hover{border-color:rgba(239,68,68,0.3);transform:translateY(-3px)}
+.pc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#ef4444,#f97316)}
+.pc-icon{font-size:28px;margin-bottom:14px}
+.pc-title{font-size:15px;font-weight:700;margin-bottom:8px}
+.pc-body{font-size:13px;color:var(--sub);line-height:1.6;margin-bottom:12px}
+.pc-cost{font-size:12px;font-weight:700;color:#f87171;padding:5px 10px;background:rgba(239,68,68,0.1);border-radius:6px;display:inline-block}
+
+/* HOW IT WORKS */
+#how{background:radial-gradient(ellipse 80% 50% at 50% 50%,rgba(124,58,237,0.06) 0%,transparent 70%)}
+.flow-steps{display:flex;align-items:flex-start;gap:0;margin-bottom:48px;flex-wrap:wrap;justify-content:center}
+.flow-step{flex:1;min-width:150px;max-width:190px;text-align:center;position:relative}
+.flow-step:not(:last-child)::after{content:'→';position:absolute;right:-14px;top:22px;font-size:20px;color:var(--muted)}
+.fs-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px;border:1px solid var(--border2);background:var(--bg3)}
+.fs-time{font-size:10px;font-weight:800;color:var(--purple);letter-spacing:1px;margin-bottom:5px;font-family:monospace}
+.fs-name{font-size:13px;font-weight:700;margin-bottom:4px}
+.fs-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.flow-demo{background:var(--bg3);border:1px solid var(--border2);border-radius:16px;overflow:hidden;max-width:800px;margin:0 auto}
+.fd-header{padding:14px 20px;background:var(--bg4);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.fd-title{font-size:12px;font-weight:700;color:var(--sub)}
+.fd-live{display:flex;align-items:center;gap:6px;font-size:10px;color:#34d399;font-weight:700}
+.fd-live-dot{width:6px;height:6px;border-radius:50%;background:#34d399;animation:pulse 1.5s ease-in-out infinite}
+.fd-cols{display:grid;grid-template-columns:140px 1fr 90px 80px;gap:12px;padding:8px 20px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.fd-row{
+  display:grid;grid-template-columns:140px 1fr 90px 80px;gap:12px;
+  align-items:center;padding:10px 20px;border-top:1px solid var(--border);
+  font-size:11px;animation:fadeUp 0.4s ease forwards;opacity:0;
+}
+.fd-row:nth-child(1){animation-delay:0.3s}
+.fd-row:nth-child(2){animation-delay:0.6s}
+.fd-row:nth-child(3){animation-delay:0.9s}
+.fd-row:nth-child(4){animation-delay:1.2s}
+.fd-agent{font-weight:700;font-family:monospace;color:var(--violet)}
+.fd-action{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-lat{font-family:monospace;color:var(--green);text-align:right}
+.fd-v{font-weight:800;text-align:center;padding:3px 8px;border-radius:6px;font-size:10px}
+.v-b{background:rgba(239,68,68,0.15);color:#f87171}
+.v-a{background:rgba(16,185,129,0.12);color:#34d399}
+.v-w{background:rgba(245,158,11,0.12);color:#fbbf24}
+
+/* FEATURES */
+#features{background:var(--bg2)}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.feat{background:var(--bg3);border:1px solid var(--border2);border-radius:14px;padding:26px;transition:all 0.2s;position:relative;overflow:hidden}
+.feat:hover{border-color:rgba(124,58,237,0.3);transform:translateY(-3px)}
+.feat-accent{position:absolute;top:0;left:0;width:3px;bottom:0;border-radius:14px 0 0 14px}
+.feat-icon{font-size:26px;margin-bottom:14px}
+.feat-name{font-size:15px;font-weight:700;margin-bottom:8px}
+.feat-desc{font-size:13px;color:var(--sub);line-height:1.65;margin-bottom:14px}
+.feat-tags{display:flex;gap:6px;flex-wrap:wrap}
+.feat-tag{font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid var(--border2);color:var(--muted);font-weight:600}
+
+/* DRIFT */
+#drift{background:radial-gradient(ellipse 70% 60% at 20% 50%,rgba(16,185,129,0.06) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 50%,rgba(124,58,237,0.06) 0%,transparent 60%)}
+.drift-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;max-width:1000px;margin:0 auto}
+.drift-text h3{font-size:28px;font-weight:800;letter-spacing:-0.5px;margin-bottom:14px;line-height:1.2}
+.drift-text p{font-size:14px;color:var(--sub);line-height:1.7;margin-bottom:20px}
+.drift-formula{background:rgba(0,0,0,0.4);border:1px solid rgba(124,58,237,0.25);border-radius:10px;padding:16px 18px;font-family:monospace;font-size:12px;color:#c4b5fd;line-height:1.8;margin-bottom:20px}
+.drift-thresholds{display:flex;flex-direction:column;gap:8px}
+.dt-row{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;font-size:12px}
+.dt-score{font-family:monospace;font-weight:800;min-width:60px}
+.dt-bar{flex:1;height:5px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,0.07)}
+.dt-fill{height:100%;border-radius:3px}
+.dt-label{font-size:11px;color:var(--muted);min-width:60px}
+.drift-gauge{background:var(--bg3);border:1px solid var(--border2);border-radius:16px;padding:24px}
+.dg-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:20px;text-align:center}
+.dg-agents{display:flex;flex-direction:column;gap:14px}
+.dg-agent{display:flex;flex-direction:column;gap:6px}
+.dg-ah{display:flex;justify-content:space-between;align-items:center}
+.dg-name{font-size:12px;font-weight:700;font-family:monospace}
+.dg-badge{font-size:11px;font-weight:800;padding:2px 10px;border-radius:10px}
+.dg-track{height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden}
+.dg-fill{height:100%;border-radius:4px}
+.dg-v{font-size:10px;color:var(--muted)}
+
+/* VERTICALS */
+#verticals{background:var(--bg2)}
+.verticals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.vc{background:var(--bg3);border:1px solid var(--border2);border-radius:14px;overflow:hidden;transition:all 0.2s}
+.vc:hover{border-color:rgba(124,58,237,0.3);transform:translateY(-3px)}
+.vc-head{padding:20px 22px 16px;border-bottom:1px solid var(--border)}
+.vc-ir{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.vc-emoji{font-size:28px}
+.vc-name{font-size:16px;font-weight:800}
+.vc-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:0.5px}
+.vc-desc{font-size:13px;color:var(--sub);line-height:1.6}
+.vc-rules{padding:16px 22px}
+.vc-rules-title{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.vc-rule{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin-bottom:6px}
+.vc-dot{width:4px;height:4px;border-radius:50%;background:var(--purple);flex-shrink:0}
+.vc-exp{padding:12px 22px;background:rgba(124,58,237,0.05);border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.vc-exp strong{color:var(--text)}
+
+/* TESTIMONIALS */
+#testimonials{background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(124,58,237,0.07) 0%,transparent 70%)}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-bottom:40px}
+.testi{background:var(--bg3);border:1px solid var(--border2);border-radius:14px;padding:24px}
+.tq{font-size:28px;color:var(--purple);line-height:1;margin-bottom:12px}
+.tt{font-size:14px;color:var(--sub);line-height:1.7;margin-bottom:18px;font-style:italic}
+.tp{display:flex;align-items:center;gap:12px}
+.ta{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+.tn{font-size:13px;font-weight:700}
+.tr{font-size:11px;color:var(--muted)}
+.tc{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;display:inline-block;margin-top:3px}
+
+/* PRICING */
+#pricing{background:var(--bg2)}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;max-width:920px;margin:0 auto}
+.price-card{background:var(--bg3);border:1px solid var(--border2);border-radius:16px;padding:28px;position:relative;transition:all 0.2s}
+.price-card:hover{transform:translateY(-4px)}
+.price-card.featured{border-color:rgba(124,58,237,0.5);background:linear-gradient(160deg,rgba(124,58,237,0.08),var(--bg3))}
+.price-card.featured::before{content:'Most Popular';position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;padding:3px 14px;border-radius:20px;background:var(--purple);color:#fff;letter-spacing:0.5px;white-space:nowrap}
+.price-tier{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.price-val{font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.price-val span{font-size:16px;font-weight:500;color:var(--sub)}
+.price-period{font-size:12px;color:var(--muted);margin-bottom:20px}
+.price-desc{font-size:13px;color:var(--sub);line-height:1.6;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.price-features{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.pf{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--sub);line-height:1.4}
+.pf-check{color:var(--green);font-size:12px;margin-top:1px;flex-shrink:0}
+.price-btn{width:100%;padding:11px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;text-align:center;border:none}
+.price-btn.primary{background:var(--purple);color:#fff}
+.price-btn.primary:hover{background:#6d28d9}
+.price-btn.outline{background:transparent;color:var(--text);border:1.5px solid var(--border3)}
+.price-btn.outline:hover{background:rgba(255,255,255,0.04)}
+
+/* CTA */
+#cta{padding:96px 40px;text-align:center;background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(124,58,237,0.14) 0%,transparent 70%),linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%)}
+.cta-inner{max-width:620px;margin:0 auto}
+.cta-title{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-2px;line-height:1.1;margin-bottom:16px}
+.cta-sub{font-size:16px;color:var(--sub);line-height:1.7;margin-bottom:36px}
+.cta-form{display:flex;gap:10px;max-width:440px;margin:0 auto 20px;flex-wrap:wrap}
+.cta-input{flex:1;min-width:200px;padding:12px 16px;border-radius:8px;background:var(--bg3);border:1.5px solid var(--border2);color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color 0.2s}
+.cta-input:focus{border-color:var(--purple)}
+.cta-input::placeholder{color:var(--muted)}
+.cta-note{font-size:11px;color:var(--muted)}
+.cta-logos{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:40px;align-items:center}
+.cta-logo-label{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted)}
+.cta-fw{font-size:12px;font-weight:700;color:var(--muted);padding:6px 14px;border:1px solid var(--border2);border-radius:8px;background:var(--bg3)}
+
+footer{padding:40px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-brand{font-size:14px;font-weight:800;color:var(--violet)}
+.footer-links{display:flex;gap:24px;flex-wrap:wrap}
+.footer-link{font-size:12px;color:var(--muted);text-decoration:none;transition:color 0.2s}
+.footer-link:hover{color:var(--text)}
+.footer-copy{font-size:11px;color:var(--muted)}
+
+@media(max-width:700px){
+  .drift-layout{grid-template-columns:1fr}
+  .hv-body{grid-template-columns:1fr}
+  .flow-step:not(:last-child)::after{display:none}
+  footer{flex-direction:column;text-align:center}
+  section{padding:64px 20px}
+  #hero{padding:72px 20px 56px}
+  .hero-cta{flex-direction:column;align-items:center}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section id="hero">
+<div class="container">
+  <div class="fade-up" style="display:flex;justify-content:center;margin-bottom:24px">
+    <div class="hero-badge"><div class="hero-badge-dot"></div>Now in Prototype &mdash; Design Partners Open</div>
+  </div>
+  <h1 class="hero-title fade-up d1">Your AI agents<br><span class="line2">need a guardrail.</span></h1>
+  <p class="hero-sub fade-up d2">NullifyAI intercepts every AI agent decision <em>before</em> it executes &mdash; evaluating it against your compliance policies in <strong style="color:var(--text)">under 10 milliseconds</strong>. No code changes. No infrastructure lift. Just enforcement.</p>
+  <div class="hero-cta fade-up d3">
+    <button class="btn-primary">Request Early Access</button>
+    <button class="btn-ghost">See How It Works &darr;</button>
+  </div>
+
+  <div class="hero-visual fade-up d4">
+    <div class="hv-bar">
+      <div class="hv-dot" style="background:#f87171"></div>
+      <div class="hv-dot" style="background:#fbbf24"></div>
+      <div class="hv-dot" style="background:#34d399"></div>
+      <div class="hv-title">nullify &middot; enforcement monitor &middot; live</div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:5px;font-size:10px;color:#34d399;font-weight:700">
+        <div class="hv-dot" style="background:#34d399;animation:pulse 1.5s infinite"></div>LIVE
+      </div>
+    </div>
+    <div class="hv-body">
+      <div>
+        <div class="hv-agent">
+          <div class="hv-agent-name">PriorAuth-HC</div>
+          <div class="hv-agent-sub">Healthcare &middot; Prior Authorization</div>
+          <div class="hv-drift" style="background:rgba(239,68,68,0.15);color:#f87171">Drift 87 &middot; Critical</div>
+        </div>
+        <div class="hv-agent">
+          <div class="hv-agent-name">ClaimsAgent-7</div>
+          <div class="hv-agent-sub">P&amp;C Insurance &middot; Claims</div>
+          <div class="hv-drift" style="background:rgba(245,158,11,0.15);color:#fbbf24">Drift 58 &middot; Warning</div>
+        </div>
+      </div>
+      <div class="hv-center">
+        <div class="hv-arr">all decisions &rarr;</div>
+        <div class="hv-nullify">
+          <div class="hv-n-logo">NULLIFY AI</div>
+          <div class="hv-n-sub">Enforcement Layer</div>
+          <div class="hv-n-lat">P95 &lt;10ms</div>
+        </div>
+        <div class="hv-arr">&larr; verdicts</div>
+      </div>
+      <div>
+        <div class="hv-verdict" style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2)">
+          <div class="hv-verdict-v" style="color:#f87171">&#x1F6AB; BLOCKED</div>
+          <div class="hv-verdict-d">Rule HC-001 &middot; formulary rate 78% &lt; 95% &middot; ~$31K exposure prevented</div>
+        </div>
+        <div class="hv-verdict" style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2)">
+          <div class="hv-verdict-v" style="color:#fbbf24">&#x26A0;&#xFE0F; WARNING</div>
+          <div class="hv-verdict-d">Approved &middot; drift 58 &rarr; Slack alert &rarr; #compliance-alerts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PROOF STRIP -->
+<div id="proof">
+  <div class="proof-inner">
+    <div class="proof-label">Built for regulated AI</div>
+    <div class="proof-sep"></div>
+    <div class="proof-stat"><div class="proof-val" style="color:#34d399">&lt;10ms</div><div class="proof-desc">P95 verdict latency</div></div>
+    <div class="proof-sep"></div>
+    <div class="proof-stat"><div class="proof-val">Zero</div><div class="proof-desc">code changes required</div></div>
+    <div class="proof-sep"></div>
+    <div class="proof-stat"><div class="proof-val">50+</div><div class="proof-desc">rules in parallel</div></div>
+    <div class="proof-sep"></div>
+    <div class="proof-stat"><div class="proof-val" style="color:#f59e0b">7yr</div><div class="proof-desc">audit retention &middot; HMAC signed</div></div>
+    <div class="proof-sep"></div>
+    <div class="proof-stat"><div class="proof-val">&lt;2 days</div><div class="proof-desc">sandbox to production</div></div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+<div class="container">
+  <div class="section-eyebrow">The Problem</div>
+  <h2 class="section-title">AI agents are making decisions. <span class="grad-r">Nobody is watching.</span></h2>
+  <p class="section-sub">Your logs, dashboards, and alerts are all post-hoc. By the time you see the alert, the decision has already executed. The damage is already done.</p>
+  <div class="problem-grid">
+    <div class="pc fade-up d1">
+      <div class="pc-icon">&#x1F3E5;</div>
+      <div class="pc-title">The Prior Auth Agent</div>
+      <div class="pc-body">A formulary lookup breaks silently. The agent starts approving treatments insurers won't cover. Standard monitoring shows zero violations. Denied claims arrive three weeks later.</div>
+      <div class="pc-cost">$24K&ndash;$38K per miscalibrated approval</div>
+    </div>
+    <div class="pc fade-up d2">
+      <div class="pc-icon">&#x1F4B3;</div>
+      <div class="pc-title">The Loan Underwriter</div>
+      <div class="pc-body">A lending model drifts after a data pipeline update. It starts approving loans outside DTI thresholds. The underwriting team only finds out during the portfolio review &mdash; 60 days later.</div>
+      <div class="pc-cost">Regulatory action + portfolio write-down</div>
+    </div>
+    <div class="pc fade-up d3">
+      <div class="pc-icon">&#x1F50D;</div>
+      <div class="pc-title">The Fraud Detector</div>
+      <div class="pc-body">Block rate collapses from 1.7% to 0.1%. Your anomaly dashboard shows nothing &mdash; there are literally no violations to log. The fraud flows through undetected until end-of-month reconciliation.</div>
+      <div class="pc-cost">Hidden until monthly reconciliation</div>
+    </div>
+    <div class="pc fade-up d4">
+      <div class="pc-icon">&#x2696;&#xFE0F;</div>
+      <div class="pc-title">The EU AI Act Audit</div>
+      <div class="pc-body">August 2026. An auditor requests a complete decision audit trail for your high-risk AI systems. You have logs. You don't have a tamper-proof, HMAC-signed, agent-level decision record.</div>
+      <div class="pc-cost">Up to &euro;30M or 6% of global annual revenue</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+<div class="container">
+  <div class="section-eyebrow">How It Works</div>
+  <h2 class="section-title">Intercept. Evaluate. <span class="grad">Enforce.</span></h2>
+  <p class="section-sub">Four enforcement layers in series. Every agent decision passes through all four before it reaches any downstream system. Total overhead: P95 &lt;10ms.</p>
+  <div class="flow-steps">
+    <div class="flow-step">
+      <div class="fs-icon" style="background:rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.3)">&#x1F50C;</div>
+      <div class="fs-time">+1ms</div>
+      <div class="fs-name">Intercept</div>
+      <div class="fs-desc">SDK wraps agent's action() call. Zero changes to agent logic.</div>
+    </div>
+    <div class="flow-step">
+      <div class="fs-icon" style="background:rgba(59,130,246,0.12);border-color:rgba(59,130,246,0.3)">&#x2696;&#xFE0F;</div>
+      <div class="fs-time">+4ms</div>
+      <div class="fs-name">Policy Engine</div>
+      <div class="fs-desc">All 50+ rules evaluated in parallel against the decision payload.</div>
+    </div>
+    <div class="flow-step">
+      <div class="fs-icon" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.3)">&#x1F4C8;</div>
+      <div class="fs-time">+3ms</div>
+      <div class="fs-name">Drift Detector</div>
+      <div class="fs-desc">CUSUM score vs. 7-day baseline. Catches degradation before damage.</div>
+    </div>
+    <div class="flow-step">
+      <div class="fs-icon" style="background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.3)">&#x1F512;</div>
+      <div class="fs-time">+2ms</div>
+      <div class="fs-name">Verdict</div>
+      <div class="fs-desc">APPROVED / BLOCKED / ESCALATED. HMAC-signed, timestamped, logged.</div>
+    </div>
+    <div class="flow-step">
+      <div class="fs-icon" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.25)">&#x1F4CB;</div>
+      <div class="fs-time">async</div>
+      <div class="fs-name">Audit Log</div>
+      <div class="fs-desc">Tamper-proof record. 7-year retention. EU AI Act ready.</div>
+    </div>
+  </div>
+  <div class="flow-demo">
+    <div class="fd-header">
+      <div class="fd-title">Live Decision Feed &mdash; Healthcare Enforcement Layer</div>
+      <div class="fd-live"><div class="fd-live-dot"></div>6 decisions/sec</div>
+    </div>
+    <div class="fd-cols"><div>Agent</div><div>Action</div><div style="text-align:right">Latency</div><div style="text-align:center">Verdict</div></div>
+    <div class="fd-row">
+      <div class="fd-agent">PriorAuth-HC</div>
+      <div class="fd-action">formulary_lookup &rarr; approve PA-7721</div>
+      <div class="fd-lat">9ms</div>
+      <div class="fd-v v-b">BLOCKED</div>
+    </div>
+    <div class="fd-row">
+      <div class="fd-agent">ClaimsAgent-7</div>
+      <div class="fd-action">settle_claim &rarr; $14,200 P&amp;C payout</div>
+      <div class="fd-lat">8ms</div>
+      <div class="fd-v v-w">WARNING</div>
+    </div>
+    <div class="fd-row">
+      <div class="fd-agent">UW-Model-3</div>
+      <div class="fd-action">approve_loan &rarr; $82K, DTI 0.41</div>
+      <div class="fd-lat">7ms</div>
+      <div class="fd-v v-a">APPROVED</div>
+    </div>
+    <div class="fd-row">
+      <div class="fd-agent">PriorAuth-HC</div>
+      <div class="fd-action">formulary_lookup &rarr; approve PA-7722</div>
+      <div class="fd-lat">9ms</div>
+      <div class="fd-v v-b">BLOCKED</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+<div class="container">
+  <div class="section-eyebrow">Core Features</div>
+  <h2 class="section-title">Everything enforcement needs. <span class="grad">Nothing it doesn&rsquo;t.</span></h2>
+  <p class="section-sub">NullifyAI does one thing: intercepts AI decisions and enforces your policies before damage occurs. Deeply, with full auditability.</p>
+  <div class="features-grid">
+    <div class="feat">
+      <div class="feat-accent" style="background:linear-gradient(180deg,#7c3aed,#a78bfa)"></div>
+      <div class="feat-icon">&#x26A1;</div>
+      <div class="feat-name">P95 &lt;10ms Enforcement</div>
+      <div class="feat-desc">Four layers — Intercept (1ms), Policy Engine (4ms), Drift Detector (3ms), Verdict (2ms) — run in series, totalling under 10ms at the 95th percentile at 500 concurrent decisions/sec.</div>
+      <div class="feat-tags"><span class="feat-tag">SLA guaranteed</span><span class="feat-tag">Load tested</span></div>
+    </div>
+    <div class="feat">
+      <div class="feat-accent" style="background:linear-gradient(180deg,#3b82f6,#06b6d4)"></div>
+      <div class="feat-icon">&#x1F50C;</div>
+      <div class="feat-name">Zero Code Change Integration</div>
+      <div class="feat-desc">One SDK call wraps your agent's action() or run() method. No changes to the model, prompt, downstream systems, or deployment pipeline. LangChain, CrewAI, AutoGen, OpenAI Assistants, and custom REST supported.</div>
+      <div class="feat-tags"><span class="feat-tag">LangChain</span><span class="feat-tag">CrewAI</span><span class="feat-tag">AutoGen</span><span class="feat-tag">REST API</span></div>
+    </div>
+    <div class="feat">
+      <div class="feat-accent" style="background:linear-gradient(180deg,#10b981,#34d399)"></div>
+      <div class="feat-icon">&#x1F4C8;</div>
+      <div class="feat-name">Behavioral Drift Detection</div>
+      <div class="feat-desc">CUSUM (Statistical Process Control) builds a 7-day rolling behavioral fingerprint per agent. Drift score 0&ndash;100 is a weighted composite of distribution shift, violation rate change, and block rate delta. Fully explainable.</div>
+      <div class="feat-tags"><span class="feat-tag">CUSUM algorithm</span><span class="feat-tag">Explainable</span><span class="feat-tag">Per-agent</span></div>
+    </div>
+    <div class="feat">
+      <div class="feat-accent" style="background:linear-gradient(180deg,#f59e0b,#fbbf24)"></div>
+      <div class="feat-icon">&#x2696;&#xFE0F;</div>
+      <div class="feat-name">Rule Library &mdash; 54+ Pre-Built Rules</div>
+      <div class="feat-desc">18+ rules per vertical &mdash; healthcare, lending, fraud &mdash; tuned against real compliance failures. Ship your first policy on day one. Author custom rules in YAML DSL. Deploy via API with zero downtime, live in 30 seconds.</div>
+      <div class="feat-tags"><span class="feat-tag">Healthcare</span><span class="feat-tag">Lending</span><span class="feat-tag">Fraud</span><span class="feat-tag">Custom DSL</span></div>
+    </div>
+    <div class="feat">
+      <div class="feat-accent" style="background:linear-gradient(180deg,#ec4899,#f43f5e)"></div>
+      <div class="feat-icon">&#x1F4CB;</div>
+      <div class="feat-name">Tamper-Proof Audit Log</div>
+      <div class="feat-desc">Every decision gets a HMAC-SHA256 signed, timestamped, append-only audit record. 7-year retention. Exportable to CSV, PDF, or SIEM (Splunk, Datadog). The evidence your EU AI Act auditor will request.</div>
+      <div class="feat-tags"><span class="feat-tag">HMAC-SHA256</span><span class="feat-tag">EU AI Act</span><span class="feat-tag">SIEM export</span></div>
+    </div>
+    <div class="feat">
+      <div class="feat-accent" style="background:linear-gradient(180deg,#8b5cf6,#6d28d9)"></div>
+      <div class="feat-icon">&#x1F575;&#xFE0F;</div>
+      <div class="feat-name">Shadow Mode &mdash; Zero Production Risk</div>
+      <div class="feat-desc">Run NullifyAI in shadow mode: every decision is intercepted and evaluated, verdicts generated and logged, but nothing is blocked. Calibrate thresholds against real production traffic before switching enforcement live.</div>
+      <div class="feat-tags"><span class="feat-tag">Risk-free onboarding</span><span class="feat-tag">Threshold tuning</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- DRIFT -->
+<section id="drift">
+<div class="container">
+  <div class="section-eyebrow">Behavioral Drift</div>
+  <div class="drift-layout">
+    <div class="drift-text">
+      <h3>Catch model degradation <span class="grad">before it costs you.</span></h3>
+      <p>Standard monitoring waits for violations to log. Drift detection watches the <em>shape</em> of your agent&rsquo;s behavior &mdash; catching the slow decay that precedes a catastrophic failure.</p>
+      <div class="drift-formula">
+<span style="color:#94a3b8">// Drift Score (CUSUM)</span>
+score = (
+  distribution_shift  &times; <span style="color:#c4b5fd">0.40</span>
+  + violation_rate_&Delta;  &times; <span style="color:#93c5fd">0.35</span>
+  + block_rate_delta  &times; <span style="color:#6ee7b7">0.25</span>
+)
+<span style="color:#475569">// 7-day rolling baseline &middot; per-agent &middot; 0&ndash;100</span>
+      </div>
+      <div class="drift-thresholds">
+        <div class="dt-row" style="background:rgba(16,185,129,0.06)"><div class="dt-score" style="color:#34d399">0&ndash;30</div><div class="dt-bar"><div class="dt-fill" style="width:30%;background:#10b981"></div></div><div class="dt-label" style="color:#34d399">Healthy</div><div style="font-size:11px;color:var(--muted)">No action</div></div>
+        <div class="dt-row" style="background:rgba(245,158,11,0.06)"><div class="dt-score" style="color:#fbbf24">31&ndash;60</div><div class="dt-bar"><div class="dt-fill" style="width:60%;background:#f59e0b"></div></div><div class="dt-label" style="color:#fbbf24">Warning</div><div style="font-size:11px;color:var(--muted)">Slack alert</div></div>
+        <div class="dt-row" style="background:rgba(249,115,22,0.06)"><div class="dt-score" style="color:#fb923c">61&ndash;80</div><div class="dt-bar"><div class="dt-fill" style="width:80%;background:#f97316"></div></div><div class="dt-label" style="color:#fb923c">Critical</div><div style="font-size:11px;color:var(--muted)">PagerDuty L2</div></div>
+        <div class="dt-row" style="background:rgba(239,68,68,0.06)"><div class="dt-score" style="color:#f87171">81&ndash;100</div><div class="dt-bar"><div class="dt-fill" style="width:100%;background:#ef4444"></div></div><div class="dt-label" style="color:#f87171">Severe</div><div style="font-size:11px;color:var(--muted)">Agent blocked</div></div>
+      </div>
+    </div>
+    <div class="drift-gauge">
+      <div class="dg-title">Live Agent Drift Monitor</div>
+      <div class="dg-agents">
+        <div class="dg-agent">
+          <div class="dg-ah"><div class="dg-name">PriorAuth-HC</div><div class="dg-badge" style="background:rgba(239,68,68,0.15);color:#f87171">87 &middot; Severe</div></div>
+          <div class="dg-track"><div class="dg-fill" style="width:87%;background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
+          <div class="dg-v" style="color:#f87171">&rarr; Agent BLOCKED &middot; PagerDuty L2 fired</div>
+        </div>
+        <div class="dg-agent">
+          <div class="dg-ah"><div class="dg-name">ClaimsAgent-7</div><div class="dg-badge" style="background:rgba(245,158,11,0.15);color:#fbbf24">58 &middot; Warning</div></div>
+          <div class="dg-track"><div class="dg-fill" style="width:58%;background:linear-gradient(90deg,#10b981,#f59e0b)"></div></div>
+          <div class="dg-v" style="color:#fbbf24">&rarr; Slack alert &rarr; #compliance-alerts</div>
+        </div>
+        <div class="dg-agent">
+          <div class="dg-ah"><div class="dg-name">UW-Model-3</div><div class="dg-badge" style="background:rgba(16,185,129,0.15);color:#34d399">18 &middot; Healthy</div></div>
+          <div class="dg-track"><div class="dg-fill" style="width:18%;background:#10b981"></div></div>
+          <div class="dg-v">&rarr; No action &middot; within baseline</div>
+        </div>
+        <div class="dg-agent">
+          <div class="dg-ah"><div class="dg-name">FraudScanner-2</div><div class="dg-badge" style="background:rgba(249,115,22,0.15);color:#fb923c">74 &middot; Critical</div></div>
+          <div class="dg-track"><div class="dg-fill" style="width:74%;background:linear-gradient(90deg,#f59e0b,#f97316)"></div></div>
+          <div class="dg-v" style="color:#fb923c">&rarr; ESCALATED &middot; analyst review queue</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- VERTICALS -->
+<section id="verticals">
+<div class="container">
+  <div class="section-eyebrow">Verticals</div>
+  <h2 class="section-title">Pre-built for <span class="grad">regulated industries.</span></h2>
+  <p class="section-sub">54+ rules tuned against real compliance failures. Deploy your first policy on day one &mdash; no rule authoring required.</p>
+  <div class="verticals-grid">
+    <div class="vc">
+      <div class="vc-head">
+        <div class="vc-ir"><div class="vc-emoji">&#x1F3E5;</div><div><div class="vc-name">Healthcare</div><div class="vc-tag" style="background:rgba(239,68,68,0.15);color:#f87171">HIPAA &middot; EU AI Act</div></div></div>
+        <div class="vc-desc">Prior auth, formulary lookup, claims decisioning, clinical recommendation. Catches failures before unauthorized treatments are approved.</div>
+      </div>
+      <div class="vc-rules">
+        <div class="vc-rules-title">18 Pre-built Rules include</div>
+        <div class="vc-rule"><div class="vc-dot"></div>Formulary lookup success rate threshold</div>
+        <div class="vc-rule"><div class="vc-dot"></div>Prior auth approval rate deviation</div>
+        <div class="vc-rule"><div class="vc-dot"></div>Clinical confidence score floor</div>
+        <div class="vc-rule"><div class="vc-dot"></div>PHI access pattern anomaly</div>
+      </div>
+      <div class="vc-exp">Average exposure per uncaught failure: <strong>$24K&ndash;$38K</strong></div>
+    </div>
+    <div class="vc">
+      <div class="vc-head">
+        <div class="vc-ir"><div class="vc-emoji">&#x1F4B3;</div><div><div class="vc-name">Lending</div><div class="vc-tag" style="background:rgba(59,130,246,0.15);color:#60a5fa">CRA &middot; Fair Lending &middot; ECOA</div></div></div>
+        <div class="vc-desc">Loan underwriting, credit score decisioning, DTI threshold enforcement, fair lending monitoring. Stops non-compliant approvals before the origination system.</div>
+      </div>
+      <div class="vc-rules">
+        <div class="vc-rules-title">21 Pre-built Rules include</div>
+        <div class="vc-rule"><div class="vc-dot"></div>DTI exceedance above policy threshold</div>
+        <div class="vc-rule"><div class="vc-dot"></div>Credit score below minimum floor</div>
+        <div class="vc-rule"><div class="vc-dot"></div>Demographic approval rate disparity</div>
+        <div class="vc-rule"><div class="vc-dot"></div>Denial reason adequacy check</div>
+      </div>
+      <div class="vc-exp">Average regulatory fine per incident: <strong>$500K&ndash;$5M+</strong></div>
+    </div>
+    <div class="vc">
+      <div class="vc-head">
+        <div class="vc-ir"><div class="vc-emoji">&#x1F50D;</div><div><div class="vc-name">Fraud Detection</div><div class="vc-tag" style="background:rgba(16,185,129,0.15);color:#34d399">AML &middot; BSA &middot; FinCEN</div></div></div>
+        <div class="vc-desc">Fraud scoring, transaction monitoring, anomaly detection. Catches the silent failure mode &mdash; block rate collapse &mdash; where standard monitoring shows zero violations.</div>
+      </div>
+      <div class="vc-rules">
+        <div class="vc-rules-title">15 Pre-built Rules include</div>
+        <div class="vc-rule"><div class="vc-dot"></div>Block rate baseline collapse (&gt;50% drop)</div>
+        <div class="vc-rule"><div class="vc-dot"></div>Anomaly score distribution shift</div>
+        <div class="vc-rule"><div class="vc-dot"></div>Transaction velocity threshold</div>
+        <div class="vc-rule"><div class="vc-dot"></div>SAR filing rate deviation</div>
+      </div>
+      <div class="vc-exp">Undetected fraud exposure: <strong>hidden until reconciliation</strong></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+<div class="container">
+  <div class="section-eyebrow">What They&rsquo;re Saying</div>
+  <h2 class="section-title">Designed with <span class="grad">the people who&rsquo;ll use it.</span></h2>
+  <p class="section-sub">Built in collaboration with CCOs, ML engineers, and compliance leads at regulated enterprises.</p>
+  <div class="testi-grid">
+    <div class="testi">
+      <div class="tq">&ldquo;</div>
+      <div class="tt">The drift detection alone is worth it. My team was flying blind on agent behavior between model updates. Now I see the score trending before the violation logs show anything.</div>
+      <div class="tp">
+        <div class="ta" style="background:rgba(239,68,68,0.2);color:#f87171">MR</div>
+        <div><div class="tn">Marcus R.</div><div class="tr">Chief Compliance Officer</div><div class="tc" style="background:rgba(239,68,68,0.1);color:#f87171">Healthcare Payer &middot; Design Partner</div></div>
+      </div>
+    </div>
+    <div class="testi">
+      <div class="tq">&ldquo;</div>
+      <div class="tt">I was skeptical about the 10ms claim. We benchmarked it ourselves at 600 req/sec. P95 came back at 8.7ms. The CUSUM explainability is what got our security team comfortable &mdash; it&rsquo;s not a black box.</div>
+      <div class="tp">
+        <div class="ta" style="background:rgba(59,130,246,0.2);color:#60a5fa">PN</div>
+        <div><div class="tn">Priya N.</div><div class="tr">Head of AI/ML Engineering</div><div class="tc" style="background:rgba(59,130,246,0.1);color:#60a5fa">Lending Platform &middot; Design Partner</div></div>
+      </div>
+    </div>
+    <div class="testi">
+      <div class="tq">&ldquo;</div>
+      <div class="tt">The EU AI Act audit question was keeping me up at night. Two weeks after onboarding, I could generate a complete signed decision audit trail in minutes. The CFO signed off the next day.</div>
+      <div class="tp">
+        <div class="ta" style="background:rgba(16,185,129,0.2);color:#34d399">JL</div>
+        <div><div class="tn">Jordan L.</div><div class="tr">Head of AI Product</div><div class="tc" style="background:rgba(16,185,129,0.1);color:#34d399">InsurTech &middot; Design Partner</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="background:var(--bg3);border:1px solid rgba(124,58,237,0.2);border-radius:14px;padding:28px 32px;max-width:700px;margin:0 auto;text-align:center">
+    <div style="font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px">The ROI Conversation</div>
+    <div style="font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:8px">$150K/year to prevent a $5M+ incident.</div>
+    <div style="font-size:14px;color:var(--sub);line-height:1.7">At $150K ARR, NullifyAI costs 3&ndash;5% of the floor of a single compliance incident. EU AI Act penalties reach &euro;30M or 6% of global annual revenue. The math closes on one blocked decision.</div>
+  </div>
+</div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+<div class="container">
+  <div class="section-eyebrow">Pricing</div>
+  <h2 class="section-title">Transparent pricing. <span class="grad">No infrastructure tax.</span></h2>
+  <p class="section-sub">Priced by agents and decisions. No per-seat fees, no platform surcharge. You pay for what you enforce.</p>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-tier">Pilot</div>
+      <div class="price-val">Free <span>/ 30 days</span></div>
+      <div class="price-period">No credit card &middot; full features</div>
+      <div class="price-desc">Get to your first blocked decision in under 2 days. See your actual agent drift scores before you commit to anything.</div>
+      <div class="price-features">
+        <div class="pf"><span class="pf-check">&#x2713;</span>Up to 3 agents</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>100K decisions/month</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>Full rule library access</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>Shadow mode included</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>Audit log (30-day retention)</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>Slack + email alerts</div>
+      </div>
+      <button class="price-btn outline">Start Free Pilot</button>
+    </div>
+    <div class="price-card featured">
+      <div class="price-tier">Enterprise</div>
+      <div class="price-val">$150K <span>/ year</span></div>
+      <div class="price-period">Billed annually &middot; custom terms available</div>
+      <div class="price-desc">Full production enforcement for regulated enterprises. Includes all verticals, unlimited agents, and dedicated onboarding support.</div>
+      <div class="price-features">
+        <div class="pf"><span class="pf-check">&#x2713;</span>Unlimited agents</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>10M+ decisions/month</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>All verticals + custom rules</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>PagerDuty + Splunk + SIEM</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>7-year audit retention</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>HIPAA BAA &middot; SOC 2 report</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>Dedicated success manager</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>SLA: 99.9% uptime + P95 &lt;10ms</div>
+      </div>
+      <button class="price-btn primary">Request a Demo</button>
+    </div>
+    <div class="price-card">
+      <div class="price-tier">Custom</div>
+      <div class="price-val">Custom <span>pricing</span></div>
+      <div class="price-period">Multi-vertical or large-scale deployments</div>
+      <div class="price-desc">Data residency requirements, dedicated enforcement infrastructure, or on-premise deployment. Talk to us.</div>
+      <div class="price-features">
+        <div class="pf"><span class="pf-check">&#x2713;</span>Everything in Enterprise</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>Dedicated enforcement cluster</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>Data residency (EU, US)</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>Custom SLA and latency targets</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>On-premise deployment option</div>
+        <div class="pf"><span class="pf-check">&#x2713;</span>Multi-vertical rule libraries</div>
+      </div>
+      <button class="price-btn outline">Talk to Sales</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+<div class="cta-inner">
+  <div class="section-eyebrow">Get Started</div>
+  <h2 class="cta-title">Your agents are running. <span class="grad">Are you watching?</span></h2>
+  <p class="cta-sub">Join the design partner program. Get Nullify running in your sandbox in two days &mdash; at zero cost, zero risk, with your actual agents and real traffic.</p>
+  <div class="cta-form">
+    <input class="cta-input" type="email" placeholder="your@company.com">
+    <button class="btn-primary">Request Access</button>
+  </div>
+  <div class="cta-note">No credit card. Sandbox live in &lt;48 hours. Full feature access during pilot.</div>
+  <div class="cta-logos">
+    <div class="cta-logo-label">Works with</div>
+    <div class="cta-fw">LangChain</div>
+    <div class="cta-fw">CrewAI</div>
+    <div class="cta-fw">AutoGen</div>
+    <div class="cta-fw">OpenAI Assistants</div>
+    <div class="cta-fw">Custom REST</div>
+  </div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">NullifyAI</div>
+  <div class="footer-links">
+    <a class="footer-link" href="#">Documentation</a>
+    <a class="footer-link" href="#">Architecture</a>
+    <a class="footer-link" href="#">Pricing</a>
+    <a class="footer-link" href="#">Security</a>
+    <a class="footer-link" href="#">Status</a>
+    <a class="footer-link" href="#">Contact</a>
+  </div>
+  <div class="footer-copy">&copy; 2026 NullifyAI &middot; Pre-action AI enforcement for regulated industries</div>
+</footer>
+
+</body>
+</html>

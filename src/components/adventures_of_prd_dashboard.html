@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adventures Of — PRD Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-primary:#ffffff;--bg-secondary:#f8f7f4;--bg-tertiary:#f1efe8;
+  --text-primary:#1a1a1a;--text-secondary:#555550;--text-tertiary:#888780;
+  --border-light:rgba(0,0,0,0.1);--border-mid:rgba(0,0,0,0.18);
+  --radius-md:8px;--radius-lg:12px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg-primary:#1e1e1e;--bg-secondary:#2a2a2a;--bg-tertiary:#242424;
+  --text-primary:#e8e6e0;--text-secondary:#b0ada6;--text-tertiary:#6e6c67;
+  --border-light:rgba(255,255,255,0.1);--border-mid:rgba(255,255,255,0.18);
+}}
+body{font-family:var(--font);background:var(--bg-tertiary);color:var(--text-primary);padding:1.5rem 1rem;min-height:100vh;font-size:14px}
+.container{max-width:960px;margin:0 auto;background:var(--bg-primary);border-radius:var(--radius-lg);border:0.5px solid var(--border-light);padding:1.5rem}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:0.5px solid var(--border-light);flex-wrap:wrap;gap:8px}
+.header h1{font-size:15px;font-weight:500}
+.version{font-size:11px;color:var(--text-tertiary);background:var(--bg-secondary);padding:3px 10px;border-radius:var(--radius-md);border:0.5px solid var(--border-light)}
+.nav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:0.5px solid var(--border-light)}
+.nav-btn{font-size:12px;padding:5px 11px;border:0.5px solid var(--border-mid);border-radius:var(--radius-md);background:transparent;color:var(--text-secondary);cursor:pointer;transition:all .12s;white-space:nowrap;font-family:var(--font)}
+.nav-btn:hover{background:var(--bg-secondary);color:var(--text-primary)}
+.nav-btn.active{background:var(--bg-primary);border-color:var(--border-mid);color:var(--text-primary);font-weight:500}
+.section{display:none}.section.active{display:block}
+.card{background:var(--bg-primary);border:0.5px solid var(--border-light);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:.9rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:.9rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.9rem;margin-bottom:.9rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:.9rem}
+@media(max-width:600px){.grid2,.grid3,.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.metric{background:var(--bg-secondary);border-radius:var(--radius-md);padding:.85rem 1rem}
+.metric-label{font-size:11px;color:var(--text-tertiary);margin-bottom:4px}
+.metric-value{font-size:20px;font-weight:500;color:var(--text-primary)}
+.metric-sub{font-size:11px;color:var(--text-tertiary);margin-top:2px}
+h2{font-size:16px;font-weight:500;margin-bottom:.75rem;color:var(--text-primary)}
+h3{font-size:14px;font-weight:500;margin-bottom:.5rem;color:var(--text-primary)}
+p,li{font-size:13px;line-height:1.6;color:var(--text-secondary)}
+ul{padding-left:1.2rem;margin-bottom:.5rem}li{margin-bottom:3px}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:var(--radius-md);font-weight:500}
+.tag-must{background:#E1F5EE;color:#085041}.tag-should{background:#E6F1FB;color:#0C447C}
+.tag-could{background:#FAEEDA;color:#633806}.tag-wont{background:#F1EFE8;color:#444441}
+.callout{border-radius:var(--radius-md);padding:.8rem 1rem;margin-bottom:.75rem;display:flex;gap:10px;align-items:flex-start}
+.callout-icon{font-size:16px;flex-shrink:0;margin-top:2px}
+.callout-body{font-size:13px;line-height:1.6;color:var(--text-secondary)}
+.callout-body strong{color:var(--text-primary);font-weight:500}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:var(--bg-secondary);padding:8px 10px;font-weight:500;text-align:left;border-bottom:0.5px solid var(--border-mid);color:var(--text-secondary);font-size:11px;letter-spacing:.03em}
+.tbl td{padding:8px 10px;border-bottom:0.5px solid var(--border-light);vertical-align:top;color:var(--text-secondary)}
+.tbl tr:last-child td{border-bottom:none}.tbl tr:hover td{background:var(--bg-secondary)}
+.divider{border:none;border-top:0.5px solid var(--border-light);margin:.9rem 0}
+.persona{border-radius:12px;padding:1rem;border-left:3px solid;margin-bottom:0}
+.phase-item{display:flex;gap:12px;align-items:flex-start;padding:.75rem 0;border-bottom:0.5px solid var(--border-light)}
+.phase-item:last-child{border-bottom:none}
+.phase-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.risk-level{display:inline-block;font-size:11px;padding:2px 8px;border-radius:var(--radius-md);font-weight:500}
+.risk-h{background:#FCEBEB;color:#A32D2D}.risk-m{background:#FAEEDA;color:#854F0B}.risk-l{background:#EAF3DE;color:#3B6D11}
+.principle{background:var(--bg-secondary);border-radius:var(--radius-md);padding:.85rem 1rem;margin-bottom:8px}
+.principle-num{font-size:11px;font-weight:500;color:var(--text-tertiary);margin-bottom:4px}
+.kpi-good{color:#0F6E56;font-weight:500}
+.epic-card{border:0.5px solid var(--border-light);border-radius:var(--radius-md);overflow:hidden;margin-bottom:10px}
+.epic-header{padding:.6rem .9rem;font-size:12px;font-weight:500;display:flex;align-items:center;gap:8px}
+.epic-body{padding:.75rem .9rem}
+.ac-row{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:12px;color:var(--text-secondary);line-height:1.5}
+.tech-pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:var(--radius-md);margin:2px;border:0.5px solid var(--border-light);color:var(--text-secondary);background:var(--bg-secondary)}
+.flow-step{flex:1;min-width:100px;border-radius:var(--radius-md);padding:.75rem;text-align:center}
+code{font-family:monospace;font-size:11px;color:#534AB7}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+  <h1><i class="ti ti-file-description" style="font-size:16px;vertical-align:-2px;margin-right:6px"></i>Adventures Of — Product Requirements Document</h1>
+  <span class="version">Draft v1.0 · May 2026</span>
+</div>
+<div class="nav">
+  <button class="nav-btn active" onclick="show('s1')">1 · Executive</button>
+  <button class="nav-btn" onclick="show('s2')">2 · Problem</button>
+  <button class="nav-btn" onclick="show('s3')">3 · Users & Stories</button>
+  <button class="nav-btn" onclick="show('s4')">4 · Features</button>
+  <button class="nav-btn" onclick="show('s5')">5 · Technical</button>
+  <button class="nav-btn" onclick="show('s6')">6 · UX</button>
+  <button class="nav-btn" onclick="show('s7')">7 · Non-Functional</button>
+  <button class="nav-btn" onclick="show('s8')">8 · Metrics</button>
+  <button class="nav-btn" onclick="show('s9')">9 · Implementation</button>
+  <button class="nav-btn" onclick="show('s10')">10 · Risks</button>
+</div>
+
+<!-- S1 -->
+<div id="s1" class="section active">
+  <div class="callout" style="background:#EEEDFE">
+    <i class="ti ti-quote callout-icon" style="color:#534AB7"></i>
+    <div class="callout-body"><strong>Vision:</strong> Adventures Of generates fully personalised AI storybooks where every child is the hero — built around their face, name, age, and deepest interests — delivered digitally in minutes and physically in days, with a monthly subscription that makes the character's adventures never-ending.</div>
+  </div>
+  <div class="grid4">
+    <div class="metric"><div class="metric-label">Document status</div><div class="metric-value" style="font-size:15px">Draft v1.0</div><div class="metric-sub">Pending review</div></div>
+    <div class="metric"><div class="metric-label">Product stage</div><div class="metric-value" style="font-size:15px">Pre-MVP</div><div class="metric-sub">Idea → validation</div></div>
+    <div class="metric"><div class="metric-label">MVP timeline</div><div class="metric-value" style="font-size:15px">6–8 weeks</div><div class="metric-sub">Kickoff to launch</div></div>
+    <div class="metric"><div class="metric-label">Target ARR</div><div class="metric-value" style="font-size:15px">$100K–$1M</div><div class="metric-sub">12-month horizon</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3><i class="ti ti-target" style="font-size:15px;vertical-align:-2px;margin-right:6px;color:#534AB7"></i>Target users</h3>
+      <ul><li>Parents of children aged 3–10 seeking reusable personalised content</li><li>Gift buyers (birthdays, holidays) wanting a standout present under $30</li><li>K–3 classroom educators integrating literacy tools</li></ul>
+      <div class="divider"></div>
+      <h3><i class="ti ti-star" style="font-size:15px;vertical-align:-2px;margin-right:6px;color:#534AB7"></i>Core differentiators</h3>
+      <ul><li>Photo-accurate AI character likeness across every page</li><li>Interest-driven narrative — not name-swap template</li><li>Monthly subscription with character continuity</li><li>School channel creating zero-CAC parent demos</li></ul>
+    </div>
+    <div class="card">
+      <h3><i class="ti ti-trending-up" style="font-size:15px;vertical-align:-2px;margin-right:6px;color:#0F6E56"></i>Strategic alignment</h3>
+      <ul><li>Captures underserved $1B+ personalised books market</li><li>First-mover on AI photo-likeness — 12–18 month lead</li><li>Subscription converts one-time gift into lifetime value</li><li>Classroom channel = viral, ad-free distribution at scale</li></ul>
+      <div class="divider"></div>
+      <h3><i class="ti ti-tool" style="font-size:15px;vertical-align:-2px;margin-right:6px;color:#0F6E56"></i>Resource requirements</h3>
+      <ul><li>Solo founder build using AI tooling and no-code stack</li><li>$0–$10K initial budget; Printful for POD fulfilment</li><li>6–8 week MVP timeline to first paying customer</li><li>Fine-tuned Stable Diffusion model as core technical asset</li></ul>
+    </div>
+  </div>
+  <h3 style="margin-bottom:.6rem">Success definition</h3>
+  <div class="grid4">
+    <div class="metric"><div class="metric-label">Primary KPI</div><div class="metric-value" style="color:#534AB7">3,000</div><div class="metric-sub">Active subscribers (12-mo)</div></div>
+    <div class="metric"><div class="metric-label">Secondary KPI</div><div class="metric-value" style="color:#534AB7">1,500/mo</div><div class="metric-sub">One-time book sales</div></div>
+    <div class="metric"><div class="metric-label">Subscription churn</div><div class="metric-value" style="color:#0F6E56">&lt; 18%</div><div class="metric-sub">Monthly target</div></div>
+    <div class="metric"><div class="metric-label">CAC target</div><div class="metric-value" style="color:#0F6E56">$15–$25</div><div class="metric-sub">Blended</div></div>
+  </div>
+</div>
+
+<!-- S2 -->
+<div id="s2" class="section">
+  <div class="callout" style="background:#FCEBEB">
+    <i class="ti ti-flame callout-icon" style="color:#A32D2D"></i>
+    <div class="callout-body"><strong>Validated pain (score 9/10):</strong> Parents spend $35–$55 expecting a magical moment. They receive a name-swap: generic illustrations, pre-written template, same story regardless of the child's interests. The book gets read three times, then lives in a drawer. Active Reddit threads, 176K+ r/childrensbooks members, and YouTube tutorials with 120K+ views confirm the demand.</div>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h3>Quantified pain points</h3>
+        <ul>
+          <li><strong>Cost:</strong> Incumbents charge $35–$55 for a product that fails engagement within weeks</li>
+          <li><strong>Illustration mismatch:</strong> No competitor generates photo-accurate character likeness</li>
+          <li><strong>Narrative mismatch:</strong> Every child gets the same template regardless of interests</li>
+          <li><strong>No re-read value:</strong> Single-purchase model has no retention mechanic</li>
+          <li><strong>No school channel:</strong> Educators have zero personalised reading tools that scale</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Revenue model</h3>
+        <table class="tbl">
+          <tr><td><strong>$14.99</strong></td><td>Digital storybook — entry price, immediate margin</td></tr>
+          <tr><td><strong>$24.99</strong></td><td>Printed edition — higher margin, keepsake value</td></tr>
+          <tr><td><strong>$8–10/mo</strong></td><td>Subscription — character continuity, serialised adventures</td></tr>
+          <tr><td><strong>$2K–$5K</strong></td><td>School package — bulk classroom, B2B recurring</td></tr>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Market opportunity</h3>
+        <div class="metric" style="margin-bottom:8px"><div class="metric-label">Total addressable market</div><div class="metric-value" style="color:#534AB7">$1B+</div><div class="metric-sub">By 2031 · 9.2% CAGR · accelerating</div></div>
+        <ul style="margin-top:.6rem"><li>Gift-giving segment: hundreds of millions annually</li><li>K–12 literacy tools: adjacent TAM at significant scale</li></ul>
+      </div>
+      <div class="card">
+        <h3>Competitive gap</h3>
+        <table class="tbl">
+          <thead><tr><th>Competitor</th><th>Price</th><th>Gap</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Wonderbly</strong></td><td>$25–35</td><td>Name-swap only, no AI, no subscription</td></tr>
+            <tr><td><strong>I See Me!</strong></td><td>$35–45</td><td>Trait picker, template art, no recurring</td></tr>
+            <tr><td><strong>Hooray Heroes</strong></td><td>$35–55</td><td>Template-based photo, no narrative personalisation</td></tr>
+            <tr><td><strong>AI wrappers</strong></td><td>$0–10</td><td>Cheap, inconsistent, no likeness, no print</td></tr>
+          </tbody>
+        </table>
+        <div class="callout" style="background:#E1F5EE;margin-top:.75rem;margin-bottom:0;padding:.6rem .8rem">
+          <i class="ti ti-award callout-icon" style="color:#0F6E56;font-size:14px"></i>
+          <div class="callout-body" style="font-size:12px"><strong style="color:#085041">No competitor has:</strong> photo AI + interest narrative + subscription + classroom channel</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Why now</h3>
+        <ul>
+          <li>SD fine-tuning enables consistent likeness at low cost</li>
+          <li>Print-on-demand (Printful) = zero inventory</li>
+          <li>LLMs generate age-appropriate narratives at negligible cost</li>
+          <li>Consumer AI expectations rising — parents expect more</li>
+          <li><strong>Window: 12–18 months before a funded incumbent reacts</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S3 -->
+<div id="s3" class="section">
+  <h2>Primary personas</h2>
+  <div class="grid3" style="margin-bottom:1rem">
+    <div class="persona" style="background:#EEEDFE;border-color:#534AB7">
+      <div style="font-size:11px;font-weight:500;color:#534AB7;margin-bottom:4px">PERSONA A</div>
+      <div style="font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:8px">The Engaged Parent</div>
+      <p style="font-size:12px;margin-bottom:8px">Sarah, 34 — tried Wonderbly, mildly disappointed. Child (age 6) has obsessive dinosaur phase. Already subscribes to 3+ family services.</p>
+      <div style="font-size:12px;margin-bottom:3px"><strong style="color:#534AB7">Goals:</strong> Engagement, re-reads, subscription that fits</div>
+      <div style="font-size:12px;color:#A32D2D"><strong>Pain:</strong> Spent $35 on a book in a drawer within 2 weeks</div>
+    </div>
+    <div class="persona" style="background:#E6F1FB;border-color:#185FA5">
+      <div style="font-size:11px;font-weight:500;color:#185FA5;margin-bottom:4px">PERSONA B</div>
+      <div style="font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:8px">The Gift Buyer</div>
+      <p style="font-size:12px;margin-bottom:8px">Mike, 41 — shopping for niece's birthday. Budget $25–30. Wants something memorable. Doesn't know child's interests well.</p>
+      <div style="font-size:12px;margin-bottom:3px"><strong style="color:#185FA5">Goals:</strong> Wow factor, easy to order, in-time delivery</div>
+      <div style="font-size:12px;color:#A32D2D"><strong>Pain:</strong> Can't customise beyond name. Generic art. Quality anxiety.</div>
+    </div>
+    <div class="persona" style="background:#FAEEDA;border-color:#BA7517">
+      <div style="font-size:11px;font-weight:500;color:#BA7517;margin-bottom:4px">PERSONA C</div>
+      <div style="font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:8px">The Educator</div>
+      <p style="font-size:12px;margin-bottom:8px">Mrs. Chen, 38 — 2nd grade teacher, 25 students. Struggles with engagement for reluctant readers. Has budget autonomy.</p>
+      <div style="font-size:12px;margin-bottom:3px"><strong style="color:#BA7517">Goals:</strong> Every student engaged, parent follow-through</div>
+      <div style="font-size:12px;color:#A32D2D"><strong>Pain:</strong> Generic books don't hook reluctant readers</div>
+    </div>
+  </div>
+  <h2>Core user stories</h2>
+  <div class="epic-card">
+    <div class="epic-header" style="background:#EEEDFE;color:#26215C"><i class="ti ti-camera" style="font-size:14px"></i>Epic: Book Creation</div>
+    <div class="epic-body">
+      <p style="margin-bottom:.6rem"><em>"As an engaged parent, I want to upload photos and answer 5 questions so that I receive a storybook where my child is the recognisable hero of an adventure built around their actual interests."</em></p>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#534AB7;flex-shrink:0;margin-top:2px"></i><span>Upload 2–3 photos (JPG/PNG, min 400px) + 5-question intake</span></div>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#534AB7;flex-shrink:0;margin-top:2px"></i><span>AI generates character consistent with photos across all pages</span></div>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#534AB7;flex-shrink:0;margin-top:2px"></i><span>Story branches based on interest (dinosaurs → prehistoric adventure, space → planet exploration)</span></div>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#534AB7;flex-shrink:0;margin-top:2px"></i><span>Parent previews first 3 pages before paying · Digital delivery within 5 minutes</span></div>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#534AB7;flex-shrink:0;margin-top:2px"></i><span>Photo-to-character quality rated ≥ 4/5 by 80% of beta users</span></div>
+    </div>
+  </div>
+  <div class="epic-card">
+    <div class="epic-header" style="background:#FAECE7;color:#4A1B0C"><i class="ti ti-refresh" style="font-size:14px"></i>Epic: Subscription</div>
+    <div class="epic-body">
+      <p style="margin-bottom:.6rem"><em>"As an engaged parent, I want to subscribe to a monthly story so that my child receives a new adventure featuring their established character every month without re-entering their details."</em></p>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#993C1D;flex-shrink:0;margin-top:2px"></i><span>Subscribe at $8–10/month after first book · Character profile reused automatically</span></div>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#993C1D;flex-shrink:0;margin-top:2px"></i><span>New story generated and delivered before 1st of each month</span></div>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#993C1D;flex-shrink:0;margin-top:2px"></i><span>Parent can update child's interests at any time · Cancellation in 2 clicks, no friction</span></div>
+    </div>
+  </div>
+  <div class="epic-card">
+    <div class="epic-header" style="background:#EAF3DE;color:#173404"><i class="ti ti-school" style="font-size:14px"></i>Epic: Classroom Distribution</div>
+    <div class="epic-body">
+      <p style="margin-bottom:.6rem"><em>"As an educator, I want to commission 25 personalised reading assignments for my class so that every student has a book featuring them as the hero, and parents receive a product they'll want more of."</em></p>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#3B6D11;flex-shrink:0;margin-top:2px"></i><span>Submit class list via CSV or form · 25 unique books generated within 24 hours</span></div>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#3B6D11;flex-shrink:0;margin-top:2px"></i><span>Each physical book includes parent insert explaining how to order their own</span></div>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#3B6D11;flex-shrink:0;margin-top:2px"></i><span>School pricing: $2,000–$5,000 flat, includes fulfilment</span></div>
+    </div>
+  </div>
+  <div class="epic-card">
+    <div class="epic-header" style="background:#FAEEDA;color:#412402"><i class="ti ti-sparkles" style="font-size:14px"></i>Epic: Free Lead Magnet</div>
+    <div class="epic-body">
+      <p style="margin-bottom:.6rem"><em>"As a prospective customer, I want to create a quick story snippet featuring my child's name so that I can experience the personalisation quality before committing to a purchase."</em></p>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#BA7517;flex-shrink:0;margin-top:2px"></i><span>Requires only child's name and one interest · No account required</span></div>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#BA7517;flex-shrink:0;margin-top:2px"></i><span>Generates a 3-page preview in &lt; 60 seconds · Purchase CTA prominently displayed after preview</span></div>
+      <div class="ac-row"><i class="ti ti-circle-check" style="font-size:14px;color:#BA7517;flex-shrink:0;margin-top:2px"></i><span>Snippet tool conversion rate target: 8–12% · Email capture optional (not gated)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- S4 -->
+<div id="s4" class="section">
+  <div class="grid4" style="margin-bottom:1rem">
+    <div class="metric"><div class="metric-label">Must-Have</div><div class="metric-value" style="color:#0F6E56">9</div><div class="metric-sub">Non-negotiable for launch</div></div>
+    <div class="metric"><div class="metric-label">Should-Have</div><div class="metric-value" style="color:#185FA5">3</div><div class="metric-sub">Target first 8 weeks</div></div>
+    <div class="metric"><div class="metric-label">Could-Have</div><div class="metric-value" style="color:#BA7517">2</div><div class="metric-sub">Future iteration</div></div>
+    <div class="metric"><div class="metric-label">Won't (MVP)</div><div class="metric-value" style="color:#888780">2</div><div class="metric-sub">Explicitly out of scope</div></div>
+  </div>
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <thead><tr><th style="width:22%">Feature</th><th>Description & acceptance criteria</th><th style="width:90px;text-align:center">Priority</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Photo upload & processing</strong></td><td>Accept 2–3 parent photos, validate format/size, pass to image pipeline. &lt;10s processing, clear error on invalid files, preview confirmation.</td><td style="text-align:center"><span class="tag tag-must">Must</span></td></tr>
+      <tr><td><strong>5-question intake form</strong></td><td>Name, age, primary interest (dropdown + freetext), favourite thing, topics to avoid. All fields validated, interest drives story branch selection.</td><td style="text-align:center"><span class="tag tag-must">Must</span></td></tr>
+      <tr><td><strong>AI character generation</strong></td><td>Fine-tuned SD model generates consistent child likeness across 12–16 illustrations. Same character recognisable across all pages, 80% parent approval in beta.</td><td style="text-align:center"><span class="tag tag-must">Must</span></td></tr>
+      <tr><td><strong>Story template engine</strong></td><td>5–7 branching templates (dinosaur, space, ocean, forest, sport, city, fantasy). Correct template selected, narrative coherent at reading level.</td><td style="text-align:center"><span class="tag tag-must">Must</span></td></tr>
+      <tr><td><strong>Digital book delivery</strong></td><td>PDF or interactive viewer delivered by email and account dashboard within 5 min of payment. Mobile-readable, downloadable, shareable link.</td><td style="text-align:center"><span class="tag tag-must">Must</span></td></tr>
+      <tr><td><strong>Payment & checkout</strong></td><td>Stripe integration for one-time ($15 digital, $25 print) and subscription ($8–10/mo). PCI compliant, &lt;3 clicks, Apple/Google Pay supported.</td><td style="text-align:center"><span class="tag tag-must">Must</span></td></tr>
+      <tr><td><strong>Print-on-demand (Printful)</strong></td><td>Order routed to Printful on print purchase. 5–7 day delivery, parent notified on dispatch.</td><td style="text-align:center"><span class="tag tag-must">Must</span></td></tr>
+      <tr><td><strong>User account & child profile</strong></td><td>Email/password + Google OAuth. Stores child name, photos, preferences, order history. Multiple children supported.</td><td style="text-align:center"><span class="tag tag-must">Must</span></td></tr>
+      <tr><td><strong>Free snippet tool</strong></td><td>3-page preview generator requiring name + interest only. No payment, email-optional. &lt;60 seconds to generate, CTA shown after preview.</td><td style="text-align:center"><span class="tag tag-must">Must</span></td></tr>
+      <tr><td><strong>Subscription management</strong></td><td>Subscribe, pause, cancel flows. Monthly story auto-generation and delivery. Cancel in ≤2 clicks, billing transparent, no dark patterns.</td><td style="text-align:center"><span class="tag tag-should">Should</span></td></tr>
+      <tr><td><strong>Educator bulk ordering</strong></td><td>CSV upload for class list, bulk generation, educator dashboard, parent insert in print. 25-book batch processed &lt;24 hrs.</td><td style="text-align:center"><span class="tag tag-should">Should</span></td></tr>
+      <tr><td><strong>Re-read tracking</strong></td><td>Track opens/page-dwell per book. Flag high-engagement stories for content team. Event data to analytics, no PII exposed.</td><td style="text-align:center"><span class="tag tag-should">Should</span></td></tr>
+      <tr><td><strong>Interest-based upsell</strong></td><td>After book delivery: 'Your child might also love...' based on interest data. Relevant recommendation, not generic.</td><td style="text-align:center"><span class="tag tag-could">Could</span></td></tr>
+      <tr><td><strong>Gift flow</strong></td><td>Gift recipient info separate from buyer. Recipient receives book with personalised gift message.</td><td style="text-align:center"><span class="tag tag-could">Could</span></td></tr>
+      <tr><td><strong>Multilingual stories</strong></td><td>Non-English story generation (Spanish first). Narrative quality on par with English.</td><td style="text-align:center"><span class="tag tag-wont">Won't</span></td></tr>
+      <tr><td><strong>AR/animated pages</strong></td><td>Animated illustrations using PixiJS or similar. Not in MVP scope.</td><td style="text-align:center"><span class="tag tag-wont">Won't</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- S5 -->
+<div id="s5" class="section">
+  <div class="callout" style="background:#E6F1FB">
+    <i class="ti ti-bulb callout-icon" style="color:#185FA5"></i>
+    <div class="callout-body"><strong>Architecture philosophy:</strong> MVP is built for speed of learning, not scale. The one custom component worth building properly from day one is the photo-to-illustration pipeline — that is the technical moat. Everything else is stitching together proven tools.</div>
+  </div>
+  <div class="grid2" style="margin-bottom:.9rem">
+    <div class="card">
+      <h3>Frontend</h3>
+      <div><span class="tech-pill">Next.js (React)</span><span class="tech-pill">Tailwind CSS</span><span class="tech-pill">Vercel CDN</span><span class="tech-pill">Stripe.js</span><span class="tech-pill">PDF.js / Flipbook.js</span></div>
+      <div class="divider"></div>
+      <h3>Backend</h3>
+      <div><span class="tech-pill">Next.js API routes</span><span class="tech-pill">PostgreSQL (Supabase)</span><span class="tech-pill">Redis (job queue)</span><span class="tech-pill">Stripe API</span><span class="tech-pill">Printful API</span><span class="tech-pill">SendGrid</span></div>
+    </div>
+    <div class="card">
+      <h3>AI / ML pipeline</h3>
+      <div><span class="tech-pill">Stable Diffusion fine-tuned</span><span class="tech-pill">DreamBooth / LoRA</span><span class="tech-pill">Replicate.com GPU</span><span class="tech-pill">GPT-4o / Claude</span></div>
+      <div class="divider"></div>
+      <h3>Infrastructure</h3>
+      <div><span class="tech-pill">AWS S3 / Cloudflare R2</span><span class="tech-pill">Cloudflare CDN</span><span class="tech-pill">Sentry</span><span class="tech-pill">PostHog</span><span class="tech-pill">GitHub Actions CI/CD</span></div>
+    </div>
+  </div>
+  <h3 style="margin-bottom:.6rem">API specifications</h3>
+  <table class="tbl" style="margin-bottom:.9rem">
+    <thead><tr><th>Endpoint</th><th style="width:80px">Method</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>/api/profile/create</code></td><td><span class="tag tag-must" style="font-size:10px">POST</span></td><td>Create child profile. Validates: photo format, size &lt;10MB, age 2–12. Returns profileId.</td></tr>
+      <tr><td><code>/api/book/generate</code></td><td><span class="tag tag-must" style="font-size:10px">POST</span></td><td>Trigger book generation (async). Body: {profileId, format}. Returns jobId. Client polls /status.</td></tr>
+      <tr><td><code>/api/book/status/:jobId</code></td><td><span class="tag tag-should" style="font-size:10px">GET</span></td><td>Poll generation progress. Returns: {status: queued|generating|complete|failed, progress 0–100, bookUrl?}.</td></tr>
+      <tr><td><code>/api/book/preview</code></td><td><span class="tag tag-must" style="font-size:10px">POST</span></td><td>Generate 3-page snippet. No auth. Rate-limited: 3/IP/hour. Returns previewUrl.</td></tr>
+      <tr><td><code>/api/subscription/create</code></td><td><span class="tag tag-must" style="font-size:10px">POST</span></td><td>Create Stripe subscription. Body: {profileId, priceId}. Returns subscriptionId, nextBillingDate.</td></tr>
+      <tr><td><code>/api/order/print</code></td><td><span class="tag tag-must" style="font-size:10px">POST</span></td><td>Place Printful order server-side on print purchase confirmation. Returns orderId, estimatedDelivery.</td></tr>
+      <tr><td><code>/api/classroom/bulk</code></td><td><span class="tag tag-must" style="font-size:10px">POST</span></td><td>Educator bulk order. Body: {school, teacherEmail, students[]}. Returns jobBatchId. Async.</td></tr>
+    </tbody>
+  </table>
+  <h3 style="margin-bottom:.6rem">Performance targets</h3>
+  <div class="grid4">
+    <div class="metric"><div class="metric-label">Snippet generation</div><div class="metric-value" style="color:#0F6E56">&lt; 60 sec</div><div class="metric-sub">Name + interest → preview</div></div>
+    <div class="metric"><div class="metric-label">Full book generation</div><div class="metric-value" style="color:#0F6E56">&lt; 5 min</div><div class="metric-sub">Photos → digital delivery</div></div>
+    <div class="metric"><div class="metric-label">Page load (web)</div><div class="metric-value" style="color:#0F6E56">&lt; 2 sec</div><div class="metric-sub">Core Web Vitals LCP</div></div>
+    <div class="metric"><div class="metric-label">Uptime target</div><div class="metric-value" style="color:#0F6E56">99.5%</div><div class="metric-sub">MVP; 99.9% at scale</div></div>
+  </div>
+</div>
+
+<!-- S6 -->
+<div id="s6" class="section">
+  <h2>Six design principles</h2>
+  <div class="grid2" style="margin-bottom:.9rem">
+    <div>
+      <div class="principle"><div class="principle-num">PRINCIPLE 1</div><div style="font-size:13px;font-weight:500;margin-bottom:4px;color:var(--text-primary)">The child's delight first</div><p style="font-size:12px">Every design decision: does this make the child more likely to re-read the book? Parents are the buyer; the child is the judge.</p></div>
+      <div class="principle"><div class="principle-num">PRINCIPLE 2</div><div style="font-size:13px;font-weight:500;margin-bottom:4px;color:var(--text-primary)">Speed over feature richness</div><p style="font-size:12px">A parent should complete the intake form in under 3 minutes. Every added question reduces conversion. The 5-question limit is a product constraint.</p></div>
+      <div class="principle"><div class="principle-num">PRINCIPLE 3</div><div style="font-size:13px;font-weight:500;margin-bottom:4px;color:var(--text-primary)">Expectation-setting over surprise</div><p style="font-size:12px">Show parents example pages from similar profiles before they pay. The moment of disappointment happens when reality doesn't meet expectation.</p></div>
+    </div>
+    <div>
+      <div class="principle"><div class="principle-num">PRINCIPLE 4</div><div style="font-size:13px;font-weight:500;margin-bottom:4px;color:var(--text-primary)">Trust through transparency</div><p style="font-size:12px">Photo privacy is a real concern. Show parents exactly what happens to their child's photos — processed, then deleted. No fine print.</p></div>
+      <div class="principle"><div class="principle-num">PRINCIPLE 5</div><div style="font-size:13px;font-weight:500;margin-bottom:4px;color:var(--text-primary)">Low-friction subscription entry</div><p style="font-size:12px">The subscription offer appears after the first book is delivered — not before. The child's reaction to their book is the best sales pitch.</p></div>
+      <div class="principle"><div class="principle-num">PRINCIPLE 6</div><div style="font-size:13px;font-weight:500;margin-bottom:4px;color:var(--text-primary)">Educator-grade simplicity</div><p style="font-size:12px">A teacher managing 25 students has zero patience for complex UX. The classroom tool must be completable in one sitting — no training required.</p></div>
+    </div>
+  </div>
+  <h3 style="margin-bottom:.6rem">Critical user flow: Parent → first digital book</h3>
+  <div style="display:flex;gap:8px;align-items:stretch;margin-bottom:.9rem;overflow-x:auto">
+    <div class="flow-step" style="background:#EEEDFE"><div style="font-size:18px;color:#534AB7;margin-bottom:4px"><i class="ti ti-camera"></i></div><div style="font-size:12px;font-weight:500;color:#534AB7;margin-bottom:2px">Upload photos</div><div style="font-size:11px;color:#534AB7;opacity:.8">2–3 photos</div></div>
+    <div style="display:flex;align-items:center;color:var(--text-tertiary)"><i class="ti ti-arrow-right"></i></div>
+    <div class="flow-step" style="background:#E1F5EE"><div style="font-size:18px;color:#0F6E56;margin-bottom:4px"><i class="ti ti-forms"></i></div><div style="font-size:12px;font-weight:500;color:#0F6E56;margin-bottom:2px">Answer 5 questions</div><div style="font-size:11px;color:#0F6E56;opacity:.8">Name, age, interest, favourite, avoid</div></div>
+    <div style="display:flex;align-items:center;color:var(--text-tertiary)"><i class="ti ti-arrow-right"></i></div>
+    <div class="flow-step" style="background:#E6F1FB"><div style="font-size:18px;color:#185FA5;margin-bottom:4px"><i class="ti ti-eye"></i></div><div style="font-size:12px;font-weight:500;color:#185FA5;margin-bottom:2px">Preview 3 pages</div><div style="font-size:11px;color:#185FA5;opacity:.8">Before payment</div></div>
+    <div style="display:flex;align-items:center;color:var(--text-tertiary)"><i class="ti ti-arrow-right"></i></div>
+    <div class="flow-step" style="background:#FAEEDA"><div style="font-size:18px;color:#BA7517;margin-bottom:4px"><i class="ti ti-credit-card"></i></div><div style="font-size:12px;font-weight:500;color:#BA7517;margin-bottom:2px">Pay $15</div><div style="font-size:11px;color:#BA7517;opacity:.8">Stripe checkout</div></div>
+    <div style="display:flex;align-items:center;color:var(--text-tertiary)"><i class="ti ti-arrow-right"></i></div>
+    <div class="flow-step" style="background:#EAF3DE"><div style="font-size:18px;color:#3B6D11;margin-bottom:4px"><i class="ti ti-book"></i></div><div style="font-size:12px;font-weight:500;color:#3B6D11;margin-bottom:2px">Receive book</div><div style="font-size:11px;color:#3B6D11;opacity:.8">Email + account &lt; 5 min</div></div>
+  </div>
+  <h3 style="margin-bottom:.6rem">Usability criteria</h3>
+  <table class="tbl">
+    <thead><tr><th>Metric</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td>Intake form completion rate</td><td class="kpi-good">&gt; 85% of users who start the form</td></tr>
+      <tr><td>Checkout conversion (preview → paid)</td><td class="kpi-good">&gt; 25%</td></tr>
+      <tr><td>Book satisfaction (illustration quality)</td><td class="kpi-good">≥ 4/5 from &gt; 80% of beta parents</td></tr>
+      <tr><td>Time-to-book (payment → digital delivery)</td><td class="kpi-good">&lt; 5 minutes at 95th percentile</td></tr>
+      <tr><td>Mobile compatibility</td><td class="kpi-good">Full flow operable on iOS/Android in-browser</td></tr>
+      <tr><td>Accessibility</td><td class="kpi-good">WCAG 2.1 AA on all primary flows</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- S7 -->
+<div id="s7" class="section">
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h3><i class="ti ti-shield-check" style="font-size:14px;vertical-align:-2px;margin-right:6px;color:#0F6E56"></i>Availability & reliability</h3>
+        <ul><li>Web uptime: 99.5% SLA (MVP); 99.9% at 1,000+ MAU</li><li>Image generation pipeline: async with retry (max 3 attempts)</li><li>Graceful degradation: if AI pipeline down, queue and notify parent</li><li>Database: automated daily backups, point-in-time recovery to 1 hour</li><li>Error rate: &lt;1% of book generation jobs result in unrecoverable failure</li></ul>
+      </div>
+      <div class="card">
+        <h3><i class="ti ti-trending-up" style="font-size:14px;vertical-align:-2px;margin-right:6px;color:#185FA5"></i>Scalability</h3>
+        <ul><li><strong>0–500 users:</strong> Vertical scaling on Vercel</li><li><strong>1,000 MAU:</strong> Introduce BullMQ/Redis job queue for AI pipeline</li><li><strong>5,000 MAU:</strong> Horizontal scaling, dedicated GPU inference cluster</li><li>Supabase: 500 concurrent connections out of the box</li><li>Cloudflare R2 scales automatically — no capacity planning needed</li></ul>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3><i class="ti ti-bell" style="font-size:14px;vertical-align:-2px;margin-right:6px;color:#BA7517"></i>Monitoring & alerting</h3>
+        <ul><li><strong>Sentry:</strong> Error tracking, alert on &gt;5 errors/minute</li><li><strong>PostHog:</strong> Funnel analytics, drop-off detection, session replay</li><li><strong>Uptime:</strong> Better Uptime or Checkly, PagerDuty alerts</li><li><strong>AI pipeline:</strong> Alert if queue depth &gt;50 or job age &gt;10 min</li></ul>
+      </div>
+      <div class="card">
+        <h3><i class="ti ti-lock" style="font-size:14px;vertical-align:-2px;margin-right:6px;color:#A32D2D"></i>Compliance</h3>
+        <ul><li><strong>COPPA:</strong> Parental consent flow for children under 13</li><li><strong>GDPR:</strong> Privacy-by-design, data minimisation, right to deletion</li><li><strong>CCPA:</strong> California privacy disclosures</li><li><strong>WCAG 2.1 AA:</strong> Accessibility audit before public launch</li><li>Photos deleted within 24 hrs by default · AES-256 at rest · TLS 1.3</li></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S8 -->
+<div id="s8" class="section">
+  <h2>Key performance indicators</h2>
+  <table class="tbl" style="margin-bottom:.9rem">
+    <thead><tr><th>KPI / Metric</th><th>Baseline</th><th>Target</th><th>How measured</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Snippet tool CVR</strong></td><td>0% (not live)</td><td class="kpi-good">8–12% to purchase</td><td>PostHog funnel</td></tr>
+      <tr><td><strong>Checkout CVR</strong></td><td>0% (not live)</td><td class="kpi-good">25% (preview → paid)</td><td>Stripe + PostHog</td></tr>
+      <tr><td><strong>Digital book delivery time</strong></td><td>N/A</td><td class="kpi-good">&lt; 5 min (p95)</td><td>Backend job metrics</td></tr>
+      <tr><td><strong>Illustration satisfaction</strong></td><td>N/A</td><td class="kpi-good">≥ 4/5 from 80% of beta users</td><td>Post-delivery survey</td></tr>
+      <tr><td><strong>Monthly active subscribers</strong></td><td>0</td><td class="kpi-good">3,000 (12-month)</td><td>Stripe MRR dashboard</td></tr>
+      <tr><td><strong>One-time book sales/month</strong></td><td>0</td><td class="kpi-good">1,500 (12-month)</td><td>Stripe + internal DB</td></tr>
+      <tr><td><strong>Monthly churn rate</strong></td><td>N/A</td><td class="kpi-good">&lt; 18%</td><td>Stripe subscription events</td></tr>
+      <tr><td><strong>CAC (blended)</strong></td><td>N/A</td><td class="kpi-good">$15–$25</td><td>Spend / new customers</td></tr>
+      <tr><td><strong>Re-read rate</strong></td><td>N/A</td><td class="kpi-good">&gt; 3 opens/book in 30 days</td><td>PostHog book viewer events</td></tr>
+      <tr><td><strong>Classroom conversion rate</strong></td><td>N/A</td><td class="kpi-good">&gt; 20% parent purchase after classroom</td><td>Referral tracking</td></tr>
+    </tbody>
+  </table>
+  <div class="grid2">
+    <div class="card">
+      <h3>Analytics events (PostHog)</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:4px"><span class="tech-pill">snippet_started</span><span class="tech-pill">snippet_completed</span><span class="tech-pill">checkout_started</span><span class="tech-pill">checkout_completed</span><span class="tech-pill">book_opened</span><span class="tech-pill">book_page_viewed</span><span class="tech-pill">subscription_started</span><span class="tech-pill">subscription_cancelled</span></div>
+      <div class="divider"></div>
+      <h3>Stripe webhooks</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:4px"><span class="tech-pill">payment_intent.succeeded</span><span class="tech-pill">subscription.created</span><span class="tech-pill">subscription.deleted</span><span class="tech-pill">invoice.payment_failed</span></div>
+    </div>
+    <div class="card">
+      <h3>Review cadence</h3>
+      <table class="tbl"><tr><td><strong>Daily</strong></td><td>Sentry errors, AI queue depth, new orders, payment failures</td></tr><tr><td><strong>Weekly</strong></td><td>Conversion funnel, CAC, new subscribers, churn, re-read rate</td></tr><tr><td><strong>Monthly</strong></td><td>Full cohort analysis, hypothesis scorecard, feature prioritisation</td></tr><tr><td><strong>Quarterly</strong></td><td>Strategic KPI review, competitive landscape update, roadmap revision</td></tr></table>
+    </div>
+  </div>
+</div>
+
+<!-- S9 -->
+<div id="s9" class="section">
+  <h2>Development phases</h2>
+  <div class="card" style="margin-bottom:.9rem">
+    <div class="phase-item"><div class="phase-num" style="background:#EEEDFE;color:#534AB7">0</div><div><div style="font-size:13px;font-weight:500;margin-bottom:2px">Discovery <span style="font-weight:400;color:var(--text-tertiary)">· Weeks 1–2</span></div><p style="font-size:12px">Hypothesis interviews (15–20 parents, educators). Tech spike: SD fine-tuning on 5 reference photos. Stripe + Printful sandbox setup.</p><div style="font-size:12px;color:#0F6E56;margin-top:3px"><i class="ti ti-flag" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i>Gate: 5 interviews complete. Photo-likeness prototype rated ≥ 3/5.</div></div></div>
+    <div class="phase-item"><div class="phase-num" style="background:#E1F5EE;color:#0F6E56">1</div><div><div style="font-size:13px;font-weight:500;margin-bottom:2px">MVP Build <span style="font-weight:400;color:var(--text-tertiary)">· Weeks 3–6</span></div><p style="font-size:12px">Photo upload, intake form, story template engine (3 templates), AI generation pipeline, digital delivery, Stripe checkout, basic account.</p><div style="font-size:12px;color:#0F6E56;margin-top:3px"><i class="ti ti-flag" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i>Gate: End-to-end flow — photo → payment → book in &lt; 5 min.</div></div></div>
+    <div class="phase-item"><div class="phase-num" style="background:#E6F1FB;color:#185FA5">2</div><div><div style="font-size:13px;font-weight:500;margin-bottom:2px">Beta <span style="font-weight:400;color:var(--text-tertiary)">· Weeks 7–8</span></div><p style="font-size:12px">20 beta users (recruited from interviews). Collect satisfaction scores, conversion data, re-read signals. Fix critical bugs.</p><div style="font-size:12px;color:#0F6E56;margin-top:3px"><i class="ti ti-flag" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i>Gate: 80% satisfaction score. Checkout CVR ≥ 15%.</div></div></div>
+    <div class="phase-item"><div class="phase-num" style="background:#FAEEDA;color:#BA7517">3</div><div><div style="font-size:13px;font-weight:500;margin-bottom:2px">Public Launch <span style="font-weight:400;color:var(--text-tertiary)">· Week 9</span></div><p style="font-size:12px">Snippet tool live. SEO landing page. Facebook + Reddit soft launch. 5-template library. Email onboarding sequence.</p><div style="font-size:12px;color:#0F6E56;margin-top:3px"><i class="ti ti-flag" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i>Gate: 100 paying customers in first 30 days.</div></div></div>
+    <div class="phase-item"><div class="phase-num" style="background:#FAECE7;color:#993C1D">4</div><div><div style="font-size:13px;font-weight:500;margin-bottom:2px">Subscription <span style="font-weight:400;color:var(--text-tertiary)">· Weeks 10–14</span></div><p style="font-size:12px">Subscription flow, monthly auto-generation, character continuity, subscriber email cadence, cancellation flow.</p><div style="font-size:12px;color:#0F6E56;margin-top:3px"><i class="ti ti-flag" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i>Gate: 100 active subscribers. Churn &lt; 20%.</div></div></div>
+    <div class="phase-item" style="border-bottom:none"><div class="phase-num" style="background:#EAF3DE;color:#3B6D11">5</div><div><div style="font-size:13px;font-weight:500;margin-bottom:2px">Classroom <span style="font-weight:400;color:var(--text-tertiary)">· Weeks 15–20</span></div><p style="font-size:12px">Educator portal, CSV bulk upload, classroom dashboard, parent insert in print, school sales outreach (5 pilot schools).</p><div style="font-size:12px;color:#0F6E56;margin-top:3px"><i class="ti ti-flag" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i>Gate: 3 schools onboarded. 20%+ parent conversion from classroom.</div></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Team & resources</h3>
+      <p style="font-size:12px;margin-bottom:.5rem"><strong>Solo founder build:</strong> Next.js + Supabase + Replicate.com + Stripe + Printful</p>
+      <p style="font-size:12px"><strong>Freelance as-needed:</strong> Children's illustrator (2–3 days), copywriter (1 week), QA tester (3–5 days)</p>
+    </div>
+    <div class="card">
+      <h3>Budget allocation ($0–$10K)</h3>
+      <table class="tbl" style="font-size:11px">
+        <tr><td>GPU compute (Replicate.com)</td><td>$200–500/mo</td></tr>
+        <tr><td>Vercel + Supabase</td><td>$50–150/mo</td></tr>
+        <tr><td>Illustrator + copywriter</td><td>$1,000–2,500 one-time</td></tr>
+        <tr><td>Ads (soft launch)</td><td>$500–1,000 test budget</td></tr>
+        <tr><td>Tools (PostHog, Sentry, SendGrid)</td><td>$0–100/mo</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- S10 -->
+<div id="s10" class="section">
+  <div class="grid3" style="margin-bottom:.9rem">
+    <div class="metric"><div class="metric-label">High risks</div><div class="metric-value" style="color:#A32D2D">2</div><div class="metric-sub">Immediate attention required</div></div>
+    <div class="metric"><div class="metric-label">Medium risks</div><div class="metric-value" style="color:#BA7517">4</div><div class="metric-sub">Monitor closely</div></div>
+    <div class="metric"><div class="metric-label">Low risks</div><div class="metric-value" style="color:#3B6D11">2</div><div class="metric-sub">Track, not urgent</div></div>
+  </div>
+  <div style="overflow-x:auto">
+  <table class="tbl" style="margin-bottom:.9rem">
+    <thead><tr><th>Risk</th><th style="width:65px;text-align:center">Prob.</th><th style="width:65px;text-align:center">Impact</th><th style="width:70px;text-align:center">Level</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td><strong>AI photo likeness quality below parent expectations</strong></td><td style="text-align:center;color:var(--text-tertiary)">Medium</td><td style="text-align:center;color:var(--text-tertiary)">High</td><td style="text-align:center"><span class="risk-level risk-h">High</span></td><td>Set expectations with example pages pre-purchase. Beta with 20 users before launch. Offer refund within 48 hrs.</td></tr>
+      <tr><td><strong>Wonderbly or funded competitor launches AI photo product</strong></td><td style="text-align:center;color:var(--text-tertiary)">Medium</td><td style="text-align:center;color:var(--text-tertiary)">High</td><td style="text-align:center"><span class="risk-level risk-h">High</span></td><td>Accelerate subscription + classroom channel — those create switching costs a copycat product alone cannot overcome.</td></tr>
+      <tr><td><strong>GPU inference costs exceed unit economics at scale</strong></td><td style="text-align:center;color:var(--text-tertiary)">Low</td><td style="text-align:center;color:var(--text-tertiary)">High</td><td style="text-align:center"><span class="risk-level risk-m">Medium</span></td><td>Monitor cost/book from day 1. Fine-tune smaller model (SD 1.5 vs SDXL). Introduce generation credit limit if needed.</td></tr>
+      <tr><td><strong>Child photo privacy backlash / regulatory action</strong></td><td style="text-align:center;color:var(--text-tertiary)">Low</td><td style="text-align:center;color:var(--text-tertiary)">High</td><td style="text-align:center"><span class="risk-level risk-m">Medium</span></td><td>Privacy-first design: photos deleted within 24 hrs by default, explicit consent, COPPA compliance from launch.</td></tr>
+      <tr><td><strong>AI-generated stories lack quality at children's level</strong></td><td style="text-align:center;color:var(--text-tertiary)">Medium</td><td style="text-align:center;color:var(--text-tertiary)">Medium</td><td style="text-align:center"><span class="risk-level risk-m">Medium</span></td><td>Human-authored story templates with AI filling character/interest variables. QA every template with child reader panel.</td></tr>
+      <tr><td><strong>Low classroom book → parent purchase conversion</strong></td><td style="text-align:center;color:var(--text-tertiary)">Medium</td><td style="text-align:center;color:var(--text-tertiary)">Medium</td><td style="text-align:center"><span class="risk-level risk-m">Medium</span></td><td>Design compelling parent insert in every classroom book. Track referral codes per school. Iterate insert copy.</td></tr>
+      <tr><td><strong>Printful fulfilment delays or quality issues</strong></td><td style="text-align:center;color:var(--text-tertiary)">Low</td><td style="text-align:center;color:var(--text-tertiary)">Medium</td><td style="text-align:center"><span class="risk-level risk-l">Low</span></td><td>Order test prints before launch. Set delivery expectation at 7 days. Monitor support tickets for print complaints.</td></tr>
+      <tr><td><strong>Subscription churn exceeds 18% monthly</strong></td><td style="text-align:center;color:var(--text-tertiary)">Medium</td><td style="text-align:center;color:var(--text-tertiary)">Medium</td><td style="text-align:center"><span class="risk-level risk-l">Low</span></td><td>Track re-read signal as early warning. Monthly story quality review. Offer pause before cancel.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="card">
+    <h3><i class="ti ti-question-mark" style="font-size:14px;vertical-align:-2px;margin-right:6px;color:#534AB7"></i>Open questions requiring resolution pre-launch</h3>
+    <ul style="margin-top:.5rem">
+      <li>What is the minimum acceptable photo-likeness quality score? Define quantitatively with beta group.</li>
+      <li>Should photos be deleted by default after generation, or stored for subscription continuity? Legal and UX implications differ.</li>
+      <li>What content moderation layer prevents misuse of the story generation pipeline?</li>
+      <li>Is the school B2B sale a direct sales motion or self-serve? This determines Phase 5 resource requirements significantly.</li>
+      <li>At what subscriber count does GPU inference require a move from Replicate.com to dedicated infrastructure?</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+<script>
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const map={s1:0,s2:1,s3:2,s4:3,s5:4,s6:5,s7:6,s8:7,s9:8,s10:9};
+  document.querySelectorAll('.nav-btn')[map[id]].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

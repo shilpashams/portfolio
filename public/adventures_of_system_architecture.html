@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adventures Of — System Architecture & Flow</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f8f7f4;--bg3:#f1efe8;
+  --tx:#1a1a1a;--tx2:#555550;--tx3:#888780;
+  --bd:rgba(0,0,0,0.09);--bd2:rgba(0,0,0,0.16);
+  --r:8px;--rl:12px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --P:#534AB7;--PL:#EEEDFE;--PD:#26215C;
+  --T:#0F6E56;--TL:#E1F5EE;--TD:#04342C;
+  --B:#185FA5;--BL:#E6F1FB;--BD2:#042C53;
+  --A:#BA7517;--AL:#FAEEDA;--AD:#412402;
+  --R:#A32D2D;--RL2:#FCEBEB;--RD:#501313;
+  --G:#3B6D11;--GL:#EAF3DE;--GD:#173404;
+  --C:#993C1D;--CL:#FAECE7;--CD:#4A1B0C;
+  --GR:#5F5E5A;--GRL:#F1EFE8;
+}
+body{font-family:var(--font);background:#ffffff;color:var(--tx);font-size:13px}
+.page{max-width:1080px;margin:0 auto;padding:1.25rem 1rem}
+
+/* HEADER */
+.hdr{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);padding:1.1rem 1.4rem;margin-bottom:.9rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.hdr-title{font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
+.hdr-title i{font-size:18px;color:var(--P)}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-size:11px;padding:3px 9px;border-radius:var(--r);border:.5px solid var(--bd);font-weight:500;background:var(--bg2);color:var(--tx2)}
+
+/* NAV */
+.nav{display:flex;gap:3px;flex-wrap:wrap;background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);padding:.55rem;margin-bottom:.9rem}
+.nb{font-size:12px;padding:6px 12px;border:.5px solid transparent;border-radius:var(--r);background:transparent;color:var(--tx2);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:5px;transition:all .12s}
+.nb i{font-size:13px}
+.nb:hover{background:var(--bg2);color:var(--tx)}
+.nb.on{background:var(--P);border-color:var(--P);color:#fff;font-weight:500}
+
+/* SECTIONS */
+.sec{display:none}.sec.on{display:block}
+
+/* CARDS */
+.card{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);padding:.95rem 1.2rem;margin-bottom:.85rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-bottom:.85rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.85rem;margin-bottom:.85rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:.85rem}
+@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* METRICS */
+.met{background:var(--bg2);border-radius:var(--r);padding:.8rem 1rem}
+.ml{font-size:11px;color:var(--tx3);margin-bottom:3px}
+.mv{font-size:19px;font-weight:500}
+.ms{font-size:11px;color:var(--tx3);margin-top:2px}
+
+/* TEXT */
+h2{font-size:15px;font-weight:500;margin-bottom:.6rem;color:var(--tx)}
+h3{font-size:13px;font-weight:500;margin-bottom:.45rem;color:var(--tx)}
+p,li{font-size:13px;line-height:1.6;color:var(--tx2)}
+ul{padding-left:1.1rem;margin-bottom:.4rem}
+li{margin-bottom:2px}
+strong{color:var(--tx);font-weight:500}
+code{font-family:monospace;font-size:11px;color:var(--P);background:var(--PL);padding:1px 5px;border-radius:4px}
+.div{border:none;border-top:.5px solid var(--bd);margin:.65rem 0}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:var(--bg2);padding:6px 9px;font-weight:500;text-align:left;border-bottom:.5px solid var(--bd2);color:var(--tx2);font-size:11px;letter-spacing:.03em}
+.tbl td{padding:6px 9px;border-bottom:.5px solid var(--bd);vertical-align:top;color:var(--tx2)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg2)}
+
+/* CALLOUT */
+.clt{border-radius:var(--r);padding:.7rem .9rem;margin-bottom:.75rem;display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.6}
+.clt i{font-size:15px;flex-shrink:0;margin-top:2px}
+
+/* SEVERITY */
+.sh{background:var(--RL2);color:var(--R);font-size:11px;padding:2px 7px;border-radius:4px;font-weight:500}
+.sm{background:var(--AL);color:#854F0B;font-size:11px;padding:2px 7px;border-radius:4px;font-weight:500}
+.sl{background:var(--GL);color:var(--G);font-size:11px;padding:2px 7px;border-radius:4px;font-weight:500}
+.sg{background:var(--BL);color:var(--B);font-size:11px;padding:2px 7px;border-radius:4px;font-weight:500}
+
+/* PIPELINE STEPS */
+.pipe{padding-left:1.8rem;position:relative}
+.pstep{display:flex;gap:11px;align-items:flex-start;margin-bottom:.9rem;position:relative}
+.pstep::before{content:'';position:absolute;left:-1.1rem;top:30px;bottom:-1rem;width:2px;background:var(--bd2)}
+.pstep:last-child::before{display:none}
+.pdot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;border:2px solid}
+.pbody{flex:1;background:var(--bg2);border-radius:var(--r);border:.5px solid var(--bd);padding:.65rem .9rem}
+.ptitle{font-size:13px;font-weight:500;margin-bottom:3px;color:var(--tx)}
+.pmeta{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.pm{font-size:11px;padding:2px 7px;border-radius:4px;border:.5px solid var(--bd);background:var(--bg);color:var(--tx3)}
+
+/* PARALLEL BLOCK */
+.parblock{border:1.5px dashed var(--bd2);border-radius:var(--rl);padding:.65rem;margin-top:.5rem;background:var(--bg3)}
+.parlabel{font-size:10px;font-weight:600;color:var(--tx3);letter-spacing:.06em;margin-bottom:.4rem}
+.pargrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.pchip{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--r);padding:.35rem .4rem;text-align:center;font-size:10px;color:var(--tx2)}
+
+/* FLOW NODES for SVG */
+.svg-wrap{overflow-x:auto;width:100%;padding:.25rem 0}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+
+/* STATUS PILL */
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:var(--r);font-weight:500;border:.5px solid var(--bd);background:var(--bg2);color:var(--tx2);margin:2px}
+
+/* ROADMAP PHASES */
+.phase{border-left:3px solid;padding-left:.9rem;margin-bottom:1rem}
+.phase-t{font-size:13px;font-weight:500;margin-bottom:.4rem}
+.pitem{font-size:12px;color:var(--tx2);padding:1px 0;display:flex;gap:5px}
+.pitem::before{content:"→";color:var(--tx3);flex-shrink:0}
+
+/* ERD */
+.erd{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+@media(max-width:500px){.erd{grid-template-columns:1fr}}
+.et{border:.5px solid var(--bd);border-radius:var(--r);overflow:hidden}
+.eh{padding:.45rem .7rem;font-weight:500;font-size:12px;border-bottom:.5px solid var(--bd2)}
+.er{display:flex;justify-content:space-between;padding:.28rem .7rem;border-bottom:.5px solid var(--bd);gap:6px}
+.er:last-child{border-bottom:none}
+.en{color:var(--tx2);font-family:monospace;font-size:11px}
+.et2{color:var(--tx3);font-size:10px;font-family:monospace}
+.pk{color:var(--A);font-weight:500}.fk{color:var(--B);font-weight:500}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="hdr">
+  <div class="hdr-title"><i class="ti ti-topology-star-3"></i>Adventures Of — System Architecture & Flow</div>
+  <div class="chips">
+    <span class="chip" style="background:var(--PL);color:var(--P);border-color:var(--P)">React + Supabase</span>
+    <span class="chip" style="background:var(--TL);color:var(--T);border-color:var(--T)">GPT-4o + fal.ai</span>
+    <span class="chip">v1.0 · 2026-05-21</span>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nb on" onclick="show('s1')"><i class="ti ti-layout-dashboard"></i>Overview</button>
+  <button class="nb" onclick="show('s2')"><i class="ti ti-robot"></i>AI Pipeline</button>
+  <button class="nb" onclick="show('s3')"><i class="ti ti-route"></i>User Journey</button>
+  <button class="nb" onclick="show('s4')"><i class="ti ti-arrows-transfer-down"></i>Data Flow</button>
+  <button class="nb" onclick="show('s5')"><i class="ti ti-database"></i>Database & ERD</button>
+  <button class="nb" onclick="show('s6')"><i class="ti ti-alert-triangle"></i>Failure Flow</button>
+  <button class="nb" onclick="show('s7')"><i class="ti ti-server"></i>Deployment</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     S1 · OVERVIEW
+════════════════════════════════════════════════════════ -->
+<div id="s1" class="sec on">
+
+<div class="clt" style="background:var(--PL)">
+  <i class="ti ti-info-circle" style="color:var(--P)"></i>
+  <div><strong>What it does:</strong> Parents upload child photos → fill profile → pick theme → AI generates an 8-page personalised illustrated storybook. Fire-and-forget edge function orchestrates a multi-stage GPT-4o + fal.ai pipeline. Frontend polls Supabase DB every 2 seconds until status = 'complete'.</div>
+</div>
+
+<div class="g4">
+  <div class="met"><div class="ml">Architecture</div><div class="mv" style="font-size:14px;color:var(--P)">React SPA</div><div class="ms">Supabase backend</div></div>
+  <div class="met"><div class="ml">AI pipeline steps</div><div class="mv" style="color:var(--P)">7–9</div><div class="ms">GPT-4o calls/story</div></div>
+  <div class="met"><div class="ml">Story pages</div><div class="mv" style="color:var(--C)">8</div><div class="ms">Generated in parallel</div></div>
+  <div class="met"><div class="ml">Cost / story</div><div class="mv" style="color:var(--T)">~$0.35</div><div class="ms">GPT-4o + fal.ai</div></div>
+</div>
+
+<!-- ARCHITECTURE SVG -->
+<div class="card">
+<h3>Full system architecture</h3>
+<div class="svg-wrap">
+<svg viewBox="0 0 860 520" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:680px;font-family:inherit">
+<defs>
+  <marker id="a0" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#888780"/></marker>
+  <marker id="a1" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#534AB7"/></marker>
+  <marker id="a2" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#BA7517"/></marker>
+  <marker id="a3" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#0F6E56"/></marker>
+  <marker id="a4" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#993C1D"/></marker>
+  <marker id="a5" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#888780" opacity=".4"/></marker>
+</defs>
+
+<!-- Layer labels -->
+<text x="18" y="80" font-size="10" font-weight="600" fill="#888780" letter-spacing=".08em">CLIENT</text>
+<text x="18" y="222" font-size="10" font-weight="600" fill="#888780" letter-spacing=".08em">SUPABASE PLATFORM</text>
+<text x="18" y="390" font-size="10" font-weight="600" fill="#888780" letter-spacing=".08em">EXTERNAL APIS</text>
+
+<!-- Layer bg bands -->
+<rect x="8" y="52" width="844" height="100" rx="10" fill="#EEEDFE" opacity=".25"/>
+<rect x="8" y="175" width="844" height="165" rx="10" fill="#E1F5EE" opacity=".2"/>
+<rect x="8" y="365" width="844" height="140" rx="10" fill="#F1EFE8" opacity=".4"/>
+
+<!-- BROWSER -->
+<rect x="290" y="62" width="280" height="75" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="430" y="86" text-anchor="middle" font-size="13" font-weight="500" fill="#26215C">User Browser</text>
+<text x="430" y="104" text-anchor="middle" font-size="11" fill="#534AB7">React 18 · Vite 5 · TypeScript · Tailwind</text>
+<text x="430" y="120" text-anchor="middle" font-size="10" fill="#7F77DD">WizardContext · React Router 6 · polling every 2s</text>
+
+<!-- SUPABASE DB -->
+<rect x="30" y="188" width="200" height="70" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="130" y="212" text-anchor="middle" font-size="13" font-weight="500" fill="#04342C">Supabase DB</text>
+<text x="130" y="229" text-anchor="middle" font-size="11" fill="#0F6E56">PostgreSQL + RLS</text>
+<text x="130" y="246" text-anchor="middle" font-size="10" fill="#0F6E56">child_profiles · stories · story_pages</text>
+
+<!-- SUPABASE STORAGE -->
+<rect x="270" y="188" width="200" height="70" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+<text x="370" y="212" text-anchor="middle" font-size="13" font-weight="500" fill="#042C53">Supabase Storage</text>
+<text x="370" y="229" text-anchor="middle" font-size="11" fill="#185FA5">child-photos bucket</text>
+<text x="370" y="246" text-anchor="middle" font-size="10" fill="#185FA5">Public S3-compatible · path: session_id/uuid.ext</text>
+
+<!-- EDGE FUNCTION -->
+<rect x="510" y="188" width="200" height="70" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="610" y="212" text-anchor="middle" font-size="13" font-weight="500" fill="#412402">Edge Function</text>
+<text x="610" y="229" text-anchor="middle" font-size="11" fill="#BA7517">generate-story (Deno)</text>
+<text x="610" y="246" text-anchor="middle" font-size="10" fill="#BA7517">No JWT · fire-and-forget pattern</text>
+
+<!-- OPENAI -->
+<rect x="30" y="380" width="210" height="75" rx="10" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.5"/>
+<text x="135" y="404" text-anchor="middle" font-size="13" font-weight="500" fill="#1a1a1a">OpenAI GPT-4o</text>
+<text x="135" y="421" text-anchor="middle" font-size="11" fill="#5F5E5A">Vision + Chat · 7 calls/story</text>
+<text x="135" y="438" text-anchor="middle" font-size="10" fill="#5F5E5A">Story Bible · text · editorial · QA</text>
+
+<!-- FAL.AI -->
+<rect x="280" y="380" width="220" height="75" rx="10" fill="#FAECE7" stroke="#993C1D" stroke-width="1.5"/>
+<text x="390" y="404" text-anchor="middle" font-size="13" font-weight="500" fill="#4A1B0C">fal.ai Flux Pro Kontext</text>
+<text x="390" y="421" text-anchor="middle" font-size="11" fill="#993C1D">8 parallel image requests</text>
+<text x="390" y="438" text-anchor="middle" font-size="10" fill="#993C1D">4:3 JPEG · cartoon style · polls every 3s</text>
+
+<!-- PEXELS -->
+<rect x="550" y="380" width="190" height="75" rx="10" fill="#F1EFE8" stroke="#888780" stroke-width="1" stroke-dasharray="5,3"/>
+<text x="645" y="404" text-anchor="middle" font-size="13" font-weight="500" fill="#5F5E5A">Pexels CDN</text>
+<text x="645" y="421" text-anchor="middle" font-size="11" fill="#888780">Fallback stock images</text>
+<text x="645" y="438" text-anchor="middle" font-size="10" fill="#888780">When fal.ai fails · 8 per-page fallbacks</text>
+
+<!-- ARROWS: Browser → Supabase DB (SELECT/INSERT) -->
+<path d="M370 137 Q230 155 230 186" stroke="#534AB7" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+<text x="252" y="162" font-size="10" fill="#534AB7" transform="rotate(-8,252,162)">INSERT / poll</text>
+
+<!-- Browser → Storage (upload photos) -->
+<path d="M400 137 Q388 162 378 186" stroke="#534AB7" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+
+<!-- Browser → Edge Fn (POST fire-and-forget) -->
+<path d="M480 137 Q556 162 578 186" stroke="#BA7517" stroke-width="1.8" fill="none" marker-end="url(#a2)"/>
+<text x="545" y="154" font-size="10" fill="#BA7517">POST (fire &amp; forget)</text>
+
+<!-- Edge Fn → DB (UPDATE status / INSERT pages) -->
+<path d="M534 245 Q350 268 232 258" stroke="#BA7517" stroke-width="1.4" fill="none" marker-end="url(#a2)"/>
+<text x="330" y="270" font-size="10" fill="#BA7517">UPDATE status · INSERT pages</text>
+
+<!-- Edge Fn → OpenAI -->
+<path d="M570 258 Q380 330 240 378" stroke="#5F5E5A" stroke-width="1.4" fill="none" marker-end="url(#a0)"/>
+<text x="355" y="328" font-size="10" fill="#5F5E5A">7 API calls</text>
+
+<!-- Edge Fn → fal.ai -->
+<path d="M610 258 Q530 320 450 378" stroke="#993C1D" stroke-width="1.8" fill="none" marker-end="url(#a4)"/>
+<text x="500" y="330" font-size="10" fill="#993C1D">8× parallel</text>
+
+<!-- Edge Fn → Pexels (dashed) -->
+<path d="M665 258 Q686 316 680 378" stroke="#888780" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#a5)"/>
+<text x="700" y="325" font-size="10" fill="#888780">fallback</text>
+
+<!-- DB polling arrow (dashed return) -->
+<path d="M230 186 Q140 170 380 145" stroke="#534AB7" stroke-width="1" stroke-dasharray="3,2" fill="none" marker-end="url(#a1)"/>
+<text x="205" y="155" font-size="10" fill="#534AB7">status poll</text>
+
+<!-- Supabase Storage ↔ Edge Fn -->
+<line x1="470" y1="223" x2="510" y2="223" stroke="#888780" stroke-width="1" marker-end="url(#a0)"/>
+</svg>
+</div>
+</div>
+
+<div class="g2">
+<div class="card">
+<h3>Component responsibilities</h3>
+<table class="tbl">
+<thead><tr><th>Layer</th><th>Responsibility</th></tr></thead>
+<tbody>
+<tr><td><strong>Frontend</strong></td><td>5-step wizard, photo upload, polling every 2s, page-by-page story reader</td></tr>
+<tr><td><strong>Supabase DB</strong></td><td>Persistence, RLS session isolation, story lifecycle state machine</td></tr>
+<tr><td><strong>Supabase Storage</strong></td><td>Photo hosting — public bucket, path: {session_id}/{uuid}.{ext}</td></tr>
+<tr><td><strong>Edge Function</strong></td><td>Full AI orchestration, error handling, fallback logic (Deno runtime)</td></tr>
+<tr><td><strong>GPT-4o</strong></td><td>Photo analysis, story bible, story writing, editorial, prompts, QA checks</td></tr>
+<tr><td><strong>fal.ai Flux Pro</strong></td><td>Photo-to-illustration: 8 pages in parallel, 4:3 JPEG, cartoon style</td></tr>
+<tr><td><strong>Pexels CDN</strong></td><td>Stock image fallback when fal.ai fails for any individual page</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h3>Technology stack</h3>
+<table class="tbl">
+<thead><tr><th>Tech</th><th>Version</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>React</code></td><td>18.3.1</td><td>UI framework</td></tr>
+<tr><td><code>Vite</code></td><td>5.4.2</td><td>Build tool / dev server</td></tr>
+<tr><td><code>TypeScript</code></td><td>5.5.3</td><td>Type safety</td></tr>
+<tr><td><code>Tailwind CSS</code></td><td>3.4.1</td><td>Utility-first styling</td></tr>
+<tr><td><code>React Router</code></td><td>6.30.3</td><td>Client-side routing</td></tr>
+<tr><td><code>Supabase JS</code></td><td>2.57.4</td><td>Backend client</td></tr>
+<tr><td><code>OpenAI GPT-4o</code></td><td>—</td><td>Vision + Chat API</td></tr>
+<tr><td><code>fal.ai Flux Pro</code></td><td>kontext/max</td><td>Image generation</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     S2 · AI PIPELINE
+════════════════════════════════════════════════════════ -->
+<div id="s2" class="sec">
+
+<div class="clt" style="background:var(--AL)">
+  <i class="ti ti-brain" style="color:var(--A)"></i>
+  <div><strong>Pattern:</strong> Sequential text generation (Steps 0–3b) then 8× parallel image generation. Fatal steps trigger <code>generateFallbackStory()</code>. Non-fatal steps are silently skipped. Total: <strong>60–180 seconds</strong> end-to-end.</div>
+</div>
+
+<!-- Pipeline SVG -->
+<div class="card">
+<h3>Pipeline flow diagram</h3>
+<div class="svg-wrap">
+<svg viewBox="0 0 860 640" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:700px;font-family:inherit">
+<defs>
+  <marker id="pa" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#888780"/></marker>
+  <marker id="pb" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#534AB7"/></marker>
+  <marker id="pc" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#BA7517"/></marker>
+  <marker id="pd" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#993C1D"/></marker>
+</defs>
+
+<!-- INPUT COLUMN -->
+<rect x="20" y="30" width="130" height="48" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+<text x="85" y="51" text-anchor="middle" font-size="11" font-weight="500" fill="#26215C">Photos (1-3)</text>
+<text x="85" y="66" text-anchor="middle" font-size="10" fill="#534AB7">parent uploads</text>
+
+<rect x="20" y="100" width="130" height="48" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="85" y="121" text-anchor="middle" font-size="11" font-weight="500" fill="#04342C">Child Profile</text>
+<text x="85" y="136" text-anchor="middle" font-size="10" fill="#0F6E56">name · age · interests</text>
+
+<rect x="20" y="170" width="130" height="48" rx="8" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.2"/>
+<text x="85" y="191" text-anchor="middle" font-size="11" font-weight="500" fill="#412402">Theme + Style</text>
+<text x="85" y="206" text-anchor="middle" font-size="10" fill="#BA7517">superhero · fairy-tale</text>
+
+<!-- STEP 0 -->
+<rect x="220" y="20" width="200" height="60" rx="9" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="235" y="40" font-size="10" font-weight="600" fill="#7F77DD">STEP 0</text>
+<text x="320" y="40" text-anchor="middle" font-size="12" font-weight="500" fill="#26215C">Photo Analysis</text>
+<text x="320" y="57" text-anchor="middle" font-size="10" fill="#534AB7">GPT-4o Vision · temp 0.3 · 200 tok</text>
+<text x="320" y="71" text-anchor="middle" font-size="10" fill="#7F77DD">→ child visual details</text>
+
+<!-- STEP 1 -->
+<rect x="220" y="110" width="200" height="60" rx="9" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="235" y="130" font-size="10" font-weight="600" fill="#7F77DD">STEP 1</text>
+<text x="320" y="130" text-anchor="middle" font-size="12" font-weight="500" fill="#26215C">Story Bible</text>
+<text x="320" y="147" text-anchor="middle" font-size="10" fill="#534AB7">GPT-4o · temp 0.7 · 2048 tok</text>
+<text x="320" y="161" text-anchor="middle" font-size="10" fill="#7F77DD">→ structured JSON world-build</text>
+
+<!-- STEP 2 -->
+<rect x="220" y="200" width="200" height="60" rx="9" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+<text x="235" y="220" font-size="10" font-weight="600" fill="#378ADD">STEP 2</text>
+<text x="320" y="220" text-anchor="middle" font-size="12" font-weight="500" fill="#042C53">Story Text</text>
+<text x="320" y="237" text-anchor="middle" font-size="10" fill="#185FA5">GPT-4o · temp 0.7 · 2048 tok</text>
+<text x="320" y="251" text-anchor="middle" font-size="10" fill="#378ADD">→ 8 draft pages JSON</text>
+
+<!-- STEP 2b -->
+<rect x="220" y="290" width="200" height="60" rx="9" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="235" y="310" font-size="10" font-weight="600" fill="#378ADD">STEP 2b</text>
+<text x="320" y="310" text-anchor="middle" font-size="12" font-weight="500" fill="#042C53">Editorial Review</text>
+<text x="320" y="327" text-anchor="middle" font-size="10" fill="#185FA5">GPT-4o · temp 0.4 · 2048 tok</text>
+<text x="320" y="341" text-anchor="middle" font-size="10" fill="#888780">non-fatal · 8 criteria check</text>
+
+<!-- STEP 2c -->
+<rect x="470" y="200" width="200" height="60" rx="9" fill="#E6F1FB" stroke="#185FA5" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="485" y="220" font-size="10" font-weight="600" fill="#378ADD">STEP 2c</text>
+<text x="570" y="220" text-anchor="middle" font-size="12" font-weight="500" fill="#042C53">Validation + Rewrite</text>
+<text x="570" y="237" text-anchor="middle" font-size="10" fill="#185FA5">local logic + GPT-4o · temp 0.4</text>
+<text x="570" y="251" text-anchor="middle" font-size="10" fill="#888780">non-fatal · 8 local checks</text>
+
+<!-- STEP 3a -->
+<rect x="470" y="110" width="200" height="60" rx="9" fill="#FAEEDA" stroke="#BA7517" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="485" y="130" font-size="10" font-weight="600" fill="#BA7517">STEP 3a</text>
+<text x="570" y="130" text-anchor="middle" font-size="12" font-weight="500" fill="#412402">Character Sheet</text>
+<text x="570" y="147" text-anchor="middle" font-size="10" fill="#BA7517">GPT-4o · temp 0.4 · 2000 tok</text>
+<text x="570" y="161" text-anchor="middle" font-size="10" fill="#888780">non-fatal · visual consistency ref</text>
+
+<!-- STEP 3b -->
+<rect x="470" y="290" width="200" height="60" rx="9" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="485" y="310" font-size="10" font-weight="600" fill="#BA7517">STEP 3b</text>
+<text x="570" y="310" text-anchor="middle" font-size="12" font-weight="500" fill="#412402">Illustration Prompts</text>
+<text x="570" y="327" text-anchor="middle" font-size="10" fill="#BA7517">GPT-4o · temp 0.7 · 3000 tok</text>
+<text x="570" y="341" text-anchor="middle" font-size="10" fill="#412402">fatal → 8 per-page prompts</text>
+
+<!-- STEP 4 PARALLEL BOX -->
+<rect x="200" y="400" width="500" height="110" rx="10" fill="#FAECE7" stroke="#993C1D" stroke-width="1.5" stroke-dasharray="6,3"/>
+<text x="210" y="418" font-size="10" font-weight="600" letter-spacing=".06em" fill="#993C1D">STEP 4 · 8× PARALLEL — fal.ai Flux Pro Kontext Max</text>
+<!-- 8 page boxes -->
+<rect x="213" y="426" width="70" height="38" rx="5" fill="#fff" stroke="#993C1D" stroke-width=".8"/>
+<text x="248" y="443" text-anchor="middle" font-size="10" font-weight="500" fill="#993C1D">Page 1</text>
+<text x="248" y="457" text-anchor="middle" font-size="9" fill="#888780">WONDER</text>
+<rect x="291" y="426" width="70" height="38" rx="5" fill="#fff" stroke="#993C1D" stroke-width=".8"/>
+<text x="326" y="443" text-anchor="middle" font-size="10" font-weight="500" fill="#993C1D">Page 2</text>
+<text x="326" y="457" text-anchor="middle" font-size="9" fill="#888780">DELIGHT</text>
+<rect x="369" y="426" width="70" height="38" rx="5" fill="#fff" stroke="#993C1D" stroke-width=".8"/>
+<text x="404" y="443" text-anchor="middle" font-size="10" font-weight="500" fill="#993C1D">Page 3</text>
+<text x="404" y="457" text-anchor="middle" font-size="9" fill="#888780">EMPATHY</text>
+<rect x="447" y="426" width="70" height="38" rx="5" fill="#fff" stroke="#993C1D" stroke-width=".8"/>
+<text x="482" y="443" text-anchor="middle" font-size="10" font-weight="500" fill="#993C1D">Page 4</text>
+<text x="482" y="457" text-anchor="middle" font-size="9" fill="#888780">EXCITEMENT</text>
+<rect x="525" y="426" width="70" height="38" rx="5" fill="#fff" stroke="#993C1D" stroke-width=".8"/>
+<text x="560" y="443" text-anchor="middle" font-size="10" font-weight="500" fill="#993C1D">Page 5</text>
+<text x="560" y="457" text-anchor="middle" font-size="9" fill="#888780">TEAMWORK</text>
+<rect x="603" y="426" width="70" height="38" rx="5" fill="#fff" stroke="#993C1D" stroke-width=".8"/>
+<text x="638" y="443" text-anchor="middle" font-size="10" font-weight="500" fill="#993C1D">Page 6</text>
+<text x="638" y="457" text-anchor="middle" font-size="9" fill="#888780">TENSION</text>
+<rect x="213" y="470" width="70" height="30" rx="5" fill="#fff" stroke="#993C1D" stroke-width=".8"/>
+<text x="248" y="484" text-anchor="middle" font-size="10" font-weight="500" fill="#993C1D">Page 7</text>
+<text x="248" y="496" text-anchor="middle" font-size="9" fill="#888780">TRIUMPH</text>
+<rect x="291" y="470" width="70" height="30" rx="5" fill="#fff" stroke="#993C1D" stroke-width=".8"/>
+<text x="326" y="484" text-anchor="middle" font-size="10" font-weight="500" fill="#993C1D">Page 8</text>
+<text x="326" y="496" text-anchor="middle" font-size="9" fill="#888780">WARMTH</text>
+<text x="420" y="492" text-anchor="middle" font-size="10" fill="#993C1D">→ GPT-4o Vision QA per page (up to 2 retries)</text>
+
+<!-- OUTPUT -->
+<rect x="330" y="540" width="200" height="50" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="430" y="562" text-anchor="middle" font-size="12" font-weight="500" fill="#04342C">story_pages (DB)</text>
+<text x="430" y="578" text-anchor="middle" font-size="10" fill="#0F6E56">8 rows · text + illustration_url · status='complete'</text>
+
+<!-- ARROWS -->
+<!-- Photo → Step 0 -->
+<line x1="150" y1="54" x2="218" y2="50" stroke="#534AB7" stroke-width="1.2" marker-end="url(#pb)"/>
+<!-- Profile → Step 1 -->
+<line x1="150" y1="124" x2="218" y2="140" stroke="#0F6E56" stroke-width="1.2" marker-end="url(#pa)"/>
+<!-- Theme → Step 1 -->
+<line x1="150" y1="194" x2="218" y2="155" stroke="#BA7517" stroke-width="1.2" marker-end="url(#pa)"/>
+<!-- Step 0 → Step 1 (child details) -->
+<line x1="320" y1="80" x2="320" y2="108" stroke="#888780" stroke-width="1.2" marker-end="url(#pa)"/>
+<text x="330" y="99" font-size="9" fill="#888780">visual details</text>
+<!-- Step 1 → Step 2 -->
+<line x1="320" y1="170" x2="320" y2="198" stroke="#534AB7" stroke-width="1.4" marker-end="url(#pb)"/>
+<text x="330" y="189" font-size="9" fill="#534AB7">Story Bible</text>
+<!-- Step 2 → Step 2b -->
+<line x1="320" y1="260" x2="320" y2="288" stroke="#185FA5" stroke-width="1.4" marker-end="url(#pa)"/>
+<text x="330" y="279" font-size="9" fill="#185FA5">draft pages</text>
+<!-- Step 1 → Step 2c -->
+<path d="M420 140 Q450 270 468 230" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#pa)"/>
+<!-- Step 2 → Step 2c -->
+<line x1="420" y1="230" x2="468" y2="230" stroke="#185FA5" stroke-width="1.2" marker-end="url(#pa)"/>
+<!-- Step 0 → Step 3a -->
+<path d="M420 50 Q445 95 468 140" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#pa)"/>
+<!-- Step 1 → Step 3a -->
+<line x1="420" y1="140" x2="468" y2="140" stroke="#888780" stroke-width="1.2" marker-end="url(#pa)"/>
+<!-- Step 2b → Step 3b -->
+<line x1="420" y1="320" x2="468" y2="320" stroke="#185FA5" stroke-width="1.2" marker-end="url(#pa)"/>
+<text x="436" y="314" font-size="9" fill="#185FA5">final pages</text>
+<!-- Step 2c → Step 3b -->
+<line x1="570" y1="260" x2="570" y2="288" stroke="#185FA5" stroke-width="1.2" marker-end="url(#pa)"/>
+<!-- Step 1 → Step 3b (Bible context) -->
+<path d="M420 165 Q445 300 468 310" stroke="#888780" stroke-width="1" fill="none" stroke-dasharray="3,2" marker-end="url(#pa)"/>
+<!-- Step 3a → Step 3b -->
+<line x1="570" y1="170" x2="570" y2="288" stroke="#BA7517" stroke-width="1.2" marker-end="url(#pc)"/>
+<text x="580" y="240" font-size="9" fill="#BA7517">char sheet</text>
+<!-- Step 3b → Step 4 -->
+<line x1="570" y1="350" x2="440" y2="398" stroke="#993C1D" stroke-width="1.5" marker-end="url(#pd)"/>
+<text x="524" y="382" font-size="9" fill="#993C1D">8 prompts</text>
+<!-- Photo → Step 4 -->
+<path d="M85 78 Q85 440 198 450" stroke="#534AB7" stroke-width="1" stroke-dasharray="3,2" fill="none" marker-end="url(#pb)"/>
+<text x="30" y="360" font-size="9" fill="#534AB7" transform="rotate(-90,30,360)">ref photo</text>
+<!-- Step 4 → DB -->
+<line x1="430" y1="510" x2="430" y2="538" stroke="#993C1D" stroke-width="1.5" marker-end="url(#pd)"/>
+<text x="440" y="528" font-size="9" fill="#993C1D">8 image URLs</text>
+</svg>
+</div>
+</div>
+
+<div class="card">
+<h3>Model parameters reference</h3>
+<table class="tbl">
+<thead><tr><th>Step</th><th>Model</th><th>Temp</th><th>Max tokens</th><th>Fatal?</th><th>Fallback</th></tr></thead>
+<tbody>
+<tr><td>0 · Photo analysis</td><td><code>gpt-4o (vision)</code></td><td>0.3</td><td>200</td><td><span class="sl">No</span></td><td>"no details extracted"</td></tr>
+<tr><td>1 · Story Bible</td><td><code>gpt-4o</code></td><td>0.7</td><td>2048</td><td><span class="sh">Yes</span></td><td>generateFallbackStory()</td></tr>
+<tr><td>2 · Story text</td><td><code>gpt-4o</code></td><td>0.7</td><td>2048</td><td><span class="sh">Yes</span></td><td>generateFallbackStory()</td></tr>
+<tr><td>2b · Editorial review</td><td><code>gpt-4o</code></td><td>0.4</td><td>2048</td><td><span class="sl">No</span></td><td>Use unedited draft</td></tr>
+<tr><td>2c · Validation rewrite</td><td><code>gpt-4o</code></td><td>0.4</td><td>3000</td><td><span class="sl">No</span></td><td>Use unvalidated text</td></tr>
+<tr><td>3a · Character sheet</td><td><code>gpt-4o</code></td><td>0.4</td><td>2000</td><td><span class="sl">No</span></td><td>childVisualDetails string</td></tr>
+<tr><td>3b · Illustration prompts</td><td><code>gpt-4o</code></td><td>0.7</td><td>3000</td><td><span class="sh">Yes</span></td><td>generateFallbackStory()</td></tr>
+<tr><td>4 · Image QA check</td><td><code>gpt-4o (vision)</code></td><td>0.2</td><td>500</td><td><span class="sl">No</span></td><td>{passed:true} auto-pass</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     S3 · USER JOURNEY
+════════════════════════════════════════════════════════ -->
+<div id="s3" class="sec">
+
+<!-- WIZARD FLOW SVG -->
+<div class="card">
+<h3>Wizard flow & routing</h3>
+<div class="svg-wrap">
+<svg viewBox="0 0 860 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:640px;font-family:inherit">
+<defs>
+  <marker id="wa" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#534AB7"/></marker>
+  <marker id="wb" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#888780"/></marker>
+</defs>
+
+<!-- Landing -->
+<rect x="20" y="80" width="110" height="55" rx="9" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.2"/>
+<text x="75" y="103" text-anchor="middle" font-size="11" font-weight="500" fill="#2C2C2A">Landing Page</text>
+<text x="75" y="119" text-anchor="middle" font-size="10" fill="#888780">/</text>
+<text x="75" y="130" text-anchor="middle" font-size="10" fill="#888780">CTA button</text>
+
+<!-- Step 1 -->
+<rect x="170" y="60" width="120" height="75" rx="9" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="183" y="82" font-size="10" font-weight="600" fill="#7F77DD">STEP 1</text>
+<text x="230" y="82" text-anchor="middle" font-size="11" font-weight="500" fill="#26215C">Photo Upload</text>
+<text x="230" y="98" text-anchor="middle" font-size="10" fill="#534AB7">/create/photos</text>
+<text x="230" y="112" text-anchor="middle" font-size="10" fill="#888780">1–3 images</text>
+<text x="230" y="126" text-anchor="middle" font-size="10" fill="#888780">drag-drop or select</text>
+
+<!-- Step 2 -->
+<rect x="330" y="60" width="120" height="75" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="343" y="82" font-size="10" font-weight="600" fill="#0F6E56">STEP 2</text>
+<text x="390" y="82" text-anchor="middle" font-size="11" font-weight="500" fill="#04342C">Child Profile</text>
+<text x="390" y="98" text-anchor="middle" font-size="10" fill="#0F6E56">/create/profile</text>
+<text x="390" y="112" text-anchor="middle" font-size="10" fill="#888780">name · age · interests</text>
+<text x="390" y="126" text-anchor="middle" font-size="10" fill="#888780">toy · mood · family phrase</text>
+
+<!-- Step 3 -->
+<rect x="490" y="60" width="120" height="75" rx="9" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="503" y="82" font-size="10" font-weight="600" fill="#BA7517">STEP 3</text>
+<text x="550" y="82" text-anchor="middle" font-size="11" font-weight="500" fill="#412402">Theme & Style</text>
+<text x="550" y="98" text-anchor="middle" font-size="10" fill="#BA7517">/create/theme</text>
+<text x="550" y="112" text-anchor="middle" font-size="10" fill="#888780">superhero / fairy-tale</text>
+<text x="550" y="126" text-anchor="middle" font-size="10" fill="#888780">cartoon (fixed)</text>
+
+<!-- Step 4 -->
+<rect x="650" y="60" width="130" height="75" rx="9" fill="#FAECE7" stroke="#993C1D" stroke-width="1.5"/>
+<text x="663" y="82" font-size="10" font-weight="600" fill="#993C1D">STEP 4</text>
+<text x="715" y="82" text-anchor="middle" font-size="11" font-weight="500" fill="#4A1B0C">Generating</text>
+<text x="715" y="98" text-anchor="middle" font-size="10" fill="#993C1D">/create/generating</text>
+<text x="715" y="112" text-anchor="middle" font-size="10" fill="#888780">fire-and-forget POST</text>
+<text x="715" y="126" text-anchor="middle" font-size="10" fill="#888780">poll every 2s · 0.6%/200ms</text>
+
+<!-- Story Reader (below) -->
+<rect x="630" y="165" width="170" height="45" rx="9" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+<text x="715" y="185" text-anchor="middle" font-size="11" font-weight="500" fill="#173404">Story Reader</text>
+<text x="715" y="200" text-anchor="middle" font-size="10" fill="#3B6D11">/create/story/:storyId · page-by-page</text>
+
+<!-- Arrows forward -->
+<line x1="130" y1="107" x2="168" y2="107" stroke="#534AB7" stroke-width="1.4" marker-end="url(#wa)"/>
+<text x="148" y="102" font-size="9" fill="#534AB7">CTA</text>
+<line x1="290" y1="97" x2="328" y2="97" stroke="#534AB7" stroke-width="1.4" marker-end="url(#wa)"/>
+<text x="302" y="91" font-size="9" fill="#534AB7">Next</text>
+<line x1="450" y1="97" x2="488" y2="97" stroke="#534AB7" stroke-width="1.4" marker-end="url(#wa)"/>
+<text x="462" y="91" font-size="9" fill="#534AB7">Next</text>
+<line x1="610" y1="97" x2="648" y2="97" stroke="#534AB7" stroke-width="1.4" marker-end="url(#wa)"/>
+<text x="618" y="91" font-size="9" fill="#534AB7">Submit</text>
+<!-- Step 4 → Reader -->
+<line x1="715" y1="135" x2="715" y2="163" stroke="#993C1D" stroke-width="1.4" marker-end="url(#wa)"/>
+<text x="720" y="154" font-size="9" fill="#993C1D">status=complete</text>
+<!-- Back arrows -->
+<path d="M390 135 Q390 155 310 155 Q250 155 250 137" stroke="#888780" stroke-width="1" stroke-dasharray="3,2" fill="none" marker-end="url(#wb)"/>
+<text x="310" y="168" font-size="9" fill="#888780">Back</text>
+<path d="M550 135 Q550 160 470 160 Q410 160 410 137" stroke="#888780" stroke-width="1" stroke-dasharray="3,2" fill="none" marker-end="url(#wb)"/>
+<!-- Re-create loop -->
+<path d="M636 188 Q580 210 300 210 Q140 210 140 137" stroke="#0F6E56" stroke-width="1" stroke-dasharray="3,2" fill="none" marker-end="url(#wa)"/>
+<text x="370" y="207" font-size="9" fill="#0F6E56">Create another</text>
+
+<!-- Context note -->
+<text x="430" y="20" text-anchor="middle" font-size="10" fill="#888780" font-style="italic">All steps share WizardContext · Data persists across navigation · Nothing saved to DB until Step 4</text>
+</svg>
+</div>
+</div>
+
+<div class="g2">
+<div class="card">
+<h3>Generation trigger sequence (Step 4)</h3>
+<div style="font-size:12px;color:var(--tx2)">
+  <div style="padding:.35rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="color:var(--P);font-weight:600;min-width:20px">1</span>Upload photos → Supabase Storage → get public URLs</div>
+  <div style="padding:.35rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="color:var(--P);font-weight:600;min-width:20px">2</span>INSERT <code>child_profiles</code> → returns <code>profile.id</code></div>
+  <div style="padding:.35rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="color:var(--P);font-weight:600;min-width:20px">3</span>INSERT <code>stories</code> with status='pending' → returns <code>story.id</code></div>
+  <div style="padding:.35rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="color:var(--A);font-weight:600;min-width:20px">4</span>POST to Edge Function → <em>.catch(()=>{})</em> (fire-and-forget)</div>
+  <div style="padding:.35rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="color:var(--A);font-weight:600;min-width:20px">5</span>Start polling stories.status every 2 seconds</div>
+  <div style="padding:.35rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="color:var(--A);font-weight:600;min-width:20px">6</span>Show animated progress (0.6% per 200ms, hard-capped at 95%)</div>
+  <div style="padding:.35rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="color:var(--T);font-weight:600;min-width:20px">7</span>Poll detects status='complete' → navigate to <code>/create/story/:id</code></div>
+  <div style="padding:.35rem 0;display:flex;gap:8px"><span style="color:var(--R);font-weight:600;min-width:20px">⚠</span><span style="color:var(--R)">No client-side timeout — user can be stuck indefinitely if Edge Function hangs</span></div>
+</div>
+</div>
+<div class="card">
+<h3>fal.ai polling loop</h3>
+<div class="svg-wrap">
+<svg viewBox="0 0 360 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;font-family:inherit">
+<defs>
+  <marker id="fa" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#993C1D"/></marker>
+  <marker id="fb" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#0F6E56"/></marker>
+  <marker id="fc" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#A32D2D"/></marker>
+</defs>
+<!-- Start -->
+<rect x="100" y="10" width="160" height="36" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1.2"/>
+<text x="180" y="24" text-anchor="middle" font-size="11" font-weight="500" fill="#4A1B0C">POST to fal.ai queue</text>
+<text x="180" y="38" text-anchor="middle" font-size="10" fill="#993C1D">flux-pro/kontext/max</text>
+<!-- Poll -->
+<rect x="100" y="68" width="160" height="36" rx="8" fill="#F1EFE8" stroke="#888780" stroke-width="1.2"/>
+<text x="180" y="83" text-anchor="middle" font-size="11" font-weight="500" fill="#2C2C2A">GET status_url</text>
+<text x="180" y="97" text-anchor="middle" font-size="10" fill="#888780">poll every 3s · max 40 attempts</text>
+<!-- Diamond -->
+<polygon points="180,134 250,160 180,186 110,160" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.2"/>
+<text x="180" y="156" text-anchor="middle" font-size="10" font-weight="500" fill="#412402">status?</text>
+<text x="180" y="168" text-anchor="middle" font-size="9" fill="#888780">check result</text>
+<!-- COMPLETED -->
+<rect x="10" y="148" width="90" height="36" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.2"/>
+<text x="55" y="164" text-anchor="middle" font-size="11" font-weight="500" fill="#173404">COMPLETED</text>
+<text x="55" y="178" text-anchor="middle" font-size="9" fill="#3B6D11">GET response_url</text>
+<!-- IN_PROGRESS -->
+<rect x="270" y="148" width="80" height="36" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.2"/>
+<text x="310" y="164" text-anchor="middle" font-size="11" font-weight="500" fill="#042C53">IN_QUEUE</text>
+<text x="310" y="178" text-anchor="middle" font-size="9" fill="#185FA5">wait 3 seconds</text>
+<!-- FAILED -->
+<rect x="100" y="210" width="160" height="36" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1.2"/>
+<text x="180" y="225" text-anchor="middle" font-size="11" font-weight="500" fill="#501313">FAILED / Timeout</text>
+<text x="180" y="239" text-anchor="middle" font-size="9" fill="#A32D2D">use Pexels fallback image</text>
+<!-- Image URL -->
+<rect x="10" y="210" width="90" height="36" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.2"/>
+<text x="55" y="225" text-anchor="middle" font-size="11" font-weight="500" fill="#173404">Image URL</text>
+<text x="55" y="239" text-anchor="middle" font-size="9" fill="#3B6D11">store in DB</text>
+<!-- ARROWS -->
+<line x1="180" y1="46" x2="180" y2="66" stroke="#993C1D" stroke-width="1.2" marker-end="url(#fa)"/>
+<line x1="180" y1="104" x2="180" y2="133" stroke="#993C1D" stroke-width="1.2" marker-end="url(#fa)"/>
+<!-- COMPLETED arrow -->
+<line x1="110" y1="160" x2="100" y2="160" stroke="#3B6D11" stroke-width="1.2" marker-end="url(#fb)"/>
+<text x="104" y="145" font-size="9" fill="#3B6D11">OK</text>
+<!-- IN_QUEUE arrow -->
+<line x1="250" y1="160" x2="352" y2="160" stroke="#185FA5" stroke-width="1.2"/>
+<path d="M352 160 Q360 85 262 85" stroke="#185FA5" stroke-width="1.2" fill="none" marker-end="url(#fa)"/>
+<text x="335" y="106" font-size="9" fill="#185FA5">retry</text>
+<!-- FAILED arrow -->
+<line x1="180" y1="186" x2="180" y2="208" stroke="#A32D2D" stroke-width="1.2" marker-end="url(#fc)"/>
+<text x="190" y="204" font-size="9" fill="#A32D2D">FAILED</text>
+<!-- Completed → Image URL -->
+<line x1="55" y1="184" x2="55" y2="208" stroke="#3B6D11" stroke-width="1.2" marker-end="url(#fb)"/>
+</svg>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     S4 · DATA FLOW
+════════════════════════════════════════════════════════ -->
+<div id="s4" class="sec">
+<div class="card">
+<h3>Context passing between AI steps</h3>
+<div class="svg-wrap">
+<svg viewBox="0 0 860 500" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:700px;font-family:inherit">
+<defs>
+  <marker id="da" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#888780"/></marker>
+  <marker id="db" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#534AB7"/></marker>
+  <marker id="dc" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#993C1D"/></marker>
+</defs>
+
+<!-- STEP 0 BOX -->
+<rect x="20" y="20" width="170" height="80" rx="9" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="30" y="40" font-size="10" font-weight="600" fill="#7F77DD">STEP 0</text>
+<text x="105" y="40" text-anchor="middle" font-size="12" font-weight="500" fill="#26215C">Photo Analysis</text>
+<text x="105" y="58" text-anchor="middle" font-size="10" fill="#534AB7">INPUT: photo URL (Supabase Storage)</text>
+<text x="105" y="73" text-anchor="middle" font-size="10" fill="#534AB7">GPT-4o Vision · temp 0.3</text>
+<text x="105" y="87" text-anchor="middle" font-size="10" fill="#888780">OUTPUT: child visual details string</text>
+
+<!-- USER INPUTS -->
+<rect x="20" y="130" width="170" height="80" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="105" y="150" text-anchor="middle" font-size="12" font-weight="500" fill="#04342C">User Inputs</text>
+<text x="105" y="167" text-anchor="middle" font-size="10" fill="#0F6E56">name · age · interests · toy</text>
+<text x="105" y="182" text-anchor="middle" font-size="10" fill="#0F6E56">nickname · mood · family_phrase</text>
+<text x="105" y="197" text-anchor="middle" font-size="10" fill="#0F6E56">theme · reading_level</text>
+
+<!-- STEP 1 BOX -->
+<rect x="250" y="50" width="170" height="95" rx="9" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="260" y="70" font-size="10" font-weight="600" fill="#7F77DD">STEP 1</text>
+<text x="335" y="70" text-anchor="middle" font-size="12" font-weight="500" fill="#26215C">Story Bible</text>
+<text x="335" y="87" text-anchor="middle" font-size="10" fill="#534AB7">INPUT: child details + user inputs</text>
+<text x="335" y="102" text-anchor="middle" font-size="10" fill="#534AB7">GPT-4o · temp 0.7 · 2048 tok</text>
+<text x="335" y="118" text-anchor="middle" font-size="10" fill="#888780">OUTPUT: Story Bible JSON</text>
+<text x="335" y="132" text-anchor="middle" font-size="9" fill="#888780">(title · chars · setting · arc · palette)</text>
+
+<!-- STEP 2 BOX -->
+<rect x="480" y="20" width="170" height="80" rx="9" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+<text x="490" y="40" font-size="10" font-weight="600" fill="#378ADD">STEP 2</text>
+<text x="565" y="40" text-anchor="middle" font-size="12" font-weight="500" fill="#042C53">Story Text</text>
+<text x="565" y="57" text-anchor="middle" font-size="10" fill="#185FA5">INPUT: Story Bible JSON</text>
+<text x="565" y="72" text-anchor="middle" font-size="10" fill="#185FA5">GPT-4o · temp 0.7 · 2048 tok</text>
+<text x="565" y="87" text-anchor="middle" font-size="10" fill="#888780">OUTPUT: 8 draft pages JSON</text>
+
+<!-- STEP 2b BOX -->
+<rect x="700" y="20" width="155" height="95" rx="9" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+<text x="710" y="40" font-size="10" font-weight="600" fill="#378ADD">STEP 2b</text>
+<text x="777" y="40" text-anchor="middle" font-size="11" font-weight="500" fill="#042C53">Editorial Review</text>
+<text x="777" y="57" text-anchor="middle" font-size="10" fill="#185FA5">INPUT: Bible + draft pages</text>
+<text x="777" y="72" text-anchor="middle" font-size="10" fill="#185FA5">+ personalization fields</text>
+<text x="777" y="87" text-anchor="middle" font-size="10" fill="#185FA5">GPT-4o · temp 0.4</text>
+<text x="777" y="102" text-anchor="middle" font-size="10" fill="#888780">OUTPUT: final 8 pages</text>
+
+<!-- STEP 3 BOX -->
+<rect x="250" y="270" width="170" height="110" rx="9" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="260" y="290" font-size="10" font-weight="600" fill="#BA7517">STEP 3b</text>
+<text x="335" y="290" text-anchor="middle" font-size="12" font-weight="500" fill="#412402">Illustration Prompts</text>
+<text x="335" y="307" text-anchor="middle" font-size="10" fill="#BA7517">INPUT: Story Bible JSON</text>
+<text x="335" y="322" text-anchor="middle" font-size="10" fill="#BA7517">+ final pages</text>
+<text x="335" y="337" text-anchor="middle" font-size="10" fill="#BA7517">+ child visual details</text>
+<text x="335" y="352" text-anchor="middle" font-size="10" fill="#BA7517">+ art style</text>
+<text x="335" y="367" text-anchor="middle" font-size="10" fill="#888780">OUTPUT: 8 per-page prompts</text>
+
+<!-- STEP 4 BOX -->
+<rect x="480" y="270" width="170" height="110" rx="9" fill="#FAECE7" stroke="#993C1D" stroke-width="1.5"/>
+<text x="490" y="290" font-size="10" font-weight="600" fill="#993C1D">STEP 4</text>
+<text x="565" y="290" text-anchor="middle" font-size="12" font-weight="500" fill="#4A1B0C">Image Generation</text>
+<text x="565" y="307" text-anchor="middle" font-size="10" fill="#993C1D">INPUT: 8 prompts</text>
+<text x="565" y="322" text-anchor="middle" font-size="10" fill="#993C1D">+ reference photo URL</text>
+<text x="565" y="337" text-anchor="middle" font-size="10" fill="#993C1D">fal.ai Flux Pro · 8×parallel</text>
+<text x="565" y="352" text-anchor="middle" font-size="10" fill="#888780">OUTPUT: 8 image URLs</text>
+<text x="565" y="367" text-anchor="middle" font-size="9" fill="#888780">(or Pexels fallbacks)</text>
+
+<!-- DB OUTPUT -->
+<rect x="250" y="430" width="400" height="50" rx="9" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+<text x="450" y="452" text-anchor="middle" font-size="12" font-weight="500" fill="#04342C">story_pages (Supabase DB)</text>
+<text x="450" y="468" text-anchor="middle" font-size="10" fill="#3B6D11">8 rows · page_number · text_content · illustration_url</text>
+
+<!-- ARROWS -->
+<line x1="190" y1="60" x2="248" y2="90" stroke="#534AB7" stroke-width="1.3" marker-end="url(#db)"/>
+<text x="200" y="73" font-size="9" fill="#534AB7">visual details</text>
+<line x1="190" y1="170" x2="248" y2="115" stroke="#0F6E56" stroke-width="1.3" marker-end="url(#da)"/>
+<text x="196" y="140" font-size="9" fill="#0F6E56">user inputs</text>
+<line x1="420" y1="90" x2="478" y2="60" stroke="#534AB7" stroke-width="1.3" marker-end="url(#db)"/>
+<text x="430" y="72" font-size="9" fill="#534AB7">Bible JSON</text>
+<line x1="650" y1="60" x2="698" y2="60" stroke="#185FA5" stroke-width="1.3" marker-end="url(#da)"/>
+<text x="653" y="54" font-size="9" fill="#185FA5">draft pages</text>
+<path d="M420 100 Q460 100 700 70" stroke="#534AB7" stroke-width="1" stroke-dasharray="3,2" fill="none" marker-end="url(#db)"/>
+<path d="M420 95 Q440 200 320 268" stroke="#534AB7" stroke-width="1.3" fill="none" marker-end="url(#da)"/>
+<text x="350" y="210" font-size="9" fill="#534AB7">Bible JSON</text>
+<path d="M855 115 Q855 250 450 268" stroke="#185FA5" stroke-width="1.3" fill="none" marker-end="url(#da)"/>
+<text x="735" y="208" font-size="9" fill="#185FA5">final pages</text>
+<path d="M190 60 Q220 60 350 268" stroke="#534AB7" stroke-width="1" stroke-dasharray="3,2" fill="none" marker-end="url(#da)"/>
+<text x="185" y="200" font-size="9" fill="#888780">child details</text>
+<line x1="420" y1="325" x2="478" y2="325" stroke="#BA7517" stroke-width="1.5" marker-end="url(#da)"/>
+<text x="428" y="318" font-size="9" fill="#BA7517">8 prompts</text>
+<path d="M190 100 Q210 100 285 268" stroke="#534AB7" stroke-width="1" stroke-dasharray="3,2" fill="none" marker-end="url(#da)"/>
+<line x1="450" y1="430" x2="450" y2="382" stroke="#993C1D" stroke-width="1.5" marker-end="url(#dc)"/>
+<line x1="540" y1="430" x2="540" y2="382" stroke="#993C1D" stroke-width="1.5" marker-end="url(#dc)"/>
+<text x="452" y="415" font-size="9" fill="#993C1D">text</text>
+<text x="545" y="415" font-size="9" fill="#993C1D">images</text>
+</svg>
+</div>
+</div>
+
+<div class="card">
+<h3>Reading level specs — validation rules applied locally (Step 2c)</h3>
+<table class="tbl">
+<thead><tr><th>Parameter</th><th>Beginner (ages 3–4)</th><th>Intermediate (ages 5–7)</th></tr></thead>
+<tbody>
+<tr><td>Sentences / page</td><td>1–2 (strict)</td><td>2–3 (strict)</td></tr>
+<tr><td>Words / sentence</td><td>5–9 (strict)</td><td>8–14</td></tr>
+<tr><td>Refrain</td><td>3–5 words · 4+ times</td><td>5–8 words · 3+ times</td></tr>
+<tr><td>Dialogue</td><td>Single exclamations only</td><td>Real exchanges · 4+ pages</td></tr>
+<tr><td>Metaphors</td><td>None (unless physical)</td><td>Exactly 1 per story</td></tr>
+<tr><td>Emotional growth</td><td>None (simply happy)</td><td>One self-discovery moment</td></tr>
+<tr><td>Story arc</td><td>discover → try → oops → try again → yay</td><td>setup → rising → false solution → real → denouement</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     S5 · DATABASE & ERD
+════════════════════════════════════════════════════════ -->
+<div id="s5" class="sec">
+<div class="clt" style="background:var(--TL)">
+  <i class="ti ti-database" style="color:var(--T)"></i>
+  <div><strong>Access pattern:</strong> Anonymous session-based — no auth required. Session ID from localStorage passed as RLS context header. Hierarchical policy chain: story_pages → stories → child_profiles → session match.</div>
+</div>
+<div class="erd">
+<div class="et">
+  <div class="eh" style="background:var(--TL);color:var(--T)">child_profiles</div>
+  <div class="er"><span class="en pk">id</span><span class="et2">uuid PK</span></div>
+  <div class="er"><span class="en">name</span><span class="et2">text NN</span></div>
+  <div class="er"><span class="en">age</span><span class="et2">integer NN (3–7)</span></div>
+  <div class="er"><span class="en">interests</span><span class="et2">text[] NN</span></div>
+  <div class="er"><span class="en">favorite_things</span><span class="et2">text NN</span></div>
+  <div class="er"><span class="en">themes_to_avoid</span><span class="et2">text NN</span></div>
+  <div class="er"><span class="en">reading_level</span><span class="et2">text NN</span></div>
+  <div class="er"><span class="en">photo_urls</span><span class="et2">text[] NN</span></div>
+  <div class="er"><span class="en">session_id</span><span class="et2">text NN (idx)</span></div>
+  <div class="er"><span class="en fk">user_id</span><span class="et2">uuid FK? null</span></div>
+  <div class="er"><span class="en">created_at</span><span class="et2">timestamptz</span></div>
+</div>
+<div class="et">
+  <div class="eh" style="background:var(--PL);color:var(--P)">stories</div>
+  <div class="er"><span class="en pk">id</span><span class="et2">uuid PK</span></div>
+  <div class="er"><span class="en fk">child_profile_id</span><span class="et2">uuid FK NN (idx)</span></div>
+  <div class="er"><span class="en">title</span><span class="et2">text NN default ''</span></div>
+  <div class="er"><span class="en">theme</span><span class="et2">text NN</span></div>
+  <div class="er"><span class="en">illustration_style</span><span class="et2">text NN='cartoon'</span></div>
+  <div class="er"><span class="en">status</span><span class="et2">text NN (idx)</span></div>
+  <div class="er" style="font-size:10px;color:var(--tx3);padding:.3rem .7rem">pending→generating→complete/failed</div>
+  <div class="er"><span class="en">page_count</span><span class="et2">integer NN default 0</span></div>
+  <div class="er"><span class="en">created_at</span><span class="et2">timestamptz</span></div>
+</div>
+<div class="et">
+  <div class="eh" style="background:var(--BL);color:var(--B)">story_pages</div>
+  <div class="er"><span class="en pk">id</span><span class="et2">uuid PK</span></div>
+  <div class="er"><span class="en fk">story_id</span><span class="et2">uuid FK NN (idx)</span></div>
+  <div class="er"><span class="en">page_number</span><span class="et2">integer NN</span></div>
+  <div class="er" style="font-size:10px;color:var(--tx3);padding:.3rem .7rem">composite idx on (story_id, page_number)</div>
+  <div class="er"><span class="en">text_content</span><span class="et2">text NN</span></div>
+  <div class="er"><span class="en">illustration_url</span><span class="et2">text NN</span></div>
+  <div class="er"><span class="en">created_at</span><span class="et2">timestamptz</span></div>
+</div>
+</div>
+
+<div class="g2">
+<div class="card">
+<h3>Row Level Security policies</h3>
+<table class="tbl">
+<thead><tr><th>Table</th><th>Op</th><th>Condition</th></tr></thead>
+<tbody>
+<tr><td>child_profiles</td><td>SELECT / UPDATE</td><td>session_id header OR auth.uid() = user_id</td></tr>
+<tr><td>child_profiles</td><td>INSERT</td><td>Always allowed (open)</td></tr>
+<tr><td>stories</td><td>SELECT / UPDATE</td><td>child_profile belongs to session/user</td></tr>
+<tr><td>stories</td><td>INSERT</td><td>child_profile_id belongs to session/user</td></tr>
+<tr><td>story_pages</td><td>SELECT</td><td>story → child_profile belongs to session/user</td></tr>
+<tr><td>story_pages</td><td>INSERT</td><td>story belongs to session/user</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h3>Storage bucket: child-photos</h3>
+<table class="tbl">
+<thead><tr><th>Setting</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Public access</td><td><strong>Yes</strong> (public URLs)</td></tr>
+<tr><td>Upload</td><td>Anyone (anon + authenticated)</td></tr>
+<tr><td>Path format</td><td><code>{session_id}/{uuid}.{ext}</code></td></tr>
+<tr><td>TTL / deletion</td><td><span class="sh">None — persists indefinitely</span></td></tr>
+<tr><td>Server-side validation</td><td><span class="sm">None — frontend only</span></td></tr>
+<tr><td>Third-party access</td><td>Sent to OpenAI Vision + fal.ai</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     S6 · FAILURE FLOW
+════════════════════════════════════════════════════════ -->
+<div id="s6" class="sec">
+<div class="clt" style="background:var(--RL2)">
+  <i class="ti ti-alert-triangle" style="color:var(--R)"></i>
+  <div><strong>Resilience model:</strong> The system uses graceful degradation at every level. Fatal steps trigger a pre-written fallback story. Per-page image failures use Pexels stock photos. The story always completes — but quality degrades silently. The user never sees an error unless the DB insert itself fails.</div>
+</div>
+
+<div class="card">
+<h3>Failure & fallback decision tree</h3>
+<div class="svg-wrap">
+<svg viewBox="0 0 860 480" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:700px;font-family:inherit">
+<defs>
+  <marker id="fla" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#888780"/></marker>
+  <marker id="flb" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#0F6E56"/></marker>
+  <marker id="flc" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#A32D2D"/></marker>
+  <marker id="fld" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#BA7517"/></marker>
+</defs>
+
+<!-- START -->
+<rect x="330" y="10" width="200" height="40" rx="8" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="430" y="26" text-anchor="middle" font-size="12" font-weight="500" fill="#412402">Edge Function Invoked</text>
+<text x="430" y="40" text-anchor="middle" font-size="10" fill="#BA7517">generate-story POST</text>
+
+<!-- Decision 1: Try AI -->
+<polygon points="430,75 530,102 430,130 330,102" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.2"/>
+<text x="430" y="98" text-anchor="middle" font-size="11" font-weight="500" fill="#412402">Try AI</text>
+<text x="430" y="112" text-anchor="middle" font-size="10" fill="#888780">generation?</text>
+
+<!-- AI Story path -->
+<rect x="560" y="80" width="160" height="46" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.2"/>
+<text x="640" y="100" text-anchor="middle" font-size="11" font-weight="500" fill="#04342C">AI Story generated</text>
+<text x="640" y="116" text-anchor="middle" font-size="10" fill="#3B6D11">Step 1 + 2 success</text>
+
+<!-- Fallback story -->
+<rect x="120" y="80" width="160" height="46" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1.2"/>
+<text x="200" y="100" text-anchor="middle" font-size="11" font-weight="500" fill="#501313">generateFallbackStory()</text>
+<text x="200" y="116" text-anchor="middle" font-size="10" fill="#A32D2D">child's name + generic plot</text>
+
+<!-- Decision 2: Editorial ok? -->
+<polygon points="640,160 730,182 640,204 550,182" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.2"/>
+<text x="640" y="178" text-anchor="middle" font-size="10" font-weight="500" fill="#042C53">Editorial</text>
+<text x="640" y="192" text-anchor="middle" font-size="10" fill="#888780">parse OK?</text>
+
+<!-- Use edited pages -->
+<rect x="748" y="165" width="110" height="36" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.2"/>
+<text x="803" y="181" text-anchor="middle" font-size="10" font-weight="500" fill="#04342C">Use edited pages</text>
+<text x="803" y="195" text-anchor="middle" font-size="9" fill="#3B6D11">Step 2b success</text>
+
+<!-- Use original draft -->
+<rect x="550" y="215" width="110" height="36" rx="8" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.2"/>
+<text x="605" y="231" text-anchor="middle" font-size="10" font-weight="500" fill="#412402">Use original draft</text>
+<text x="605" y="245" text-anchor="middle" font-size="9" fill="#BA7517">skip 2b gracefully</text>
+
+<!-- MERGE: Try images -->
+<polygon points="430,285 540,308 430,332 320,308" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="430" y="304" text-anchor="middle" font-size="11" font-weight="500" fill="#412402">fal.ai</text>
+<text x="430" y="318" text-anchor="middle" font-size="10" fill="#888780">available + photo?</text>
+
+<!-- Generate images -->
+<rect x="600" y="285" width="140" height="46" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1.2"/>
+<text x="670" y="305" text-anchor="middle" font-size="11" font-weight="500" fill="#4A1B0C">Generate 8 images</text>
+<text x="670" y="319" text-anchor="middle" font-size="10" fill="#993C1D">fal.ai Flux Pro</text>
+
+<!-- Pexels fallback (all) -->
+<rect x="120" y="285" width="140" height="46" rx="8" fill="#F1EFE8" stroke="#888780" stroke-width="1.2"/>
+<text x="190" y="305" text-anchor="middle" font-size="11" font-weight="500" fill="#2C2C2A">Use Pexels (all 8)</text>
+<text x="190" y="319" text-anchor="middle" font-size="10" fill="#888780">no key or no photo</text>
+
+<!-- Per-page decision -->
+<polygon points="670,370 748,390 670,410 592,390" fill="#FAECE7" stroke="#993C1D" stroke-width="1.2"/>
+<text x="670" y="386" text-anchor="middle" font-size="10" font-weight="500" fill="#4A1B0C">Each page</text>
+<text x="670" y="400" text-anchor="middle" font-size="10" fill="#888780">success?</text>
+
+<!-- AI image -->
+<rect x="760" y="370" width="90" height="36" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.2"/>
+<text x="805" y="386" text-anchor="middle" font-size="10" font-weight="500" fill="#04342C">AI image URL</text>
+<text x="805" y="400" text-anchor="middle" font-size="9" fill="#3B6D11">store in DB</text>
+
+<!-- Pexels single -->
+<rect x="620" y="432" width="100" height="36" rx="8" fill="#F1EFE8" stroke="#888780" stroke-width="1.2"/>
+<text x="670" y="448" text-anchor="middle" font-size="10" font-weight="500" fill="#2C2C2A">Pexels fallback</text>
+<text x="670" y="462" text-anchor="middle" font-size="9" fill="#888780">for this page only</text>
+
+<!-- SAVE -->
+<rect x="310" y="432" width="140" height="36" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+<text x="380" y="448" text-anchor="middle" font-size="11" font-weight="500" fill="#04342C">Save to DB</text>
+<text x="380" y="462" text-anchor="middle" font-size="10" fill="#3B6D11">status = 'complete'</text>
+
+<!-- ARROWS -->
+<line x1="430" y1="50" x2="430" y2="73" stroke="#BA7517" stroke-width="1.3" marker-end="url(#fld)"/>
+<line x1="530" y1="102" x2="558" y2="102" stroke="#3B6D11" stroke-width="1.3" marker-end="url(#flb)"/>
+<text x="533" y="97" font-size="9" fill="#3B6D11">OK</text>
+<line x1="330" y1="102" x2="282" y2="102" stroke="#A32D2D" stroke-width="1.3" marker-end="url(#flc)"/>
+<text x="286" y="97" font-size="9" fill="#A32D2D">error</text>
+<!-- AI story → editorial -->
+<line x1="640" y1="126" x2="640" y2="158" stroke="#888780" stroke-width="1.3" marker-end="url(#fla)"/>
+<line x1="730" y1="182" x2="746" y2="182" stroke="#3B6D11" stroke-width="1.2" marker-end="url(#flb)"/>
+<text x="733" y="178" font-size="9" fill="#3B6D11">yes</text>
+<line x1="640" y1="204" x2="640" y2="213" stroke="#BA7517" stroke-width="1.2" marker-end="url(#fld)"/>
+<text x="647" y="212" font-size="9" fill="#BA7517">no</text>
+<!-- Merge to image decision -->
+<path d="M803 201 Q803 260 542 305" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#fla)"/>
+<path d="M605 251 Q580 275 542 305" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#fla)"/>
+<path d="M200 126 Q200 260 318 305" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#fla)"/>
+<!-- Image decision branches -->
+<line x1="540" y1="308" x2="282" y2="308" stroke="#888780" stroke-width="1.3" marker-end="url(#fla)"/>
+<text x="290" y="303" font-size="9" fill="#888780">no key/photo</text>
+<line x1="540" y1="308" x2="598" y2="308" stroke="#993C1D" stroke-width="1.3" marker-end="url(#fla)"/>
+<text x="543" y="303" font-size="9" fill="#993C1D">yes</text>
+<!-- per-page branches -->
+<line x1="670" y1="331" x2="670" y2="368" stroke="#993C1D" stroke-width="1.3" marker-end="url(#fla)"/>
+<line x1="748" y1="390" x2="758" y2="390" stroke="#3B6D11" stroke-width="1.3" marker-end="url(#flb)"/>
+<text x="750" y="386" font-size="9" fill="#3B6D11">ok</text>
+<line x1="670" y1="410" x2="670" y2="430" stroke="#888780" stroke-width="1.2" marker-end="url(#fla)"/>
+<text x="678" y="424" font-size="9" fill="#888780">fail</text>
+<!-- All paths → SAVE -->
+<path d="M805 406 Q805 450 452 450" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#fla)"/>
+<path d="M670 468 Q580 480 452 468" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#fla)"/>
+<path d="M190 331 Q190 455 308 450" stroke="#888780" stroke-width="1" fill="none" marker-end="url(#fla)"/>
+</svg>
+</div>
+</div>
+
+<div class="card">
+<h3>Current recovery gaps — critical issues to fix</h3>
+<table class="tbl">
+<thead><tr><th>Gap</th><th>Impact</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td><strong>No client-side timeout</strong></td><td><span class="sh">User stuck forever</span></td><td>5-minute timeout with "Retry" button</td></tr>
+<tr><td><strong>No stuck story cleanup</strong></td><td><span class="sm">DB pollution · orphaned records</span></td><td>Cron: status='generating' older than 10 min → 'failed'</td></tr>
+<tr><td><strong>Edge Function 60s default timeout</strong></td><td><span class="sh">Pipeline killed mid-generation</span></td><td>Increase to 300s or move to background task</td></tr>
+<tr><td><strong>No partial story display</strong></td><td><span class="sm">All-or-nothing UX</span></td><td>Allow displaying pages as they generate</td></tr>
+<tr><td><strong>Silent failure on DB insert error</strong></td><td><span class="sh">Story stuck 'generating' forever</span></td><td>Show specific error message + retry button to user</td></tr>
+<tr><td><strong>Fire-and-forget — no generation ID returned</strong></td><td><span class="sm">Lost context if tab closed</span></td><td>Return jobId from POST for persistent status tracking</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     S7 · DEPLOYMENT
+════════════════════════════════════════════════════════ -->
+<div id="s7" class="sec">
+<div class="card">
+<h3>Deployment architecture</h3>
+<div class="svg-wrap">
+<svg viewBox="0 0 860 380" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:680px;font-family:inherit">
+<defs>
+  <marker id="dpa" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#534AB7"/></marker>
+  <marker id="dpb" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#888780"/></marker>
+  <marker id="dpc" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#888780" opacity=".4"/></marker>
+</defs>
+
+<!-- CLIENT LAYER -->
+<rect x="8" y="10" width="844" height="80" rx="10" fill="#EEEDFE" opacity=".3"/>
+<text x="18" y="30" font-size="10" font-weight="600" letter-spacing=".07em" fill="#888780">CLIENT LAYER</text>
+<rect x="280" y="22" width="300" height="58" rx="9" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="430" y="45" text-anchor="middle" font-size="13" font-weight="500" fill="#26215C">User Browser</text>
+<text x="430" y="63" text-anchor="middle" font-size="11" fill="#534AB7">Vite build output · dist/index.html · React SPA</text>
+<text x="430" y="74" text-anchor="middle" font-size="10" fill="#7F77DD">WizardContext · polling · page-by-page reader</text>
+
+<!-- SUPABASE LAYER -->
+<rect x="8" y="110" width="844" height="125" rx="10" fill="#E1F5EE" opacity=".2"/>
+<text x="18" y="130" font-size="10" font-weight="600" letter-spacing=".07em" fill="#888780">SUPABASE PLATFORM</text>
+<rect x="30" y="138" width="230" height="85" rx="9" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="145" y="162" text-anchor="middle" font-size="12" font-weight="500" fill="#04342C">PostgreSQL + RLS</text>
+<text x="145" y="179" text-anchor="middle" font-size="10" fill="#0F6E56">child_profiles · stories · story_pages</text>
+<text x="145" y="194" text-anchor="middle" font-size="10" fill="#0F6E56">session-based isolation</text>
+<text x="145" y="209" text-anchor="middle" font-size="10" fill="#888780">idx: session_id · status · story_id</text>
+
+<rect x="310" y="138" width="230" height="85" rx="9" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/>
+<text x="425" y="162" text-anchor="middle" font-size="12" font-weight="500" fill="#042C53">Object Storage</text>
+<text x="425" y="179" text-anchor="middle" font-size="10" fill="#185FA5">child-photos bucket (public)</text>
+<text x="425" y="194" text-anchor="middle" font-size="10" fill="#185FA5">path: {session_id}/{uuid}.ext</text>
+<text x="425" y="209" text-anchor="middle" font-size="10" fill="#888780">no TTL · no server validation ⚠</text>
+
+<rect x="590" y="138" width="230" height="85" rx="9" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="705" y="162" text-anchor="middle" font-size="12" font-weight="500" fill="#412402">Edge Function (Deno)</text>
+<text x="705" y="179" text-anchor="middle" font-size="10" fill="#BA7517">generate-story · no JWT auth</text>
+<text x="705" y="194" text-anchor="middle" font-size="10" fill="#BA7517">60s default timeout ⚠</text>
+<text x="705" y="209" text-anchor="middle" font-size="10" fill="#888780">OPENAI_API_KEY · FAL_KEY (server only)</text>
+
+<!-- EXTERNAL APIS -->
+<rect x="8" y="257" width="844" height="115" rx="10" fill="#F1EFE8" opacity=".4"/>
+<text x="18" y="278" font-size="10" font-weight="600" letter-spacing=".07em" fill="#888780">EXTERNAL APIS</text>
+
+<rect x="30" y="284" width="230" height="78" rx="9" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.5"/>
+<text x="145" y="308" text-anchor="middle" font-size="12" font-weight="500" fill="#2C2C2A">OpenAI API</text>
+<text x="145" y="325" text-anchor="middle" font-size="10" fill="#5F5E5A">GPT-4o · Vision + Chat</text>
+<text x="145" y="340" text-anchor="middle" font-size="10" fill="#888780">7 calls per story · ~$0.27</text>
+<text x="145" y="354" text-anchor="middle" font-size="10" fill="#888780">story · editorial · QA checks</text>
+
+<rect x="310" y="284" width="230" height="78" rx="9" fill="#FAECE7" stroke="#993C1D" stroke-width="1.5"/>
+<text x="425" y="308" text-anchor="middle" font-size="12" font-weight="500" fill="#4A1B0C">fal.ai API</text>
+<text x="425" y="325" text-anchor="middle" font-size="10" fill="#993C1D">Flux Pro Kontext Max</text>
+<text x="425" y="340" text-anchor="middle" font-size="10" fill="#888780">8 parallel · polls every 3s</text>
+<text x="425" y="354" text-anchor="middle" font-size="10" fill="#888780">4:3 JPEG · safety 6 · ~$0.08</text>
+
+<rect x="590" y="284" width="230" height="78" rx="9" fill="#F1EFE8" stroke="#888780" stroke-width="1" stroke-dasharray="5,3"/>
+<text x="705" y="308" text-anchor="middle" font-size="12" font-weight="500" fill="#5F5E5A">Pexels CDN</text>
+<text x="705" y="325" text-anchor="middle" font-size="10" fill="#888780">Stock image fallback</text>
+<text x="705" y="340" text-anchor="middle" font-size="10" fill="#888780">8 themed per-page fallbacks</text>
+<text x="705" y="354" text-anchor="middle" font-size="10" fill="#888780">only when fal.ai fails</text>
+
+<!-- ARROWS BROWSER → SUPABASE -->
+<line x1="380" y1="90" x2="240" y2="136" stroke="#534AB7" stroke-width="1.3" marker-end="url(#dpa)"/>
+<line x1="430" y1="90" x2="430" y2="136" stroke="#534AB7" stroke-width="1.3" marker-end="url(#dpa)"/>
+<line x1="480" y1="90" x2="640" y2="136" stroke="#534AB7" stroke-width="1.3" marker-end="url(#dpa)"/>
+
+<!-- ARROWS EDGE → EXTERNAL -->
+<line x1="680" y1="223" x2="250" y2="282" stroke="#888780" stroke-width="1.2" marker-end="url(#dpb)"/>
+<line x1="700" y1="223" x2="490" y2="282" stroke="#888780" stroke-width="1.2" marker-end="url(#dpb)"/>
+<line x1="720" y1="223" x2="730" y2="282" stroke="#888780" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#dpc)"/>
+</svg>
+</div>
+</div>
+
+<div class="g2">
+<div class="card">
+<h3>Performance bottlenecks</h3>
+<table class="tbl">
+<thead><tr><th>Bottleneck</th><th>Duration</th><th>Impact</th></tr></thead>
+<tbody>
+<tr><td>Sequential AI calls (Steps 0–3b)</td><td>15–30s</td><td>Blocks image generation start</td></tr>
+<tr><td>8× parallel image generation</td><td>30–90s</td><td>Largest single phase</td></tr>
+<tr><td>Quality check retries</td><td>+30–60s/retry</td><td>Unpredictable tail latency</td></tr>
+<tr><td>fal.ai queue wait</td><td>5–30s</td><td>Variable queue depth</td></tr>
+<tr><td><strong>Total end-to-end</strong></td><td><strong>60–180s</strong></td><td>User wait time</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h3>Environment variables</h3>
+<table class="tbl">
+<thead><tr><th>Variable</th><th>Where</th><th>Exposure</th></tr></thead>
+<tbody>
+<tr><td><code>VITE_SUPABASE_URL</code></td><td>Frontend .env</td><td>Public (RLS-protected)</td></tr>
+<tr><td><code>VITE_SUPABASE_ANON_KEY</code></td><td>Frontend .env</td><td>Public (RLS-protected)</td></tr>
+<tr><td><code>SUPABASE_URL</code></td><td>Edge Function</td><td>Server-only ✓</td></tr>
+<tr><td><code>SUPABASE_SERVICE_ROLE_KEY</code></td><td>Edge Function</td><td>Server-only ✓</td></tr>
+<tr><td><code>OPENAI_API_KEY</code></td><td>Edge Function</td><td>Server-only ✓</td></tr>
+<tr><td><code>FAL_KEY</code></td><td>Edge Function</td><td>Server-only ✓</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Scaling roadmap</h3>
+<div class="g3">
+<div class="phase" style="border-color:var(--R)">
+<div class="phase-t" style="color:var(--R)">Phase 1 · Stability <span style="font-weight:400;color:var(--tx3)">1–2 wks</span></div>
+<div class="pitem">Client-side 5-min timeout + retry button</div>
+<div class="pitem">Stuck story cleanup cron (&gt;10 min → failed)</div>
+<div class="pitem">Edge function timeout → 300s or background</div>
+<div class="pitem">Input sanitization against prompt injection</div>
+<div class="pitem">Error messages to user on failure</div>
+</div>
+<div class="phase" style="border-color:var(--A)">
+<div class="phase-t" style="color:var(--A)">Phase 2 · Quality <span style="font-weight:400;color:var(--tx3)">2–4 wks</span></div>
+<div class="pitem">LoRA fine-tuning for character consistency</div>
+<div class="pitem">Reference image chaining (pg 1 → pg 2–8)</div>
+<div class="pitem">Supabase Realtime (replace 2s polling)</div>
+<div class="pitem">Private bucket + signed URLs + 30-day TTL</div>
+<div class="pitem">OpenAI Moderation API safety layer</div>
+</div>
+<div class="phase" style="border-color:var(--P)">
+<div class="phase-t" style="color:var(--P)">Phase 3–4 · Scale <span style="font-weight:400;color:var(--tx3)">1–3 mo</span></div>
+<div class="pitem">Inngest / pg_boss job queue</div>
+<div class="pitem">Separate text + image workers</div>
+<div class="pitem">CDN caching for illustrations</div>
+<div class="pitem">Rate limiting + abuse prevention</div>
+<div class="pitem">gpt-4o-mini for editorial + validation</div>
+<div class="pitem">Analytics event tracking + A/B testing</div>
+</div>
+</div>
+</div>
+</div>
+
+</div><!-- /page -->
+<script>
+function show(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  const m={s1:0,s2:1,s3:2,s4:3,s5:4,s6:5,s7:6};
+  document.querySelectorAll('.nb')[m[id]].classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>

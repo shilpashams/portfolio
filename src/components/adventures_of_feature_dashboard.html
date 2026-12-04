@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adventures Of — Feature Specifications</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f7f4;
+    --bg-tertiary: #f1efe8;
+    --text-primary: #1a1a1a;
+    --text-secondary: #555550;
+    --text-tertiary: #888780;
+    --border-light: rgba(0,0,0,0.1);
+    --border-mid: rgba(0,0,0,0.18);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1e1e1e;
+      --bg-secondary: #2a2a2a;
+      --bg-tertiary: #242424;
+      --text-primary: #e8e6e0;
+      --text-secondary: #b0ada6;
+      --text-tertiary: #6e6c67;
+      --border-light: rgba(255,255,255,0.1);
+      --border-mid: rgba(255,255,255,0.18);
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border-light);
+    padding: 1.5rem;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding-bottom: .75rem;
+    border-bottom: 0.5px solid var(--border-light);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .topbar h1 { font-size: 15px; font-weight: 500; }
+  .legend { display: flex; gap: 12px; }
+  .leg { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  @media (max-width: 600px) { .feat-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 400px) { .feat-grid { grid-template-columns: 1fr; } }
+
+  .feat-card {
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border-light);
+    padding: .9rem 1rem;
+    cursor: pointer;
+    transition: all .15s;
+    position: relative;
+    background: var(--bg-primary);
+  }
+  .feat-card:hover { border-color: var(--border-mid); background: var(--bg-secondary); }
+  .feat-card.active { border-width: 1.5px; }
+
+  .feat-num { font-size: 11px; font-weight: 500; letter-spacing: .04em; margin-bottom: 5px; }
+  .feat-name { font-size: 13px; font-weight: 500; color: var(--text-primary); line-height: 1.4; margin-bottom: 6px; }
+  .feat-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: var(--radius-md); font-weight: 500; }
+  .story-count { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 500; opacity: .6; color: var(--text-tertiary); }
+
+  .detail-panel {
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border-light);
+    background: var(--bg-primary);
+    overflow: hidden;
+  }
+
+  .detail-header {
+    padding: .9rem 1.25rem;
+    border-bottom: 0.5px solid var(--border-light);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .feat-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .detail-meta { flex: 1; }
+  .detail-meta h2 { font-size: 15px; font-weight: 500; color: var(--text-primary); margin-bottom: 3px; }
+  .detail-meta p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 0.5px solid var(--border-light);
+  }
+  @media (max-width: 500px) { .metrics-bar { grid-template-columns: repeat(2, 1fr); } }
+  .metric { padding: .7rem 1rem; border-right: 0.5px solid var(--border-light); }
+  .metric:last-child { border-right: none; }
+  .metric-label { font-size: 11px; color: var(--text-tertiary); margin-bottom: 3px; }
+  .metric-val { font-size: 14px; font-weight: 500; }
+
+  .stories-wrap { padding: .9rem 1.25rem; }
+  .story-tabs { display: flex; gap: 4px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .story-tab {
+    font-size: 12px; padding: 5px 12px;
+    border: 0.5px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-secondary);
+    transition: all .1s;
+    font-family: var(--font);
+  }
+  .story-tab:hover { background: var(--bg-secondary); }
+  .story-tab.active {
+    font-weight: 500;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    border-color: var(--border-mid);
+  }
+
+  .story-hero {
+    border-radius: var(--radius-md);
+    padding: .8rem 1rem;
+    margin-bottom: .9rem;
+  }
+  .story-hero h3 { font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+  .story-hero p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  .panel-box {
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-light);
+    overflow: hidden;
+  }
+  .panel-box h4 {
+    font-size: 12px; font-weight: 500;
+    padding: .5rem .8rem;
+    border-bottom: 0.5px solid var(--border-light);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+  }
+
+  .gwt-block { padding: .6rem .8rem; border-bottom: 0.5px solid var(--border-light); }
+  .gwt-block:last-child { border-bottom: none; }
+  .gwt-label { font-size: 11px; font-weight: 500; letter-spacing: .04em; margin-bottom: 3px; }
+  .gwt-given { color: #0F6E56; }
+  .gwt-when  { color: #185FA5; }
+  .gwt-then  { color: #854F0B; }
+  .gwt-text  { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+  .ac-list { padding: .4rem 0; }
+  .ac-item {
+    display: flex; gap: 8px; align-items: flex-start;
+    padding: .4rem .8rem;
+    font-size: 12px; color: var(--text-secondary); line-height: 1.5;
+    border-bottom: 0.5px solid var(--border-light);
+  }
+  .ac-item:last-child { border-bottom: none; }
+  .ac-check { flex-shrink: 0; margin-top: 1px; font-size: 14px; }
+
+  .hint {
+    font-size: 13px; color: var(--text-tertiary);
+    text-align: center; padding: 2.5rem 0;
+  }
+  .hint i { font-size: 24px; display: block; margin-bottom: 10px; opacity: .4; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="topbar">
+    <h1><i class="ti ti-book" style="font-size:16px;vertical-align:-2px;margin-right:6px"></i>Adventures Of — Feature specifications</h1>
+    <div class="legend">
+      <div class="leg"><div class="dot" style="background:#0F6E56"></div>Must-have</div>
+      <div class="leg"><div class="dot" style="background:#BA7517"></div>Should-have</div>
+    </div>
+  </div>
+
+  <div class="feat-grid" id="featGrid"></div>
+
+  <div class="detail-panel" id="detailPanel">
+    <div class="hint">
+      <i class="ti ti-hand-click"></i>
+      Select a feature above to explore its user stories
+    </div>
+  </div>
+
+</div>
+
+<script>
+const features = [
+  {
+    id:1, num:"F1", name:"Photo Upload & AI Character Pipeline",
+    cat:"Core", priority:"Must-Have", icon:"ti-camera",
+    accentBg:"#EEEDFE", accentText:"#26215C", accentDot:"#534AB7", borderActive:"#534AB7",
+    desc:"Fine-tuned Stable Diffusion generates consistent child likeness from 2–3 parent photos. The technical moat — no incumbent offers this.",
+    metrics:[{l:"Generation",v:"< 90 sec"},{l:"Likeness approval",v:"≥ 80%"},{l:"Pages",v:"12–16 illus."},{l:"Photo purge",v:"24-hr default"}],
+    stories:[
+      {
+        tab:"Story 1.1 — Upload & preview",
+        hero:"As a parent with a child aged 3–10, I want to upload 2–3 photos and see a character preview before I pay, so that I can verify the likeness before committing.",
+        gwt:[
+          {g:"Parent is on the photo upload screen",w:"They drag-and-drop 2 JPG files (min 400×400px)",t:"Progress bar shows; within 90 sec a 3-illustration character preview appears"},
+          {g:"Parent uploads a file larger than 10MB",w:"They attempt to proceed",t:"Inline error: 'This photo is too large. Please use a photo under 10MB.' File removed from queue."},
+          {g:"Parent uploads only 1 photo",w:"They attempt to proceed to intake",t:"Non-blocking warning: 'Adding a second photo helps. You can continue with one.' Proceed stays active."}
+        ],
+        ac:["Upload accepts JPG, PNG, HEIC; rejects PDF, GIF, SVG with clear error","File size limit: 10MB per photo; 25MB total","Min resolution 400×400px — lower triggers advisory (non-blocking)","1 photo minimum to proceed; 2–3 recommended","Preview shows 3 sample illustrations within 90 sec","Preview includes 'Looks good' and 'Retake photos' options","Photos stored AES-256; purge_at = created_at + 24h","COPPA consent checkbox required before photos accepted"]
+      },
+      {
+        tab:"Story 1.2 — Retake photos",
+        hero:"As a parent whose character preview doesn't look right, I want to retake photos without losing my intake data, so that I don't have to start over entirely.",
+        gwt:[
+          {g:"Parent has completed intake and dislikes preview",w:"They click 'Retake photos'",t:"Only the photo upload step is shown; all intake data (name, age, interest) is preserved in session state"},
+          {g:"Parent uploads new photos and regeneration completes",w:"New preview is shown",t:"New character preview replaces the old; parent proceeds without re-entering intake data"}
+        ],
+        ac:["Photo replacement available at any point before payment","Intake form data persists across retakes (session/local state)","Regeneration uses same intake data — only photos change","Parent can retake up to 5 times without penalty","After 3 failed regeneration attempts: 'Having trouble — try a different photo' + support link"]
+      }
+    ]
+  },
+  {
+    id:2, num:"F2", name:"Story Intake Form & Template Engine",
+    cat:"Core", priority:"Must-Have", icon:"ti-forms",
+    accentBg:"#E1F5EE", accentText:"#04342C", accentDot:"#0F6E56", borderActive:"#0F6E56",
+    desc:"Five-question intake maps the child's interests to one of 5 story templates. Interest-driven narrative — not name-swap — is the core differentiator.",
+    metrics:[{l:"Questions",v:"5 (3 required)"},{l:"Templates MVP",v:"5 stories"},{l:"Completion target",v:"< 3 min"},{l:"Auto-save",v:"Every 10 sec"}],
+    stories:[
+      {
+        tab:"Story 2.1 — Complete intake",
+        hero:"As a parent completing the form, I want to answer 5 questions in under 3 minutes with immediate validation, so that I don't abandon the form mid-way.",
+        gwt:[
+          {g:"Parent has approved character preview",w:"They reach the intake form",t:"All 5 questions visible on a single scrollable screen — no pagination"},
+          {g:"Parent skips Q4 and Q5 (both optional) and clicks Continue",w:"System validates",t:"Q4 and Q5 accepted blank; only Q1, Q2, Q3 validated as required"},
+          {g:"Parent submits freetext interest 'My child loves volcanoes'",w:"System maps the input",t:"'Volcanoes' matched to 'Planet Explorer' via fuzzy match; parent not asked to choose again"}
+        ],
+        ac:["Single scrollable screen — no pagination or modals","Q1 name: required, letters/hyphens/spaces, max 30 chars","Q2 age: required picker 2–12, defaults to 6","Q3 interest: dropdown (10 options) + 'Something else' freetext","Q4 favourite thing: optional, 50 char max","Q5 avoid: optional, 100 char + pre-set chip suggestions","Form auto-saves to session every 10 seconds","Inline validation on blur — not on submit","CTA 'Generate my book' disabled until Q1/Q2/Q3 complete","Time-to-complete < 3 min for 80% of users (PostHog)"]
+      }
+    ]
+  },
+  {
+    id:3, num:"F3", name:"Digital Book Viewer & Delivery",
+    cat:"Core", priority:"Must-Have", icon:"ti-device-tablet",
+    accentBg:"#E6F1FB", accentText:"#042C53", accentDot:"#185FA5", borderActive:"#185FA5",
+    desc:"Parent receives a beautiful full-screen book viewer within 5 minutes of payment. Tablet-first, PDF download, persistent shareable link — no app install needed.",
+    metrics:[{l:"Delivery target",v:"< 5 min p95"},{l:"Primary device",v:"Tablet"},{l:"Formats",v:"Viewer + PDF"},{l:"Sharing",v:"No login needed"}],
+    stories:[
+      {
+        tab:"Story 3.1 — Receive book",
+        hero:"As a parent who has just paid, I want to receive the book within 5 minutes in a full-screen viewer, so that I can show my child immediately while we're still in the moment.",
+        gwt:[
+          {g:"Parent completes Stripe checkout",w:"Payment is confirmed",t:"Redirected to 'Your book is being created…' screen with progress indicator and < 5 min ETA"},
+          {g:"Book generation completes and webhook fires",w:"Tab is still open",t:"Parent's tab auto-updates to book viewer — no manual refresh; email with link also sent"}
+        ],
+        ac:["Progress screen polls /api/book/status every 10 seconds","Book viewer auto-updates on completion — no refresh","Full-screen viewer with page-flip animation, swipe gesture","Left/right arrows on desktop, swipe on touch, page indicator (3 of 14)","First page: cover with child's name + character illustration","Viewer URL is persistent and shareable (e.g. /book/[bookId])","PDF download button always visible","Email delivery within 2 min of completion via SendGrid","If generation > 10 min: email with apology + ETA; Sentry alert"]
+      },
+      {
+        tab:"Story 3.2 — Share with family",
+        hero:"As a parent, I want to share a link grandparents can read without an account, so that the whole family can enjoy the book without friction.",
+        gwt:[
+          {g:"Parent clicks 'Share book'",w:"Sharing modal appears",t:"Short link generated and copyable; WhatsApp and email share buttons present"},
+          {g:"Grandparent opens shared link without an account",w:"They access the viewer",t:"Full book readable; soft CTA at bottom: 'Make a book for your grandchild →' — no login required"}
+        ],
+        ac:["Share link unique per book, persistent, does not expire","No login required to read a shared book","Shared viewer is the same full-screen reading experience","Footer CTA: 'Make a book for your child →'","Parent can revoke share link from account dashboard","Share link tracks opens (PostHog: shared_book_opened) — no PII stored"]
+      }
+    ]
+  },
+  {
+    id:4, num:"F4", name:"Subscription & Character Continuity",
+    cat:"Core", priority:"Must-Have", icon:"ti-refresh",
+    accentBg:"#FAECE7", accentText:"#4A1B0C", accentDot:"#993C1D", borderActive:"#993C1D",
+    desc:"Monthly adventures for the same character — no re-intake needed. The subscription is the retention engine and the switching cost no competitor can match.",
+    metrics:[{l:"Price",v:"$8–10/mo"},{l:"Target churn",v:"< 18%/mo"},{l:"Offer timing",v:"Post-delivery"},{l:"Cancel max",v:"2 clicks"}],
+    stories:[
+      {
+        tab:"Story 4.1 — Subscribe",
+        hero:"As a parent who just read the first book with their child, I want to subscribe to monthly adventures without re-entering details, so that the character's story continues effortlessly.",
+        gwt:[
+          {g:"Parent opens viewer and reads to the final page",w:"Last page is displayed for 3 seconds",t:"Full-screen end-card: '[Name]'s next adventure is waiting. Subscribe for $8/month.' Prominent CTA."},
+          {g:"Parent clicks 'Subscribe'",w:"Stripe subscription checkout loads",t:"Payment in < 3 clicks (Apple/Google Pay); confirmation: 'First adventure arriving on [date]'"},
+          {g:"Subscriber's monthly renewal date arrives",w:"System auto-generates new book",t:"Email: '[Name]'s new adventure is ready!' Same character profile; different template from previous month"}
+        ],
+        ac:["Subscription end-card appears after last page AND in Day 2 post-purchase email","Subscribe: single Stripe Checkout session for recurring price","No new intake form — existing profile reused","Monthly auto-generation starts 3 days before billing date","System never repeats same template back-to-back","Parent email 3 days before delivery: 'Next adventure almost ready'","Parent can update child's interests at any time; applies next month","Cancel in ≤ 2 clicks from account settings — no dark patterns","On cancel: 'Pause instead?' offer (1–3 months) before confirmation","Win-back email at day 30 post-cancellation"]
+      },
+      {
+        tab:"Story 4.2 — Cancel gracefully",
+        hero:"As a parent who wants to cancel, I want to do so in 2 clicks without guilt, so that I leave with a positive impression and my book library intact.",
+        gwt:[
+          {g:"Parent navigates to Account Settings > Subscription",w:"They click 'Cancel subscription'",t:"Modal: 'Are you sure? [Name]'s adventures are saved forever.' Buttons: 'Pause instead' and 'Yes, cancel'"},
+          {g:"Parent clicks 'Yes, cancel'",w:"Stripe subscription is cancelled",t:"Confirmation email sent; all past books remain accessible; win-back email queued for day 30"}
+        ],
+        ac:["2 clicks maximum from Account Settings","No confirmation page loops, no forced reason selection","Stripe cancelled immediately; access continues to end of billing period","Pause option: skip 1, 2, or 3 months","All purchased books permanently accessible post-cancellation","Cancellation email: 'Your [N] adventures are saved in your library forever'"]
+      }
+    ]
+  },
+  {
+    id:5, num:"F5", name:"Free Snippet Lead Magnet",
+    cat:"Growth", priority:"Should-Have", icon:"ti-sparkles",
+    accentBg:"#FAEEDA", accentText:"#412402", accentDot:"#BA7517", borderActive:"#BA7517",
+    desc:"Top-of-funnel conversion tool. Name + interest → 3-page story preview in 60 seconds. No account, no photos, no payment. Target: 8–12% snippet-to-paid CVR.",
+    metrics:[{l:"Fields required",v:"2 only"},{l:"Generation",v:"< 60 sec p95"},{l:"Rate limit",v:"3/hr per IP"},{l:"Target CVR",v:"8–12%"}],
+    stories:[
+      {
+        tab:"Story 5.1 — Preview before buying",
+        hero:"As a prospective parent, I want a 3-page story preview in 60 seconds without an account, so that I can evaluate quality before spending money.",
+        gwt:[
+          {g:"Visitor lands on homepage",w:"They see the snippet tool hero section",t:"Two visible fields: 'Child's name' and 'What are they into?' + prominent 'Create free preview' button"},
+          {g:"Visitor fills name and interest and clicks 'Create free preview'",w:"System generates snippet",t:"Viewer opens in < 60 sec with watermark; purchase CTA visible on every preview page"},
+          {g:"Visitor completes snippet and sees last preview page",w:"They finish reading",t:"Full-screen CTA: 'See the full 14-page adventure for $15. Add photos to make [name] the illustrated hero.'"}
+        ],
+        ac:["Two fields only: name + interest dropdown. No photos, no account, no payment.","Rate limit: 3/hr per IP (Redis TTL). 4th attempt shows purchase CTA instead","Generation < 60 seconds for 95th percentile","Preview watermark: 'Preview — Add photos to see [name] as the hero'","Email capture: optional, shown after snippet loads — not gated","Optional email is single opt-in; GDPR-compliant unsubscribe","Purchase CTA persistent on all 3 preview pages and as end-card","Snippet viewer URL is shareable (no login required)","Conversion tracked: PostHog snippet_cta_clicked"]
+      }
+    ]
+  },
+  {
+    id:6, num:"F6", name:"Classroom Bulk Ordering Tool",
+    cat:"Growth", priority:"Should-Have", icon:"ti-school",
+    accentBg:"#EAF3DE", accentText:"#173404", accentDot:"#3B6D11", borderActive:"#3B6D11",
+    desc:"Teacher submits a class list; 25–35 personalised books generated in < 24 hrs. Every physical book contains a parent referral code — the zero-CAC acquisition flywheel.",
+    metrics:[{l:"Package price",v:"$2,999/class"},{l:"Batch size",v:"Up to 35"},{l:"Processing",v:"< 24 hrs"},{l:"Parent CVR target",v:"> 20%"}],
+    stories:[
+      {
+        tab:"Story 6.1 — Educator bulk order",
+        hero:"As a K–3 teacher, I want to submit my class list and receive 25 personalised books without creating each one manually, so that every student gets a story featuring them.",
+        gwt:[
+          {g:"Educator has an active school account",w:"They navigate to the Classroom tool",t:"Two options: 'Import CSV' and 'Add students manually'; downloadable CSV template provided"},
+          {g:"Educator uploads a valid CSV (name, age, interest per row)",w:"System validates",t:"Preview table shows all 25 students with matched story template; errors highlighted row-by-row"},
+          {g:"Educator approves preview and clicks 'Generate all books'",w:"Batch job is queued",t:"Confirmation email with ETA (< 24 hrs); dashboard shows per-student generation progress"}
+        ],
+        ac:["CSV format: student_name, age, primary_interest, favourite_thing (opt), avoid (opt)","Max 35 students per batch","Row-level error reporting before generation — teacher fixes inline","Books use curated character library (no parent photos — bulk format)","Each book contains parent insert with unique referral code per school/teacher","Referral codes tracked: code → school → teacher → student book","Educator dashboard: per-student status (queued / generating / complete / failed)","Digital: ZIP download with all PDFs named by student","Print: bulk Printful order if educator provides home addresses","Educator invoiced separately (Stripe invoice, net-30)"]
+      }
+    ]
+  }
+];
+
+let activeFeature = null;
+let activeStory = 0;
+
+function renderFeatureGrid() {
+  const grid = document.getElementById('featGrid');
+  grid.innerHTML = features.map(f => `
+    <div class="feat-card${activeFeature === f.id ? ' active' : ''}"
+      style="${activeFeature === f.id ? `border-color:${f.borderActive};background:${f.accentBg}` : ''}"
+      onclick="selectFeature(${f.id})">
+      <div class="feat-num" style="color:${f.accentDot}">${f.num} · ${f.cat.toUpperCase()}</div>
+      <div class="feat-name">${f.name}</div>
+      <div class="feat-badges">
+        <span class="badge" style="background:${f.priority === 'Must-Have' ? '#E1F5EE' : '#FAEEDA'};color:${f.priority === 'Must-Have' ? '#085041' : '#633806'}">${f.priority}</span>
+      </div>
+      <span class="story-count">${f.stories.length} ${f.stories.length === 1 ? 'story' : 'stories'}</span>
+    </div>
+  `).join('');
+}
+
+function selectFeature(id) {
+  activeFeature = activeFeature === id ? null : id;
+  activeStory = 0;
+  renderFeatureGrid();
+  renderDetail();
+}
+
+function selectStory(idx) {
+  activeStory = idx;
+  renderDetail();
+}
+
+function renderDetail() {
+  const panel = document.getElementById('detailPanel');
+  if (!activeFeature) {
+    panel.innerHTML = '<div class="hint"><i class="ti ti-hand-click"></i>Select a feature above to explore its user stories</div>';
+    return;
+  }
+  const f = features.find(x => x.id === activeFeature);
+  const s = f.stories[activeStory];
+
+  const storyTabs = f.stories.map((st, i) =>
+    `<button class="story-tab${i === activeStory ? ' active' : ''}" onclick="selectStory(${i})">${st.tab}</button>`
+  ).join('');
+
+  const gwtHtml = s.gwt.map(g => `
+    <div class="gwt-block">
+      <div class="gwt-label gwt-given">GIVEN</div>
+      <div class="gwt-text" style="margin-bottom:4px">${g.g}</div>
+      <div class="gwt-label gwt-when">WHEN</div>
+      <div class="gwt-text" style="margin-bottom:4px">${g.w}</div>
+      <div class="gwt-label gwt-then">THEN</div>
+      <div class="gwt-text">${g.t}</div>
+    </div>
+  `).join('');
+
+  const acHtml = s.ac.map(a => `
+    <div class="ac-item">
+      <i class="ti ti-circle-check ac-check" style="color:${f.accentDot}"></i>
+      <span>${a}</span>
+    </div>
+  `).join('');
+
+  panel.innerHTML = `
+    <div class="detail-header">
+      <div class="feat-icon" style="background:${f.accentBg}">
+        <i class="ti ${f.icon}" style="color:${f.accentDot}"></i>
+      </div>
+      <div class="detail-meta">
+        <h2>${f.num} — ${f.name}</h2>
+        <p>${f.desc}</p>
+      </div>
+    </div>
+    <div class="metrics-bar">
+      ${f.metrics.map(m => `
+        <div class="metric">
+          <div class="metric-label">${m.l}</div>
+          <div class="metric-val" style="color:${f.accentDot}">${m.v}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="stories-wrap">
+      <div class="story-tabs">${storyTabs}</div>
+      <div class="story-hero" style="background:${f.accentBg}">
+        <h3 style="color:${f.accentDot}">USER STORY</h3>
+        <p>${s.hero}</p>
+      </div>
+      <div class="two-col">
+        <div class="panel-box">
+          <h4><i class="ti ti-arrow-right-bar" style="font-size:14px;vertical-align:-1px;margin-right:4px"></i>Given / When / Then (${s.gwt.length} scenario${s.gwt.length > 1 ? 's' : ''})</h4>
+          ${gwtHtml}
+        </div>
+        <div class="panel-box">
+          <h4><i class="ti ti-circle-check" style="font-size:14px;vertical-align:-1px;margin-right:4px"></i>Acceptance criteria (${s.ac.length} items)</h4>
+          <div class="ac-list">${acHtml}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+renderFeatureGrid();
+renderDetail();
+</script>
+</body>
+</html>

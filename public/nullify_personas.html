@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nullify AI — User Personas</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08090f;--bg2:#0f1120;--bg3:#161830;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --purple:#7c3aed;--violet:#a78bfa;--blue:#3b82f6;
+  --green:#10b981;--red:#ef4444;--amber:#f59e0b;--cyan:#06b6d4;
+  --text:#f1f5f9;--sub:#94a3b8;--muted:#475569;
+}
+body{background:var(--bg);font-family:'Segoe UI',system-ui,sans-serif;color:var(--text);line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#2d2060;border-radius:3px}
+.page-header{padding:48px 40px 40px;text-align:center;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(124,58,237,0.1) 0%,transparent 70%);border-bottom:1px solid var(--border);margin-bottom:0}
+.eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--violet);margin-bottom:12px}
+.page-header h1{font-size:36px;font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+.page-header h1 span{color:var(--violet)}
+.page-header p{font-size:15px;color:var(--sub);max-width:560px;margin:0 auto 24px;line-height:1.7}
+.deal-strip{display:inline-flex;gap:0;border:1px solid var(--border2);border-radius:10px;overflow:hidden;margin:0 auto}
+.ds-item{padding:10px 20px;font-size:12px;border-right:1px solid var(--border);text-align:center}
+.ds-item:last-child{border-right:none}
+.ds-item strong{display:block;color:var(--text);margin-bottom:2px;font-size:13px}
+.ds-item span{color:var(--muted);font-size:11px}
+.tabs-bar{display:flex;justify-content:center;gap:6px;padding:20px 40px;background:var(--bg2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tab{padding:7px 18px;border-radius:20px;border:1.5px solid var(--border2);font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:var(--sub);transition:all 0.2s}
+.tab:hover{color:var(--text);border-color:var(--border2)}
+.tab.active{color:var(--text);border-color:var(--purple);background:rgba(124,58,237,0.12)}
+.tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.panel{display:none;padding:40px;max-width:1000px;margin:0 auto;animation:fadeIn 0.25s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.persona-hero{display:grid;grid-template-columns:280px 1fr;gap:0;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:28px}
+@media(max-width:680px){.persona-hero{grid-template-columns:1fr}}
+.persona-sidebar{padding:28px;display:flex;flex-direction:column;gap:0}
+.pa-avatar{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:16px;flex-shrink:0}
+.pa-name{font-size:18px;font-weight:800;margin-bottom:2px}
+.pa-title{font-size:12px;margin-bottom:4px;font-weight:600}
+.pa-company{font-size:11px;color:var(--muted);margin-bottom:16px}
+.pa-role-badge{font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;display:inline-block;margin-bottom:20px}
+.pa-stat-row{display:flex;gap:6px;margin-bottom:6px;font-size:11px;align-items:flex-start}
+.pa-stat-label{color:var(--muted);min-width:64px;flex-shrink:0;font-weight:600;padding-top:1px}
+.pa-stat-val{color:var(--sub);line-height:1.5}
+.persona-main{padding:28px;border-left:1px solid var(--border)}
+@media(max-width:680px){.persona-main{border-left:none;border-top:1px solid var(--border)}}
+.quote-box{background:var(--bg3);border-left:3px solid var(--purple);border-radius:0 10px 10px 0;padding:16px 18px;font-size:13px;color:var(--sub);font-style:italic;line-height:1.7;margin-bottom:20px}
+.quote-attribution{font-size:11px;color:var(--muted);margin-top:8px;font-style:normal}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:640px){.grid-3{grid-template-columns:1fr 1fr}}
+.pill-group h4{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.pill{font-size:11px;padding:4px 10px;border-radius:6px;margin-bottom:5px;display:block;line-height:1.4}
+.deeper{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.deeper{grid-template-columns:1fr}}
+.deep-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px}
+.deep-card h4{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.deep-item{display:flex;gap:10px;margin-bottom:8px;font-size:12px;color:var(--sub);line-height:1.5}
+.deep-item strong{color:var(--text);flex-shrink:0}
+.msg-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:20px}
+.msg-box h4{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.msg-headline{font-size:14px;font-weight:700;padding:12px 16px;border-radius:8px;margin-bottom:10px;line-height:1.5}
+.msg-avoid{font-size:12px;color:#f87171;margin-bottom:6px}
+.msg-use{font-size:12px;color:#34d399}
+.msg-proof{font-size:12px;color:var(--sub);margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,0.2)}
+.anti-grid{display:flex;flex-direction:column;gap:16px}
+.anti-card{background:var(--bg3);border:1px solid rgba(239,68,68,0.2);border-radius:12px;padding:20px;border-left:3px solid #ef4444}
+.anti-card h3{font-size:14px;font-weight:700;color:#f87171;margin-bottom:4px}
+.anti-sub{font-size:11px;color:var(--muted);margin-bottom:12px}
+.anti-card p{font-size:13px;color:var(--sub);line-height:1.7;margin-bottom:10px}
+.anti-flags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.flag{font-size:11px;padding:3px 9px;border-radius:5px;background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.2)}
+.anti-handle{font-size:12px;color:var(--sub);padding:10px 12px;border-radius:8px;background:rgba(0,0,0,0.2);border-left:2px solid var(--amber);line-height:1.6}
+.matrix-table{width:100%;border-collapse:collapse}
+.matrix-table th{text-align:left;padding:10px 14px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.matrix-table td{padding:10px 14px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.matrix-table tr:last-child td{border-bottom:none}
+.matrix-table tr:hover td{background:rgba(255,255,255,0.02)}
+.persona-tag{font-size:10px;font-weight:800;padding:2px 8px;border-radius:5px;display:inline-block;margin-bottom:4px;letter-spacing:0.5px}
+.pt-marcus{background:rgba(239,68,68,0.15);color:#f87171}
+.pt-priya{background:rgba(59,130,246,0.15);color:#60a5fa}
+.pt-david{background:rgba(16,185,129,0.15);color:#34d399}
+.pt-jordan{background:rgba(124,58,237,0.15);color:var(--violet)}
+.deal-flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:20px 0}
+.df-step{flex:1;min-width:140px;text-align:center;padding:16px 12px;background:var(--bg3);border:1px solid var(--border)}
+.df-step:first-child{border-radius:10px 0 0 10px}
+.df-step:last-child{border-radius:0 10px 10px 0}
+.df-num{font-size:20px;font-weight:800;color:var(--violet);margin-bottom:4px;line-height:1}
+.df-label{font-size:11px;color:var(--sub);line-height:1.4}
+.df-name{font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px}
+.df-arrow{font-size:20px;color:var(--muted);flex-shrink:0;padding:0 4px}
+@media(max-width:640px){.df-arrow{display:none}.df-step{border-radius:8px;margin-bottom:6px}}
+</style>
+</head>
+<body>
+<div class="page-header">
+  <div class="eyebrow">Nullify AI - User Research</div>
+  <h1>User <span>Persona</span> System</h1>
+  <p>Research-backed profiles for product, marketing, and sales alignment.</p>
+  <div class="deal-strip">
+    <div class="ds-item"><strong>Product</strong><span>Nullify AI</span></div>
+    <div class="ds-item"><strong>Market</strong><span>B2B Enterprise SaaS</span></div>
+    <div class="ds-item"><strong>Verticals</strong><span>FinTech - Healthcare - Insurance</span></div>
+    <div class="ds-item"><strong>TAM</strong><span>$109.9B by 2034</span></div>
+  </div>
+</div>
+<div class="tabs-bar">
+  <button class="tab active" onclick="switchTab('marcus')"><span class="dot" style="background:#ef4444"></span>Marcus - Compliance</button>
+  <button class="tab" onclick="switchTab('priya')"><span class="dot" style="background:#3b82f6"></span>Priya - Engineering</button>
+  <button class="tab" onclick="switchTab('david')"><span class="dot" style="background:#10b981"></span>David - Finance</button>
+  <button class="tab" onclick="switchTab('jordan')"><span class="dot" style="background:#a78bfa"></span>Jordan - AI Product</button>
+  <button class="tab" onclick="switchTab('anti')"><span class="dot" style="background:#475569"></span>Anti-Personas</button>
+  <button class="tab" onclick="switchTab('matrix')"><span class="dot" style="background:#f59e0b"></span>Messaging Matrix</button>
+</div>
+<div class="panel active" id="p-marcus">
+  <div class="persona-hero">
+    <div class="persona-sidebar" style="background:rgba(239,68,68,0.04)">
+      <div class="pa-avatar" style="background:rgba(239,68,68,0.15)">&#9878;&#65039;</div>
+      <div class="pa-name">Marcus Reid</div>
+      <div class="pa-title" style="color:#f87171">VP of Compliance & Risk</div>
+      <div class="pa-company">FinTech / InsurTech / Digital Health</div>
+      <div class="pa-role-badge" style="background:rgba(239,68,68,0.15);color:#f87171">Champion + Economic Buyer</div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Age</div><div class="pa-stat-val">42-54</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Income</div><div class="pa-stat-val">$180K-$320K + bonus</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Education</div><div class="pa-stat-val">JD or MBA; CRCM, CCEP</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Reports To</div><div class="pa-stat-val">CRO or CEO</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Team Size</div><div class="pa-stat-val">5-40 direct reports</div></div>
+    </div>
+    <div class="persona-main">
+      <div class="quote-box">"I'm responsible for what these agents decide. If one goes wrong at scale, I'm the one in front of the regulator."<div class="quote-attribution">- Marcus Reid, VP Compliance & Risk</div></div>
+      <div class="grid-3">
+        <div class="pill-group"><h4>Goals</h4><span class="pill" style="background:rgba(16,185,129,0.1);color:#34d399">Regulatory audit readiness</span><span class="pill" style="background:rgba(16,185,129,0.1);color:#34d399">Zero AI compliance incidents</span><span class="pill" style="background:rgba(16,185,129,0.1);color:#34d399">Board-level AI risk reporting</span></div>
+        <div class="pill-group"><h4>Pains</h4><span class="pill" style="background:rgba(239,68,68,0.1);color:#f87171">Audit lag (months not minutes)</span><span class="pill" style="background:rgba(239,68,68,0.1);color:#f87171">$1M+ incident exposure</span><span class="pill" style="background:rgba(239,68,68,0.1);color:#f87171">No pre-action control today</span></div>
+        <div class="pill-group"><h4>Triggers</h4><span class="pill" style="background:rgba(245,158,11,0.1);color:#fbbf24">EU AI Act deadline Aug 2026</span><span class="pill" style="background:rgba(245,158,11,0.1);color:#fbbf24">Competitor incident headline</span><span class="pill" style="background:rgba(245,158,11,0.1);color:#fbbf24">Board asks about AI risk</span></div>
+      </div>
+      <div class="msg-box"><h4 style="color:var(--muted)">Messaging For Marcus</h4><div class="msg-headline" style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:#f87171">"Real-time AI compliance enforcement - before the decision executes."</div><div class="msg-avoid">Avoid: Technical language, ML baselines, latency figures</div><div class="msg-use">Use: "Regulatory defensibility," "immutable audit trail," "pre-action enforcement"</div></div>
+    </div>
+  </div>
+</div>
+<div class="panel" id="p-priya">
+  <div class="persona-hero">
+    <div class="persona-sidebar" style="background:rgba(59,130,246,0.04)">
+      <div class="pa-avatar" style="background:rgba(59,130,246,0.15)">&#128295;</div>
+      <div class="pa-name">Priya Nair</div>
+      <div class="pa-title" style="color:#60a5fa">Head of AI / ML Engineering</div>
+      <div class="pa-company">FinTech / InsurTech / Digital Health</div>
+      <div class="pa-role-badge" style="background:rgba(59,130,246,0.15);color:#60a5fa">Technical Evaluator + Veto Power</div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Age</div><div class="pa-stat-val">31-44</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Income</div><div class="pa-stat-val">$170K-$280K + equity</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Education</div><div class="pa-stat-val">MS or PhD in CS, ML</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Reports To</div><div class="pa-stat-val">CTO or VP Engineering</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Team Size</div><div class="pa-stat-val">8-25 ML engineers</div></div>
+    </div>
+    <div class="persona-main">
+      <div class="quote-box">"Show me the architecture, the latency benchmarks, and how it handles edge cases."<div class="quote-attribution">- Priya Nair, Head of AI/ML Engineering</div></div>
+      <div class="grid-3">
+        <div class="pill-group"><h4>Goals</h4><span class="pill" style="background:rgba(16,185,129,0.1);color:#34d399">Agent reliability SLAs</span><span class="pill" style="background:rgba(16,185,129,0.1);color:#34d399">Zero-downtime governance</span><span class="pill" style="background:rgba(16,185,129,0.1);color:#34d399">Behavioral observability</span></div>
+        <div class="pill-group"><h4>Pains</h4><span class="pill" style="background:rgba(239,68,68,0.1);color:#f87171">Latency budget constraints</span><span class="pill" style="background:rgba(239,68,68,0.1);color:#f87171">Framework fragmentation</span><span class="pill" style="background:rgba(239,68,68,0.1);color:#f87171">Compliance != eng priority</span></div>
+        <div class="pill-group"><h4>Triggers</h4><span class="pill" style="background:rgba(245,158,11,0.1);color:#fbbf24">Model degradation incident</span><span class="pill" style="background:rgba(245,158,11,0.1);color:#fbbf24">Compliance team escalation</span><span class="pill" style="background:rgba(245,158,11,0.1);color:#fbbf24">Architecture review season</span></div>
+      </div>
+      <div class="msg-box"><h4 style="color:var(--muted)">Messaging For Priya</h4><div class="msg-headline" style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);color:#60a5fa">"Drop-in behavioral enforcement - 10ms P99, native SDKs, deterministic failover."</div><div class="msg-avoid">Avoid: Compliance language, regulatory framing</div><div class="msg-use">Use: "Stateless evaluation engine," "fail-open/fail-closed config," "behavioral drift detection"</div></div>
+    </div>
+  </div>
+</div>
+<div class="panel" id="p-david">
+  <div class="persona-hero">
+    <div class="persona-sidebar" style="background:rgba(16,185,129,0.04)">
+      <div class="pa-avatar" style="background:rgba(16,185,129,0.15)">&#128188;</div>
+      <div class="pa-name">David Okafor</div>
+      <div class="pa-title" style="color:#34d399">Chief Risk Officer / CFO</div>
+      <div class="pa-company">Financial Services / Insurance / Healthcare</div>
+      <div class="pa-role-badge" style="background:rgba(16,185,129,0.15);color:#34d399">Financial Approver</div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Age</div><div class="pa-stat-val">48-62</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Income</div><div class="pa-stat-val">$280K-$600K + bonus</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Education</div><div class="pa-stat-val">MBA (Finance), CFA</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Reports To</div><div class="pa-stat-val">CEO or Board</div></div>
+    </div>
+    <div class="persona-main">
+      <div class="quote-box">"Show me the numbers. What does a compliance failure cost us? What does this subscription cost? If the math works, we can talk."<div class="quote-attribution">- David Okafor, CRO / CFO</div></div>
+      <div class="grid-3">
+        <div class="pill-group"><h4>Goals</h4><span class="pill" style="background:rgba(16,185,129,0.1);color:#34d399">Risk-adjusted ROI on AI</span><span class="pill" style="background:rgba(16,185,129,0.1);color:#34d399">Regulatory fine avoidance</span></div>
+        <div class="pill-group"><h4>Pains</h4><span class="pill" style="background:rgba(239,68,68,0.1);color:#f87171">Can't quantify AI incident risk</span><span class="pill" style="background:rgba(239,68,68,0.1);color:#f87171">Board asks unanswerable Qs</span></div>
+        <div class="pill-group"><h4>Triggers</h4><span class="pill" style="background:rgba(245,158,11,0.1);color:#fbbf24">Regulatory fine or notice</span><span class="pill" style="background:rgba(245,158,11,0.1);color:#fbbf24">Peer company incident</span></div>
+      </div>
+      <div class="msg-box"><h4 style="color:var(--muted)">Messaging For David</h4><div class="msg-headline" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);color:#34d399">"One AI compliance incident costs more than a decade of this subscription."</div><div class="msg-avoid">Avoid: Technical architecture, demos, feature lists</div><div class="msg-use">Use: Risk-adjusted ROI, incident cost case studies, regulatory penalty quantification</div></div>
+    </div>
+  </div>
+</div>
+<div class="panel" id="p-jordan">
+  <div class="persona-hero">
+    <div class="persona-sidebar" style="background:rgba(124,58,237,0.04)">
+      <div class="pa-avatar" style="background:rgba(124,58,237,0.15)">&#128640;</div>
+      <div class="pa-name">Jordan Lee</div>
+      <div class="pa-title" style="color:var(--violet)">Head of AI Product / CAIO</div>
+      <div class="pa-company">FinTech / InsurTech / Digital Health</div>
+      <div class="pa-role-badge" style="background:rgba(124,58,237,0.15);color:var(--violet)">Champion or Neutral</div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Age</div><div class="pa-stat-val">33-45</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Income</div><div class="pa-stat-val">$160K-$280K + equity</div></div>
+      <div class="pa-stat-row"><div class="pa-stat-label">Reports To</div><div class="pa-stat-val">CEO or CPO</div></div>
+    </div>
+    <div class="persona-main">
+      <div class="quote-box">"I want to ship AI faster. If there's a tool that makes compliance automatic - so I can move faster, not slower - I'm interested."<div class="quote-attribution">- Jordan Lee, Head of AI Product</div></div>
+      <div class="grid-3">
+        <div class="pill-group"><h4>Goals</h4><span class="pill" style="background:rgba(16,185,129,0.1);color:#34d399">Faster AI deployment cycles</span><span class="pill" style="background:rgba(16,185,129,0.1);color:#34d399">Governance that enables shipping</span></div>
+        <div class="pill-group"><h4>Pains</h4><span class="pill" style="background:rgba(239,68,68,0.1);color:#f87171">Manual compliance bottleneck</span><span class="pill" style="background:rgba(239,68,68,0.1);color:#f87171">Eng time lost to governance</span></div>
+        <div class="pill-group"><h4>Triggers</h4><span class="pill" style="background:rgba(245,158,11,0.1);color:#fbbf24">Compliance blocks launch</span><span class="pill" style="background:rgba(245,158,11,0.1);color:#fbbf24">Competitor ships AI first</span></div>
+      </div>
+      <div class="msg-box"><h4 style="color:var(--muted)">Messaging For Jordan</h4><div class="msg-headline" style="background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.3);color:var(--violet)">"Ship AI faster. Compliance happens at the decision layer, not the review layer."</div><div class="msg-avoid">Avoid: Regulatory penalty language, ROI calculators</div><div class="msg-use">Use: "Deploy faster," "compliance as infrastructure," "behavioral guardrails that enable"</div></div>
+    </div>
+  </div>
+</div>
+<div class="panel" id="p-anti">
+  <div style="margin-bottom:24px"><h2 style="font-size:24px;font-weight:700;margin-bottom:8px">Who NOT to Pursue</h2><p style="font-size:14px;color:var(--sub);line-height:1.7;max-width:680px">Anti-personas save sales time and prevent product dilution.</p></div>
+  <div class="anti-grid">
+    <div class="anti-card"><h3>The AI Experimenter</h3><div class="anti-sub">Startup CTO, non-regulated context</div><p>No regulatory exposure, no $1M+ risk. Willing to spend $200/month but not $50K/year.</p><div class="anti-flags"><div class="flag">"Not in a regulated industry"</div><div class="flag">"What does this cost per month?"</div></div><div class="anti-handle"><strong style="color:var(--amber)">Handle:</strong> "Our platform is focused on regulated industries where agent errors have direct dollar exposure."</div></div>
+    <div class="anti-card"><h3>The Audit Tool Buyer</h3><div class="anti-sub">Wants better post-hoc reporting</div><p>Wants to see what agents did last month in a nicer UI. Fundamentally misaligned with pre-action enforcement.</p><div class="anti-flags"><div class="flag">"Integrate with our SIEM?"</div><div class="flag">"We mainly want better reporting"</div></div><div class="anti-handle"><strong style="color:var(--amber)">Handle:</strong> "We intercept decisions before they execute, not after. If you want retrospective reporting, we're not the right fit."</div></div>
+    <div class="anti-card"><h3>The DIY Builder</h3><div class="anti-sub">VP Engineering who wants to build internally</div><p>Has engineering resources and build-not-buy instinct. Will spend 6-12 months building a fraction of what Nullify provides.</p><div class="anti-flags"><div class="flag">"Strong ML platform team"</div><div class="flag">"Rather own this internally"</div></div><div class="anti-handle"><strong style="color:var(--amber)">Handle:</strong> "Three customers started that conversation and came back 9 months later. Here's what they built vs expected."</div></div>
+  </div>
+</div>
+<div class="panel" id="p-matrix">
+  <div style="margin-bottom:24px"><h2 style="font-size:24px;font-weight:700;margin-bottom:8px">Persona-Based Messaging Matrix</h2><p style="font-size:14px;color:var(--sub);line-height:1.7;max-width:680px">Every piece of content should be led by one persona's frame.</p></div>
+  <div class="deal-flow">
+    <div class="df-step"><div class="df-num">1st</div><div class="df-name">Jordan or Priya</div><div class="df-label">Discovery call</div></div>
+    <div class="df-arrow">&#8594;</div>
+    <div class="df-step"><div class="df-num">2nd</div><div class="df-name">Marcus</div><div class="df-label">Champion call</div></div>
+    <div class="df-arrow">&#8594;</div>
+    <div class="df-step"><div class="df-num">3rd</div><div class="df-name">David</div><div class="df-label">Financial approval</div></div>
+    <div class="df-arrow">&#8594;</div>
+    <div class="df-step"><div class="df-num">&#10003;</div><div class="df-name">Contract</div><div class="df-label">All aligned</div></div>
+  </div>
+  <div style="overflow-x:auto"><table class="matrix-table"><thead><tr><th>Category</th><th><span class="persona-tag pt-marcus">Marcus</span></th><th><span class="persona-tag pt-priya">Priya</span></th><th><span class="persona-tag pt-david">David</span></th><th><span class="persona-tag pt-jordan">Jordan</span></th></tr></thead><tbody>
+    <tr><td style="font-weight:700;color:var(--text)">Headline</td><td>"Stop AI compliance failures before they happen."</td><td>"Behavioral governance. Under 10ms."</td><td>"One incident avoided pays for 10 years."</td><td>"Compliance at the decision layer."</td></tr>
+    <tr><td style="font-weight:700;color:var(--text)">Key Pain</td><td>Audit lag</td><td>Behavioral drift invisible</td><td>Unquantified AI risk</td><td>Manual review blocking launches</td></tr>
+    <tr><td style="font-weight:700;color:var(--text)">Role in Deal</td><td style="color:#34d399">Champion + Economic Buyer</td><td style="color:#f87171">Blocker if not won</td><td>Financial Approver</td><td>Can accelerate or stall</td></tr>
+  </tbody></table></div>
+</div>
+<script>
+function switchTab(id){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+  document.getElementById('p-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+</script>
+</body>
+</html>

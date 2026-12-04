@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nullify AI — Product Requirements Document</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08090f;--bg2:#0f1120;--bg3:#161830;--bg4:#1e2240;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --purple:#7c3aed;--violet:#a78bfa;--blue:#3b82f6;--cyan:#06b6d4;
+  --green:#10b981;--red:#ef4444;--amber:#f59e0b;--pink:#ec4899;
+  --text:#f1f5f9;--sub:#94a3b8;--muted:#475569;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:'Segoe UI',system-ui,sans-serif;color:var(--text);line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#2d2060;border-radius:3px}
+
+/* ── LAYOUT ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{
+  width:220px;flex-shrink:0;background:var(--bg2);
+  border-right:1px solid var(--border);
+  position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:50;
+  padding:0 0 32px;
+}
+.main{margin-left:220px;padding:0}
+
+/* ── SIDEBAR ── */
+.sb-logo{
+  padding:20px 16px 16px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:8px;
+}
+.sb-logo .brand{font-size:15px;font-weight:800;color:var(--violet)}
+.sb-logo .doc-type{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.sb-logo .version{
+  font-size:10px;margin-top:8px;padding:3px 8px;border-radius:6px;
+  background:rgba(124,58,237,0.15);color:var(--violet);display:inline-block;
+}
+.sb-section{padding:4px 16px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:12px}
+.sb-link{
+  display:flex;align-items:center;gap:8px;padding:7px 16px;
+  font-size:12px;color:var(--sub);text-decoration:none;
+  transition:all 0.15s;cursor:pointer;border-left:2px solid transparent;
+  user-select:none;
+}
+.sb-link:hover{color:var(--text);background:rgba(124,58,237,0.08);border-left-color:var(--purple)}
+.sb-link.active{color:var(--violet);background:rgba(124,58,237,0.12);border-left-color:var(--purple)}
+.sb-link .icon{font-size:13px;flex-shrink:0}
+
+/* ── PAGE SECTIONS ── */
+.page-section{padding:56px 48px;border-bottom:1px solid var(--border);max-width:920px}
+.page-section:last-child{border-bottom:none}
+
+/* ── HERO ── */
+#s-cover{
+  padding:60px 48px 48px;
+  background:radial-gradient(ellipse 80% 60% at 20% 50%,rgba(124,58,237,0.1) 0%,transparent 70%);
+  border-bottom:1px solid var(--border);
+}
+.prd-eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--violet);margin-bottom:12px}
+.prd-title{font-size:42px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:8px}
+.prd-title span{color:var(--violet)}
+.prd-subtitle{font-size:16px;color:var(--sub);margin-bottom:28px}
+.meta-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.meta-chip{
+  font-size:11px;padding:5px 12px;border-radius:8px;
+  background:var(--bg3);border:1px solid var(--border2);color:var(--sub);
+}
+.meta-chip strong{color:var(--text)}
+.vision-box{
+  background:var(--bg3);border:1px solid rgba(124,58,237,0.3);
+  border-radius:12px;padding:20px 24px;
+  border-left:3px solid var(--purple);
+  font-size:14px;color:var(--sub);line-height:1.75;
+}
+.vision-box strong{color:var(--text)}
+
+/* ── Section headers ── */
+.sec-num{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.sec-h{font-size:26px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px}
+.sec-lead{font-size:14px;color:var(--sub);line-height:1.7;margin-bottom:32px;max-width:680px}
+
+/* ── Cards ── */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:20px;transition:border-color 0.2s}
+.card:hover{border-color:var(--border2)}
+.card-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:700px){.card-grid-2,.card-grid-3{grid-template-columns:1fr}}
+
+/* ── KPI strip ── */
+.kpi-strip{display:flex;gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:32px}
+.kpi{flex:1;padding:18px 16px;text-align:center;border-right:1px solid var(--border)}
+.kpi:last-child{border-right:none}
+.kpi-val{font-size:24px;font-weight:800;color:var(--violet);line-height:1}
+.kpi-label{font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:0.5px;text-transform:uppercase}
+
+/* ── Problem scenarios ── */
+.scenario-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.stab{
+  padding:6px 16px;border-radius:20px;border:1.5px solid var(--border2);
+  font-size:11px;font-weight:600;cursor:pointer;background:transparent;
+  color:var(--sub);transition:all 0.2s;
+}
+.stab:hover{border-color:var(--border2);color:var(--text)}
+.stab.active{background:rgba(124,58,237,0.15);border-color:var(--purple);color:var(--violet)}
+.scenario-panel{display:none}
+.scenario-panel.active{display:block;animation:fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:640px){.compare-grid{grid-template-columns:1fr}}
+.compare-col h4{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.compare-col.bad h4{color:#f87171}
+.compare-col.good h4{color:#34d399}
+.compare-item{
+  padding:12px 14px;border-radius:8px;font-size:13px;color:var(--sub);line-height:1.6;
+  margin-bottom:8px;
+}
+.compare-col.bad  .compare-item{background:rgba(239,68,68,0.07); border:1px solid rgba(239,68,68,0.15)}
+.compare-col.good .compare-item{background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.15)}
+.compare-item strong{color:var(--text)}
+
+/* ── Personas ── */
+.persona-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:680px){.persona-cards{grid-template-columns:1fr}}
+.persona-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+  cursor:pointer;transition:all 0.25s;overflow:hidden;
+}
+.persona-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.persona-header{padding:18px 20px;display:flex;align-items:flex-start;gap:14px}
+.persona-avatar{
+  width:42px;height:42px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:20px;flex-shrink:0;
+}
+.persona-name{font-size:13px;font-weight:700}
+.persona-role{font-size:11px;color:var(--sub);margin-top:2px}
+.persona-body{
+  display:none;padding:0 20px 18px;
+  border-top:1px solid var(--border);
+}
+.persona-body.open{display:block;animation:fadeIn 0.25s ease}
+.p-row{display:flex;gap:10px;margin-bottom:10px;font-size:12px}
+.p-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);min-width:80px;padding-top:2px}
+.p-val{color:var(--sub);line-height:1.6;flex:1}
+.p-quote{
+  margin-top:10px;padding:10px 14px;border-radius:8px;
+  background:rgba(124,58,237,0.1);border-left:3px solid var(--purple);
+  font-size:12px;color:var(--violet);font-style:italic;line-height:1.6;
+}
+
+/* ── Epics ── */
+.epic-list{display:flex;flex-direction:column;gap:12px}
+.epic{
+  background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+  cursor:pointer;transition:border-color 0.2s;
+}
+.epic:hover{border-color:var(--border2)}
+.epic.open{border-color:rgba(124,58,237,0.4)}
+.epic-header{padding:16px 20px;display:flex;align-items:center;gap:14px}
+.epic-num{
+  width:30px;height:30px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;
+}
+.epic-title{font-size:14px;font-weight:700;flex:1}
+.epic-arrow{font-size:16px;color:var(--purple);transition:transform 0.3s}
+.epic.open .epic-arrow{transform:rotate(90deg)}
+.epic-body{display:none;padding:0 20px 18px}
+.epic.open .epic-body{display:block;animation:fadeIn 0.25s ease}
+.ac-list{display:flex;flex-direction:column;gap:6px}
+.ac-item{
+  display:flex;gap:10px;align-items:flex-start;padding:8px 12px;
+  border-radius:8px;background:rgba(0,0,0,0.2);font-size:12px;color:var(--sub);line-height:1.5;
+}
+.ac-check{color:var(--green);flex-shrink:0;margin-top:1px}
+
+/* ── Feature requirements ── */
+.feat-list{display:flex;flex-direction:column;gap:10px}
+.feat{background:var(--bg3);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.feat-head{
+  padding:14px 20px;display:flex;align-items:center;gap:12px;
+  cursor:pointer;transition:background 0.2s;
+}
+.feat-head:hover{background:rgba(255,255,255,0.02)}
+.feat-code{
+  font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 8px;
+  border-radius:6px;font-family:monospace;flex-shrink:0;
+}
+.feat-name{font-size:13px;font-weight:700;flex:1}
+.feat-arrow{font-size:14px;color:var(--purple);transition:transform 0.3s}
+.feat.open .feat-arrow{transform:rotate(90deg)}
+.feat-body{display:none;padding:0 20px 16px;border-top:1px solid var(--border)}
+.feat.open .feat-body{display:block;animation:fadeIn 0.2s ease}
+.feat-items{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.feat-item{font-size:12px;color:var(--sub);padding:5px 10px;border-radius:6px;background:rgba(0,0,0,0.2);line-height:1.5}
+
+/* ── MoSCoW ── */
+.moscow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:700px){.moscow-grid{grid-template-columns:1fr 1fr}}
+.moscow-col{}
+.moscow-head{
+  font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  padding:8px 12px;border-radius:8px 8px 0 0;text-align:center;
+}
+.m-must   .moscow-head{background:rgba(239,68,68,0.2);   color:#f87171}
+.m-should .moscow-head{background:rgba(245,158,11,0.2);  color:#fbbf24}
+.m-could  .moscow-head{background:rgba(59,130,246,0.2);  color:#60a5fa}
+.m-wont   .moscow-head{background:rgba(100,116,139,0.2); color:#94a3b8}
+.moscow-items{
+  border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;
+  padding:10px;display:flex;flex-direction:column;gap:5px;
+}
+.mi{font-size:11px;color:var(--sub);padding:5px 8px;border-radius:5px;background:rgba(0,0,0,0.2);line-height:1.4}
+
+/* ── API reference ── */
+.api-table{width:100%;border-collapse:collapse}
+.api-table th{
+  text-align:left;padding:9px 14px;font-size:10px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;color:var(--muted);
+  border-bottom:1px solid var(--border);
+}
+.api-table td{padding:10px 14px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--border);vertical-align:middle}
+.api-table tr:last-child td{border-bottom:none}
+.api-table tr:hover td{background:rgba(255,255,255,0.02)}
+.method{
+  font-size:10px;font-weight:800;letter-spacing:0.5px;padding:3px 8px;
+  border-radius:5px;font-family:monospace;white-space:nowrap;
+}
+.m-post{background:rgba(124,58,237,0.2);color:#c4b5fd}
+.m-get {background:rgba(16,185,129,0.2); color:#6ee7b7}
+.m-patch{background:rgba(245,158,11,0.2);color:#fde68a}
+.endpoint{font-family:monospace;font-size:11px;color:var(--text)}
+
+/* ── Perf specs ── */
+.perf-table{width:100%;border-collapse:collapse}
+.perf-table th{text-align:left;padding:9px 14px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.perf-table td{padding:10px 14px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--border)}
+.perf-table tr:last-child td{border-bottom:none}
+.ok {color:#34d399;font-weight:700}
+.warn{color:#fbbf24;font-weight:700}
+.crit{color:#f87171;font-weight:700}
+
+/* ── Metrics ── */
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+@media(max-width:680px){.metric-grid{grid-template-columns:1fr 1fr}}
+.metric-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;
+}
+.mc-val{font-size:22px;font-weight:800;color:var(--violet);line-height:1;margin-bottom:4px}
+.mc-target{font-size:10px;color:var(--muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:1px}
+.mc-label{font-size:12px;color:var(--sub)}
+
+/* ── Timeline ── */
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:rgba(124,58,237,0.3);border-radius:1px}
+.tl-item{position:relative;margin-bottom:24px}
+.tl-dot{
+  position:absolute;left:-28px;top:4px;
+  width:16px;height:16px;border-radius:50%;
+  border:2px solid var(--purple);background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+}
+.tl-dot.done{background:var(--purple)}
+.tl-week{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--purple);margin-bottom:3px}
+.tl-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.tl-desc{font-size:12px;color:var(--sub);line-height:1.5}
+.tl-badge{
+  display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;
+  margin-top:6px;font-weight:600;
+}
+.phase-badge{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.phase-pill{
+  font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;
+  border:1.5px solid;cursor:default;
+}
+.ph0{border-color:rgba(6,182,212,0.4);color:#22d3ee;background:rgba(6,182,212,0.1)}
+.ph1{border-color:rgba(124,58,237,0.4);color:var(--violet);background:rgba(124,58,237,0.1)}
+.ph2{border-color:rgba(16,185,129,0.4);color:#34d399;background:rgba(16,185,129,0.1)}
+.ph3{border-color:rgba(245,158,11,0.4);color:#fbbf24;background:rgba(245,158,11,0.1)}
+
+/* ── Risk matrix ── */
+.risk-matrix{
+  display:grid;grid-template-columns:60px repeat(3,1fr);
+  grid-template-rows:36px repeat(3,1fr);
+  gap:6px;margin-bottom:28px;
+}
+.rm-cell{
+  border-radius:8px;padding:10px;font-size:11px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  line-height:1.3;
+}
+.rm-header{background:transparent;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.rm-row-label{background:transparent;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);justify-content:center}
+.rm-green {background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.2);color:#34d399}
+.rm-amber {background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.2);color:#fbbf24}
+.rm-red   {background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#f87171}
+.risk-list{display:flex;flex-direction:column;gap:10px}
+.risk-item{
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:14px 16px;display:flex;gap:14px;align-items:flex-start;
+}
+.risk-sev{
+  font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 9px;
+  border-radius:20px;text-transform:uppercase;flex-shrink:0;margin-top:1px;
+}
+.sev-high  {background:rgba(239,68,68,0.15); color:#f87171}
+.sev-med   {background:rgba(245,158,11,0.15);color:#fbbf24}
+.sev-low   {background:rgba(16,185,129,0.12);color:#34d399}
+.risk-content h4{font-size:13px;font-weight:700;margin-bottom:4px}
+.risk-content p{font-size:12px;color:var(--sub);line-height:1.6}
+
+/* ── Open questions ── */
+.oq-list{display:flex;flex-direction:column;gap:10px}
+.oq{
+  background:var(--bg3);border:1px solid rgba(245,158,11,0.2);border-radius:10px;
+  padding:14px 16px;border-left:3px solid var(--amber);
+}
+.oq h4{font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px}
+.oq p{font-size:12px;color:var(--sub);line-height:1.6}
+
+/* ── Quality checklist ── */
+.checklist{display:flex;flex-direction:column;gap:8px}
+.cl-item{
+  display:flex;gap:10px;align-items:center;padding:10px 14px;
+  border-radius:8px;font-size:13px;
+}
+.cl-item.done{background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.15);color:var(--sub)}
+.cl-item.pending{background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.15);color:var(--sub)}
+.cl-icon{font-size:16px;flex-shrink:0}
+
+/* ── Design principles ── */
+.dp-list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.dp-list{grid-template-columns:1fr}}
+.dp-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px}
+.dp-card h4{font-size:13px;font-weight:700;color:var(--violet);margin-bottom:6px}
+.dp-card p{font-size:12px;color:var(--sub);line-height:1.6}
+
+/* ── Compliance tags ── */
+.compliance-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:680px){.compliance-grid{grid-template-columns:1fr}}
+.comp-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px}
+.comp-card h4{font-size:13px;font-weight:700;margin-bottom:8px}
+.comp-card p{font-size:12px;color:var(--sub);line-height:1.6}
+.comp-tag{
+  display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;
+  border-radius:5px;margin-bottom:8px;letter-spacing:0.5px;
+}
+
+/* ── Analytics events ── */
+.event-list{display:flex;flex-direction:column;gap:6px}
+.event{
+  display:flex;align-items:center;gap:12px;padding:9px 14px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+}
+.event-name{font-family:monospace;font-size:11px;color:#a5f3fc;min-width:200px}
+.event-desc{font-size:12px;color:var(--sub)}
+
+/* ── Drift formula ── */
+.formula-box{
+  background:rgba(0,0,0,0.3);border:1px solid rgba(124,58,237,0.3);
+  border-radius:10px;padding:18px 20px;font-family:monospace;
+  font-size:13px;color:#c4b5fd;line-height:1.8;
+  margin-bottom:16px;
+}
+.formula-box .comment{color:var(--muted)}
+
+/* ── Tag ── */
+.tag{font-size:10px;padding:2px 8px;border-radius:5px;font-weight:600;display:inline-block}
+.t-must  {background:rgba(239,68,68,0.15);   color:#f87171}
+.t-should{background:rgba(245,158,11,0.15);  color:#fbbf24}
+.t-could {background:rgba(59,130,246,0.15);  color:#60a5fa}
+.t-wont  {background:rgba(100,116,139,0.2);  color:#94a3b8}
+.t-v1    {background:rgba(124,58,237,0.15);  color:var(--violet)}
+.t-v11   {background:rgba(6,182,212,0.15);   color:#22d3ee}
+
+/* ── Journey table ── */
+.journey-table{width:100%;border-collapse:collapse}
+.journey-table th{text-align:left;padding:9px 14px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.journey-table td{padding:10px 14px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.journey-table tr:last-child td{border-bottom:none}
+.journey-table .stage{font-weight:700;color:var(--text);white-space:nowrap}
+.journey-table .without{color:#f87171}
+.journey-table .with   {color:#34d399}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ── SIDEBAR ── -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <div class="brand">Nullify AI</div>
+    <div class="doc-type">Product Requirements</div>
+    <div class="version">v1.0 · MVP · Draft</div>
+  </div>
+
+  <div class="sb-section">Overview</div>
+  <a class="sb-link active" onclick="navTo('s-cover',this)"><span class="icon">&#127968;</span>Cover</a>
+  <a class="sb-link" onclick="navTo('s-exec',this)"><span class="icon">&#128203;</span>Executive Summary</a>
+
+  <div class="sb-section">Problem & Users</div>
+  <a class="sb-link" onclick="navTo('s-problem',this)"><span class="icon">&#9889;</span>Problem Statement</a>
+  <a class="sb-link" onclick="navTo('s-personas',this)"><span class="icon">&#128101;</span>User Personas</a>
+  <a class="sb-link" onclick="navTo('s-journey',this)"><span class="icon">&#128506;</span>User Journey</a>
+  <a class="sb-link" onclick="navTo('s-epics',this)"><span class="icon">&#128214;</span>User Stories & Epics</a>
+
+  <div class="sb-section">Requirements</div>
+  <a class="sb-link" onclick="navTo('s-features',this)"><span class="icon">&#128295;</span>Functional Requirements</a>
+  <a class="sb-link" onclick="navTo('s-moscow',this)"><span class="icon">&#127919;</span>MoSCoW Prioritization</a>
+  <a class="sb-link" onclick="navTo('s-tech',this)"><span class="icon">&#9881;</span>Technical Requirements</a>
+  <a class="sb-link" onclick="navTo('s-api',this)"><span class="icon">&#128268;</span>API Reference</a>
+  <a class="sb-link" onclick="navTo('s-perf',this)"><span class="icon">&#128200;</span>Performance Specs</a>
+
+  <div class="sb-section">Experience</div>
+  <a class="sb-link" onclick="navTo('s-ux',this)"><span class="icon">&#127912;</span>UX Principles</a>
+  <a class="sb-link" onclick="navTo('s-compliance',this)"><span class="icon">&#128274;</span>Compliance & Security</a>
+
+  <div class="sb-section">Outcomes</div>
+  <a class="sb-link" onclick="navTo('s-metrics',this)"><span class="icon">&#128200;</span>Success Metrics</a>
+  <a class="sb-link" onclick="navTo('s-analytics',this)"><span class="icon">&#128301;</span>Analytics Events</a>
+  <a class="sb-link" onclick="navTo('s-timeline',this)"><span class="icon">&#128197;</span>Timeline & Phases</a>
+  <a class="sb-link" onclick="navTo('s-risks',this)"><span class="icon">&#9888;</span>Risk Assessment</a>
+  <a class="sb-link" onclick="navTo('s-open',this)"><span class="icon">&#10067;</span>Open Questions</a>
+  <a class="sb-link" onclick="navTo('s-checklist',this)"><span class="icon">&#9989;</span>Quality Checklist</a>
+</nav>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+<!-- COVER -->
+<div id="s-cover" class="page-section" style="padding-top:60px">
+  <div class="prd-eyebrow">Product Requirements Document</div>
+  <h1 class="prd-title">Nullify <span>AI</span></h1>
+  <p class="prd-subtitle">Real-Time AI Decision Enforcement for Regulated Industries</p>
+  <div class="meta-grid">
+    <div class="meta-chip"><strong>Version</strong> 1.0 (MVP)</div>
+    <div class="meta-chip"><strong>Status</strong> Draft</div>
+    <div class="meta-chip"><strong>Updated</strong> May 2026</div>
+    <div class="meta-chip"><strong>Owner</strong> Product Management</div>
+    <div class="meta-chip"><strong>Verticals</strong> Fintech · Healthcare · Insurance</div>
+    <div class="meta-chip"><strong>Deadline</strong> EU AI Act — Aug 2026</div>
+  </div>
+  <div class="vision-box">
+    <strong>Product Vision:</strong> Nullify AI is the first pre-action enforcement layer for enterprise AI agents — intercepting every decision before it executes, evaluating it against behavioral compliance rules, and returning an <strong>APPROVED</strong>, <strong>BLOCKED</strong>, or <strong>ESCALATED</strong> verdict in under 10 milliseconds.
+  </div>
+</div>
+
+<!-- EXEC SUMMARY -->
+<div id="s-exec" class="page-section">
+  <div class="sec-num">Section 1</div>
+  <h2 class="sec-h">Executive Summary</h2>
+  <p class="sec-lead">Strategic alignment, business case, and top-line targets for Nullify AI v1.0.</p>
+
+  <div class="kpi-strip">
+    <div class="kpi"><div class="kpi-val">&lt;10ms</div><div class="kpi-label">P95 Latency</div></div>
+    <div class="kpi"><div class="kpi-val">$1.5M</div><div class="kpi-label">Year 1 ARR Target</div></div>
+    <div class="kpi"><div class="kpi-val">10</div><div class="kpi-label">Paying Customers Y1</div></div>
+    <div class="kpi"><div class="kpi-val">65.8%</div><div class="kpi-label">Market CAGR</div></div>
+    <div class="kpi"><div class="kpi-val">Aug '26</div><div class="kpi-label">EU AI Act Deadline</div></div>
+  </div>
+
+  <div class="card-grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Strategic Position</div>
+      <div style="font-size:13px;color:var(--sub);line-height:1.7"><strong style="color:var(--text)">First-mover</strong> in pre-action AI enforcement. No competing tool today intercepts AI agent decisions before execution. EU AI Act deadline creates a defined compliance window. Regulatory forcing function + first-mover data moat = compounding competitive advantage.</div>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Revenue Model</div>
+      <div style="font-size:13px;color:var(--sub);line-height:1.7">
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span>Starter</span><strong style="color:var(--text)">$50K/yr</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span>Pro</span><strong style="color:var(--text)">$50K–$500K/yr</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Enterprise</span><strong style="color:var(--text)">$500K+/yr</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:12px">Resource Requirements</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+      <div><div style="font-size:12px;font-weight:700;color:var(--text)">MVP Team</div><div style="font-size:12px;color:var(--sub)">4–6 engineers + 1 PM + 0.5 designer</div></div>
+      <div><div style="font-size:12px;font-weight:700;color:var(--text)">Budget</div><div style="font-size:12px;color:var(--sub)">$100K–$250K seed</div></div>
+      <div><div style="font-size:12px;font-weight:700;color:var(--text)">Timeline</div><div style="font-size:12px;color:var(--sub)">6–8 weeks to MVP</div></div>
+      <div><div style="font-size:12px;font-weight:700;color:var(--text)">Pilot Goal</div><div style="font-size:12px;color:var(--sub)">3 customers within 90 days</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Remaining sections abbreviated for file size - full content in original -->
+<div id="s-problem" class="page-section">
+  <div class="sec-num">Section 2</div>
+  <h2 class="sec-h">Problem Statement & Opportunity</h2>
+  <p class="sec-lead">AI agents in regulated industries make high-stakes decisions at machine speed. Current governance tools are observational — they log and report after the fact. There is no tool that enforces before execution.</p>
+
+  <div style="background:var(--bg3);border:1px solid rgba(239,68,68,0.2);border-radius:12px;padding:20px 24px;margin-bottom:24px;border-left:3px solid var(--red)">
+    <div style="font-size:13px;color:var(--sub);line-height:1.75">AI agents in regulated industries are making high-stakes decisions at machine speed — a single insurance claims agent reviews <strong style="color:var(--text)">200 cases per hour</strong>. When a human reviewer makes a bad call, it affects one case. When an AI agent's rule is miscalibrated, it affects <strong style="color:var(--text)">every case processed before the next audit cycle</strong>. The faster agents get, the more expensive a single miscalibration becomes.</div>
+  </div>
+
+  <div style="margin-bottom:16px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)">Before & After — Click a scenario to explore</div>
+  <div class="scenario-tabs">
+    <button class="stab active" onclick="switchScenario('hc')">Healthcare</button>
+    <button class="stab" onclick="switchScenario('loan')">Loan Underwriting</button>
+    <button class="stab" onclick="switchScenario('fraud')">Fraud Detection</button>
+    <button class="stab" onclick="switchScenario('audit')">EU AI Act Audit</button>
+  </div>
+
+  <div id="sc-hc" class="scenario-panel active">
+    <div class="compare-grid">
+      <div class="compare-col bad"><h4>Without Nullify</h4><div class="compare-item">Hundreds of mismatched authorizations issued before monthly claims audit. Each: <strong>$24K–$38K exposure.</strong> Formulary failure invisible until claims are denied.</div></div>
+      <div class="compare-col good"><h4>With Nullify</h4><div class="compare-item">First mismatched auth <strong>blocked in 6ms.</strong> Agent flagged critical. Zero unauthorized procedures scheduled. Alert fires to compliance team immediately.</div></div>
+    </div>
+  </div>
+  <div id="sc-loan" class="scenario-panel">
+    <div class="compare-grid">
+      <div class="compare-col bad"><h4>Without Nullify</h4><div class="compare-item">Hundreds of non-compliant loans funded before weekly audit. Regulatory fine exposure per loan. Retrospective review requires months of engineering work.</div></div>
+      <div class="compare-col good"><h4>With Nullify</h4><div class="compare-item">First DTI-exceeding approval <strong>blocked before funding.</strong> Rule fires on every subsequent violation. Zero non-compliant loans reach origination system.</div></div>
+    </div>
+  </div>
+  <div id="sc-fraud" class="scenario-panel">
+    <div class="compare-grid">
+      <div class="compare-col bad"><h4>Without Nullify</h4><div class="compare-item">Block rate collapse goes undetected for 48–72 hours. Estimated <strong>$2.1M/day</strong> in fraudulent transactions clearing.</div></div>
+      <div class="compare-col good"><h4>With Nullify</h4><div class="compare-item">Behavioral baseline detects collapse <strong>within hours.</strong> Drift score 91 triggers Severe alert. Auto-block prompt fires. <strong>$0 incremental fraud</strong> after detection.</div></div>
+    </div>
+  </div>
+  <div id="sc-audit" class="scenario-panel">
+    <div class="compare-grid">
+      <div class="compare-col bad"><h4>Without Nullify</h4><div class="compare-item"><strong>3–6 months</strong> of engineering work to reconstruct decision logs. Gaps in coverage. Likely regulatory finding.</div></div>
+      <div class="compare-col good"><h4>With Nullify</h4><div class="compare-item">Audit export generated <strong>in minutes.</strong> Full decision trace, rule evaluation context, and timestamps. HMAC-SHA256 signed. Regulator-ready.</div></div>
+    </div>
+  </div>
+
+  <div style="margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+    <div class="card"><div class="kpi-val" style="font-size:18px">$109.9B</div><div class="kpi-label" style="font-size:10px">Market by 2034</div></div>
+    <div class="card"><div class="kpi-val" style="font-size:18px">65.8%</div><div class="kpi-label" style="font-size:10px">CAGR 2024–2034</div></div>
+    <div class="card"><div class="kpi-val" style="font-size:18px">0</div><div class="kpi-label" style="font-size:10px">Pre-action tools in market</div></div>
+  </div>
+</div>
+
+<div id="s-personas" class="page-section">
+  <div class="sec-num">Section 3.1</div>
+  <h2 class="sec-h">User Personas</h2>
+  <p class="sec-lead">Four primary personas — each with distinct goals, fears, and success definitions. Click a persona to expand.</p>
+  <div class="persona-cards">
+    <div class="persona-card" onclick="togglePersona('p1')">
+      <div class="persona-header"><div class="persona-avatar" style="background:rgba(239,68,68,0.15)">&#9878;</div><div><div class="persona-name">Chief Compliance Officer</div><div class="persona-role">Regulated enterprise</div></div></div>
+      <div class="persona-body" id="p1"><div style="height:12px"></div><div class="p-row"><div class="p-label">Goal</div><div class="p-val">Real-time visibility into all AI agent decisions; regulatory defensibility</div></div><div class="p-row"><div class="p-label">Fear</div><div class="p-val">A regulatory finding that reveals AI was making unauthorized decisions for weeks</div></div><div class="p-quote">"If the EU AI Act auditor walks in tomorrow, can I show a complete record?"</div></div>
+    </div>
+    <div class="persona-card" onclick="togglePersona('p2')">
+      <div class="persona-header"><div class="persona-avatar" style="background:rgba(59,130,246,0.15)">&#128295;</div><div><div class="persona-name">Head of AI / ML Engineering</div><div class="persona-role">VP Engineering or ML Platform Lead</div></div></div>
+      <div class="persona-body" id="p2"><div style="height:12px"></div><div class="p-row"><div class="p-label">Goal</div><div class="p-val">Set behavioral boundaries before handing agents to business units; &lt;10ms latency</div></div><div class="p-row"><div class="p-label">Fear</div><div class="p-val">An agent going rogue in production and causing a P0 incident</div></div><div class="p-quote">"Can I deploy this agent knowing it physically cannot exceed these parameters?"</div></div>
+    </div>
+    <div class="persona-card" onclick="togglePersona('p3')">
+      <div class="persona-header"><div class="persona-avatar" style="background:rgba(16,185,129,0.15)">&#128200;</div><div><div class="persona-name">VP Operations</div><div class="persona-role">Business unit owner</div></div></div>
+      <div class="persona-body" id="p3"><div style="height:12px"></div><div class="p-row"><div class="p-label">Goal</div><div class="p-val">Consistent, policy-compliant decisions; visible review queue for edge cases</div></div><div class="p-row"><div class="p-label">Fear</div><div class="p-val">Customer complaints or fines from AI errors a human would have caught</div></div><div class="p-quote">"How do I know the agent is making decisions I'd be comfortable defending?"</div></div>
+    </div>
+    <div class="persona-card" onclick="togglePersona('p4')">
+      <div class="persona-header"><div class="persona-avatar" style="background:rgba(245,158,11,0.15)">&#128276;</div><div><div class="persona-name">On-Call Compliance Analyst</div><div class="persona-role">Day-to-day monitor; first responder</div></div></div>
+      <div class="persona-body" id="p4"><div style="height:12px"></div><div class="p-row"><div class="p-label">Goal</div><div class="p-val">Clear signal on what needs attention; fast investigation workflow</div></div><div class="p-row"><div class="p-label">Fear</div><div class="p-val">Missing a critical signal buried in noise</div></div><div class="p-quote">"Which agents need my attention right now, and exactly what is wrong?"</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="s-journey" class="page-section">
+  <div class="sec-num">Section 3.2</div>
+  <h2 class="sec-h">User Journey Mapping</h2>
+  <p class="sec-lead">Five lifecycle stages — how enterprises experience AI agent governance today vs. with Nullify.</p>
+  <div style="overflow-x:auto">
+  <table class="journey-table">
+    <thead><tr><th>Stage</th><th>Without Nullify</th><th>With Nullify</th></tr></thead>
+    <tbody>
+      <tr><td class="stage">Deploy</td><td class="without">Engineer deploys agent with no behavioral boundaries.</td><td class="with">Engineer defines rule set. Nullify validates test suite. Agent deployed with enforced boundaries.</td></tr>
+      <tr><td class="stage">Operate</td><td class="without">Agents run unchecked. Compliance monitors dashboards built for human speed.</td><td class="with">Every decision intercepted. Real-time drift scoring.</td></tr>
+      <tr><td class="stage">Detect</td><td class="without">Issue discovered in weekly/monthly audit. Potentially hundreds of bad decisions.</td><td class="with">First bad decision blocked and flagged. Alert fires in seconds.</td></tr>
+      <tr><td class="stage">Respond</td><td class="without">Engineering scrambles. Manual review of thousands of log entries.</td><td class="with">Analyst reviews detail with full context. Blocks agent in one click.</td></tr>
+      <tr><td class="stage">Report</td><td class="without">3–6 months to reconstruct audit trail. Gaps and approximations.</td><td class="with">Audit export generated in minutes. Cryptographically signed.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div id="s-epics" class="page-section">
+  <div class="sec-num">Section 3.3</div>
+  <h2 class="sec-h">User Stories & Epics</h2>
+  <p class="sec-lead">Four core epics define MVP scope. Click each to expand acceptance criteria.</p>
+  <div class="epic-list">
+    <div class="epic" id="ep1" onclick="toggleEpic('ep1')"><div class="epic-header"><div class="epic-num" style="background:rgba(59,130,246,0.2);color:#60a5fa">1</div><div class="epic-title">Agent Onboarding</div><div class="epic-arrow">&#8250;</div></div><div class="epic-body"><div class="ac-list"><div class="ac-item"><span class="ac-check">&#10003;</span>Engineer can register agent via API with unique agent_id</div><div class="ac-item"><span class="ac-check">&#10003;</span>First live decision intercepted within 4 hours of contract signed</div><div class="ac-item"><span class="ac-check">&#10003;</span>Integration requires no changes to existing agent logic</div></div></div></div>
+    <div class="epic" id="ep2" onclick="toggleEpic('ep2')"><div class="epic-header"><div class="epic-num" style="background:rgba(124,58,237,0.2);color:var(--violet)">2</div><div class="epic-title">Real-Time Decision Enforcement</div><div class="epic-arrow">&#8250;</div></div><div class="epic-body"><div class="ac-list"><div class="ac-item"><span class="ac-check">&#10003;</span>POST /v1/evaluate returns verdict in &lt; 10ms P95</div><div class="ac-item"><span class="ac-check">&#10003;</span>BLOCKED verdicts include rule code, explanation, estimated exposure</div><div class="ac-item"><span class="ac-check">&#10003;</span>All verdicts written to immutable audit log</div></div></div></div>
+    <div class="epic" id="ep3" onclick="toggleEpic('ep3')"><div class="epic-header"><div class="epic-num" style="background:rgba(245,158,11,0.2);color:#fbbf24">3</div><div class="epic-title">Behavioral Drift Detection</div><div class="epic-arrow">&#8250;</div></div><div class="epic-body"><div class="ac-list"><div class="ac-item"><span class="ac-check">&#10003;</span>Drift score (0–100) computed continuously</div><div class="ac-item"><span class="ac-check">&#10003;</span>Alert fires when drift score crosses severity thresholds</div><div class="ac-item"><span class="ac-check">&#10003;</span>Analyst can block agent directly from alert</div></div></div></div>
+    <div class="epic" id="ep4" onclick="toggleEpic('ep4')"><div class="epic-header"><div class="epic-num" style="background:rgba(16,185,129,0.2);color:#34d399">4</div><div class="epic-title">Compliance Audit Export</div><div class="epic-arrow">&#8250;</div></div><div class="epic-body"><div class="ac-list"><div class="ac-item"><span class="ac-check">&#10003;</span>Audit log captures every decision with full context</div><div class="ac-item"><span class="ac-check">&#10003;</span>Each entry cryptographically signed (HMAC-SHA256)</div><div class="ac-item"><span class="ac-check">&#10003;</span>7-year default retention; configurable</div></div></div></div>
+  </div>
+</div>
+
+<div id="s-features" class="page-section">
+  <div class="sec-num">Section 4.1</div>
+  <h2 class="sec-h">Functional Requirements</h2>
+  <p class="sec-lead">Seven core features required for MVP v1.0. Click any feature to expand.</p>
+  <div class="feat-list">
+    <div class="feat" id="f01" onclick="toggleFeat('f01')"><div class="feat-head"><span class="feat-code" style="background:rgba(124,58,237,0.2);color:#c4b5fd">F-01</span><span class="feat-name">REST API Intercept Endpoint</span><span class="tag t-must">Must Have</span><span class="feat-arrow">&#8250;</span></div><div class="feat-body"><div class="feat-items"><div class="feat-item"><strong>POST /v1/evaluate</strong> — primary intercept endpoint</div><div class="feat-item"><strong>P95 latency &lt; 10ms; P99 &lt; 25ms</strong></div><div class="feat-item">Authentication via bearer token; tenant-scoped API keys</div></div></div></div>
+    <div class="feat" id="f02" onclick="toggleFeat('f02')"><div class="feat-head"><span class="feat-code" style="background:rgba(59,130,246,0.2);color:#93c5fd">F-02</span><span class="feat-name">Rule Evaluation Engine</span><span class="tag t-must">Must Have</span><span class="feat-arrow">&#8250;</span></div><div class="feat-body"><div class="feat-items"><div class="feat-item">YAML DSL-based rule authoring with compiled evaluation</div><div class="feat-item">Three pre-built vertical libraries: Insurance, Loan, Healthcare</div><div class="feat-item">Rule change versioning with author and timestamp</div></div></div></div>
+    <div class="feat" id="f03" onclick="toggleFeat('f03')"><div class="feat-head"><span class="feat-code" style="background:rgba(245,158,11,0.2);color:#fde68a">F-03</span><span class="feat-name">Behavioral Baseline ML</span><span class="tag t-should">Should Have</span><span class="feat-arrow">&#8250;</span></div><div class="feat-body"><div class="formula-box"><span class="comment">// Drift score = weighted composite (0–100)</span><br>drift_score = (distribution_shift x 0.40)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ (violation_rate_change x 0.35)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ (block_rate_delta x 0.25)</div></div></div>
+    <div class="feat" id="f04" onclick="toggleFeat('f04')"><div class="feat-head"><span class="feat-code" style="background:rgba(16,185,129,0.2);color:#6ee7b7">F-04</span><span class="feat-name">Verdict Engine</span><span class="tag t-must">Must Have</span><span class="feat-arrow">&#8250;</span></div><div class="feat-body"><div class="feat-items"><div class="feat-item">APPROVED | BLOCKED | ESCALATED with full explanation</div><div class="feat-item">Verdict confidence score (0.0–1.0) for ML-driven decisions</div></div></div></div>
+    <div class="feat" id="f05" onclick="toggleFeat('f05')"><div class="feat-head"><span class="feat-code" style="background:rgba(239,68,68,0.2);color:#fca5a5">F-05</span><span class="feat-name">Immutable Audit Logger</span><span class="tag t-must">Must Have</span><span class="feat-arrow">&#8250;</span></div><div class="feat-body"><div class="feat-items"><div class="feat-item">Append-only storage (S3 Object Lock); HMAC-SHA256 per entry</div><div class="feat-item">7-year retention; Export: JSON, CSV, PDF</div></div></div></div>
+    <div class="feat" id="f06" onclick="toggleFeat('f06')"><div class="feat-head"><span class="feat-code" style="background:rgba(236,72,153,0.2);color:#f9a8d4">F-06</span><span class="feat-name">Alert & Escalation Engine</span><span class="tag t-should">Should Have</span><span class="feat-arrow">&#8250;</span></div><div class="feat-body"><div class="feat-items"><div class="feat-item">L0 Info → audit log only | L1 Warning → Slack</div><div class="feat-item">L2 Critical → PagerDuty P1 | L3 Severe → all channels + auto-block</div></div></div></div>
+    <div class="feat" id="f07" onclick="toggleFeat('f07')"><div class="feat-head"><span class="feat-code" style="background:rgba(6,182,212,0.2);color:#67e8f9">F-07</span><span class="feat-name">Monitoring Dashboard</span><span class="tag t-should">Should Have</span><span class="feat-arrow">&#8250;</span></div><div class="feat-body"><div class="feat-items"><div class="feat-item">Agent list with status, drift score, decisions/day, block rate</div><div class="feat-item">One-click agent block with reason capture</div></div></div></div>
+  </div>
+</div>
+
+<div id="s-moscow" class="page-section">
+  <div class="sec-num">Section 4.3</div>
+  <h2 class="sec-h">MoSCoW Prioritization</h2>
+  <div class="moscow-grid">
+    <div class="moscow-col m-must"><div class="moscow-head">Must Have</div><div class="moscow-items"><div class="mi">REST intercept endpoint</div><div class="mi">Rule evaluation engine</div><div class="mi">Verdict engine</div><div class="mi">Immutable audit logger</div><div class="mi">Python + TypeScript SDKs</div><div class="mi">OpenAI, Anthropic, LangChain</div></div></div>
+    <div class="moscow-col m-should"><div class="moscow-head">Should Have</div><div class="moscow-items"><div class="mi">Behavioral baseline ML</div><div class="mi">Monitoring dashboard</div><div class="mi">Slack + email alerts</div><div class="mi">Fail-open / fail-closed</div><div class="mi">PagerDuty + webhook alerts</div></div></div>
+    <div class="moscow-col m-could"><div class="moscow-head">Could Have</div><div class="moscow-items"><div class="mi">Visual rule builder</div><div class="mi">RBAC / multi-tenancy</div><div class="mi">PDF audit export</div><div class="mi">Usage-based billing</div></div></div>
+    <div class="moscow-col m-wont"><div class="moscow-head">Won't Have</div><div class="moscow-items"><div class="mi">Building or training agents</div><div class="mi">Post-hoc remediation</div><div class="mi">Model fine-tuning</div></div></div>
+  </div>
+</div>
+
+<div id="s-tech" class="page-section">
+  <div class="sec-num">Section 5</div>
+  <h2 class="sec-h">Technical Architecture</h2>
+  <div class="card-grid-2">
+    <div class="card"><div style="font-size:13px;font-weight:700;color:var(--violet);margin-bottom:8px">API Intercept Gateway</div><div style="font-size:12px;color:var(--sub);line-height:1.6">Stateless REST/gRPC nodes · Multi-region · Auto-scaling</div></div>
+    <div class="card"><div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:8px">Rule Evaluation Service</div><div style="font-size:12px;color:var(--sub);line-height:1.6">Compiled DSL · &lt;5ms for 100 rules · PostgreSQL with RLS</div></div>
+    <div class="card"><div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:8px">Behavioral Baseline ML</div><div style="font-size:12px;color:var(--sub);line-height:1.6">TimescaleDB + InfluxDB · EWMA-smoothed drift scoring</div></div>
+    <div class="card"><div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:8px">Verdict Engine</div><div style="font-size:12px;color:var(--sub);line-height:1.6">Deterministic · APPROVED/BLOCKED/ESCALATED</div></div>
+    <div class="card"><div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:8px">Audit Store</div><div style="font-size:12px;color:var(--sub);line-height:1.6">Append-only · S3 + DynamoDB · HMAC-SHA256</div></div>
+    <div class="card"><div style="font-size:13px;font-weight:700;color:var(--pink);margin-bottom:8px">Alert Engine</div><div style="font-size:12px;color:var(--sub);line-height:1.6">Event-driven · Slack + SMTP + PagerDuty</div></div>
+  </div>
+</div>
+
+<div id="s-api" class="page-section">
+  <div class="sec-num">Section 5.2</div>
+  <h2 class="sec-h">API Reference</h2>
+  <div style="overflow-x:auto">
+  <table class="api-table">
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><span class="method m-post">POST</span></td><td><span class="endpoint">/v1/evaluate</span></td><td>Core intercept — evaluate agent decision; return verdict &lt;10ms</td></tr>
+      <tr><td><span class="method m-get">GET</span></td><td><span class="endpoint">/v1/agents</span></td><td>List all agents with status, drift score, decision counts</td></tr>
+      <tr><td><span class="method m-post">POST</span></td><td><span class="endpoint">/v1/agents/:id/block</span></td><td>Emergency control — immediately halt all decisions</td></tr>
+      <tr><td><span class="method m-get">GET</span></td><td><span class="endpoint">/v1/agents/:id/decisions</span></td><td>Paginated decision log — filterable by verdict, date, rule</td></tr>
+      <tr><td><span class="method m-get">GET</span></td><td><span class="endpoint">/v1/rules</span></td><td>List all rules — filter by vertical, severity, status</td></tr>
+      <tr><td><span class="method m-post">POST</span></td><td><span class="endpoint">/v1/rules</span></td><td>Create new rule — validates DSL expression</td></tr>
+      <tr><td><span class="method m-patch">PATCH</span></td><td><span class="endpoint">/v1/rules/:code</span></td><td>Update thresholds — version-logged</td></tr>
+      <tr><td><span class="method m-get">GET</span></td><td><span class="endpoint">/v1/alerts/config</span></td><td>Retrieve escalation matrix and channel config</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div id="s-perf" class="page-section">
+  <div class="sec-num">Section 5.4</div>
+  <h2 class="sec-h">Performance Specifications</h2>
+  <div style="overflow-x:auto">
+  <table class="perf-table">
+    <thead><tr><th>Metric</th><th>Target</th><th>Alert at</th><th>SLA Breach</th></tr></thead>
+    <tbody>
+      <tr><td>API P50 latency</td><td class="ok">&lt; 4ms</td><td>—</td><td>—</td></tr>
+      <tr><td>API P95 latency</td><td class="ok">&lt; 10ms</td><td class="warn">&gt; 20ms</td><td class="crit">&gt; 30ms</td></tr>
+      <tr><td>API P99 latency</td><td class="ok">&lt; 25ms</td><td class="warn">&gt; 50ms</td><td class="crit">&gt; 75ms</td></tr>
+      <tr><td>Throughput per node</td><td class="ok">10,000 decisions/sec</td><td class="warn">&lt; 7,000/sec</td><td class="crit">&lt; 5,000/sec</td></tr>
+      <tr><td>Availability SLA</td><td class="ok">99.9% uptime</td><td class="warn">&lt; 99.7%</td><td class="crit">&lt; 99.5%</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div id="s-ux" class="page-section">
+  <div class="sec-num">Section 6</div>
+  <h2 class="sec-h">UX Design Principles</h2>
+  <div class="dp-list">
+    <div class="dp-card"><h4>Signal, Not Noise</h4><p>Every element must earn its place. Default view is summary; detail is one click deep.</p></div>
+    <div class="dp-card"><h4>Explain Every Verdict</h4><p>Every BLOCKED decision includes a plain-language explanation a compliance officer can understand.</p></div>
+    <div class="dp-card"><h4>Speed to Action</h4><p>Blocking a critical agent reachable in 3 clicks or fewer from any screen.</p></div>
+    <div class="dp-card"><h4>Earned Complexity</h4><p>Simple status by default. Thresholds and DSL are one level deeper.</p></div>
+    <div class="dp-card"><h4>Auditability by Default</h4><p>Every human action logged with identity and timestamp, without configuration.</p></div>
+    <div class="dp-card"><h4>Usability Targets</h4><p>Block agent: &lt;3 clicks / &lt;30s. Find decision: &lt;2 min. Onboarding: &lt;4 hours.</p></div>
+  </div>
+</div>
+
+<div id="s-compliance" class="page-section">
+  <div class="sec-num">Section 7</div>
+  <h2 class="sec-h">Compliance & Security</h2>
+  <div class="compliance-grid">
+    <div class="comp-card"><div class="comp-tag" style="background:rgba(239,68,68,0.15);color:#f87171">EU AI ACT</div><h4>Articles 9, 12, 13, 14, 15</h4><p>Real-time monitoring for high-risk AI. Audit log satisfies traceability. EU nodes for data residency. <strong>Effective August 2026.</strong></p></div>
+    <div class="comp-card"><div class="comp-tag" style="background:rgba(59,130,246,0.15);color:#60a5fa">HIPAA</div><h4>BAA available</h4><p>PHI in transit: TLS 1.3. At rest: AES-256. 7-year retention minimum.</p></div>
+    <div class="comp-card"><div class="comp-tag" style="background:rgba(16,185,129,0.15);color:#34d399">SOC 2 TYPE II</div><h4>Target Q4 2026</h4><p>Trust Services Criteria: CC6, CC7, CC8, CC9, A1, C1, P1–P8.</p></div>
+    <div class="comp-card"><div class="comp-tag" style="background:rgba(124,58,237,0.15);color:var(--violet)">CCPA / GDPR</div><h4>Data minimization</h4><p>Right to deletion. Data minimization. 72-hour breach notification.</p></div>
+  </div>
+</div>
+
+<div id="s-metrics" class="page-section">
+  <div class="sec-num">Section 8</div>
+  <h2 class="sec-h">Success Metrics</h2>
+  <div class="metric-grid">
+    <div class="metric-card"><div class="mc-val">&lt;4h</div><div class="mc-target">Target</div><div class="mc-label">Time to first intercepted decision</div></div>
+    <div class="metric-card"><div class="mc-val">&lt;10ms</div><div class="mc-target">Target</div><div class="mc-label">P95 intercept latency</div></div>
+    <div class="metric-card"><div class="mc-val">100%</div><div class="mc-target">Target</div><div class="mc-label">Rule evaluation accuracy</div></div>
+    <div class="metric-card"><div class="mc-val">&lt;0.5%</div><div class="mc-target">Target</div><div class="mc-label">False positive rate</div></div>
+    <div class="metric-card"><div class="mc-val">&gt;25%</div><div class="mc-target">Target</div><div class="mc-label">Pilot-to-paid conversion</div></div>
+    <div class="metric-card"><div class="mc-val">&gt;4.0</div><div class="mc-target">Target</div><div class="mc-label">Pilot NPS (out of 5)</div></div>
+  </div>
+  <div style="overflow-x:auto">
+  <table class="perf-table">
+    <thead><tr><th>Metric</th><th>Year 1</th><th>Year 3</th></tr></thead>
+    <tbody>
+      <tr><td>Paying customers</td><td class="ok">10</td><td class="ok">100+</td></tr>
+      <tr><td>ARR</td><td class="ok">$1.5M</td><td class="ok">$15M+</td></tr>
+      <tr><td>Gross margin</td><td class="ok">&gt; 70%</td><td class="ok">&gt; 80%</td></tr>
+      <tr><td>Annual churn</td><td class="ok">&lt; 5%</td><td class="ok">&lt; 3%</td></tr>
+      <tr><td>NPS</td><td class="ok">&gt; 40</td><td class="ok">&gt; 55</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<div id="s-analytics" class="page-section">
+  <div class="sec-num">Section 8.3</div>
+  <h2 class="sec-h">Analytics Events</h2>
+  <div class="event-list">
+    <div class="event"><span class="event-name">agent.registered</span><span class="event-desc">New agent connected to Nullify</span></div>
+    <div class="event"><span class="event-name">decision.evaluated</span><span class="event-desc">Every POST /v1/evaluate call with verdict</span></div>
+    <div class="event"><span class="event-name">decision.blocked</span><span class="event-desc">Rule-triggered block with exposure estimate</span></div>
+    <div class="event"><span class="event-name">agent.status_changed</span><span class="event-desc">Health state transition</span></div>
+    <div class="event"><span class="event-name">alert.fired</span><span class="event-desc">Alert triggered with severity and channel</span></div>
+    <div class="event"><span class="event-name">rule.created</span><span class="event-desc">Rule library change with author identity</span></div>
+    <div class="event"><span class="event-name">audit.exported</span><span class="event-desc">Export request with time range and record count</span></div>
+  </div>
+</div>
+
+<div id="s-timeline" class="page-section">
+  <div class="sec-num">Section 9</div>
+  <h2 class="sec-h">Implementation Plan</h2>
+  <div class="phase-badge">
+    <div class="phase-pill ph0">Phase 0: Discovery (W1–2)</div>
+    <div class="phase-pill ph1">Phase 1: MVP Build (W3–8)</div>
+    <div class="phase-pill ph2">Phase 2: Pilot (W9–16)</div>
+    <div class="phase-pill ph3">Phase 3: Scale (M5–8)</div>
+  </div>
+  <div class="timeline">
+    <div class="tl-item"><div class="tl-dot done"></div><div class="tl-week">WEEK 2</div><div class="tl-title">Design Partners Confirmed</div><div class="tl-desc">3 enterprises committed to pilot.</div></div>
+    <div class="tl-item"><div class="tl-dot done"></div><div class="tl-week">WEEK 4</div><div class="tl-title">API Intercept Live</div><div class="tl-desc">POST /v1/evaluate passing test suite; &lt;10ms P95.</div></div>
+    <div class="tl-item"><div class="tl-dot done"></div><div class="tl-week">WEEK 6</div><div class="tl-title">SDK Integration Complete</div><div class="tl-desc">Python + TypeScript SDKs published.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-week">WEEK 8</div><div class="tl-title">MVP Feature Complete</div><div class="tl-desc">All must-have features passing acceptance criteria.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-week">WEEK 10</div><div class="tl-title">First Pilot Live</div><div class="tl-desc">First decision intercepted in production.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-week">MONTH 6</div><div class="tl-title">First Paid Customer</div><div class="tl-desc">First enterprise signed. v1.1 underway.</div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-week">MONTH 12</div><div class="tl-title">Year 1 Target</div><div class="tl-desc">10 paying customers; $1.5M ARR; SOC 2 Type I complete.</div></div>
+  </div>
+</div>
+
+<div id="s-risks" class="page-section">
+  <div class="sec-num">Section 10</div>
+  <h2 class="sec-h">Risk Assessment</h2>
+  <div class="risk-list">
+    <div class="risk-item"><div class="risk-sev sev-high">HIGH</div><div class="risk-content"><h4>Latency SLA breach (&gt;10ms P95)</h4><p>Pre-cache context; compile DSL at deploy; stateless nodes with horizontal scaling.</p></div></div>
+    <div class="risk-item"><div class="risk-sev sev-high">HIGH</div><div class="risk-content"><h4>False positive alienates first customer</h4><p>&lt;0.5% target; all rules through test period; fail-open available; any rule disable-able in 30s.</p></div></div>
+    <div class="risk-item"><div class="risk-sev sev-high">HIGH</div><div class="risk-content"><h4>Enterprise sales cycle too long</h4><p>Design partner model shortens procurement; start with CCO champion.</p></div></div>
+    <div class="risk-item"><div class="risk-sev sev-med">MEDIUM</div><div class="risk-content"><h4>Large cloud provider adds competing feature</h4><p>Behavioral library moat grows with each deployment; first-mover relationships create switching cost.</p></div></div>
+    <div class="risk-item"><div class="risk-sev sev-med">MEDIUM</div><div class="risk-content"><h4>Behavioral baseline poisoning</h4><p>Rate-limit updates; EWMA smoothing; manual freeze; sudden-shift alert.</p></div></div>
+  </div>
+</div>
+
+<div id="s-open" class="page-section">
+  <div class="sec-num">Section 10.4</div>
+  <h2 class="sec-h">Open Questions</h2>
+  <div class="oq-list">
+    <div class="oq"><h4>Rule authoring UX: YAML DSL for MVP or visual builder?</h4><p>Recommendation: YAML for MVP; visual builder in v2.0.</p></div>
+    <div class="oq"><h4>Pricing model: Annual vs. usage-based vs. hybrid?</h4><p>Recommendation: Annual base + decision overage.</p></div>
+    <div class="oq"><h4>False positive dispute flow?</h4><p>Workflow design needed before pilot #1.</p></div>
+    <div class="oq"><h4>Baseline reset on model update?</h4><p>Recommendation: Yes, with 7-day transition period.</p></div>
+    <div class="oq"><h4>On-premise deployment model?</h4><p>Deferred to v1.1+; confirm with pilot customers.</p></div>
+  </div>
+</div>
+
+<div id="s-checklist" class="page-section">
+  <div class="sec-num">Quality Checklist</div>
+  <h2 class="sec-h">PRD Quality Checklist</h2>
+  <div class="checklist">
+    <div class="cl-item done"><span class="cl-icon">&#9989;</span>Problem clearly defined with quantified evidence</div>
+    <div class="cl-item done"><span class="cl-icon">&#9989;</span>Solution aligns with user needs and business goals</div>
+    <div class="cl-item done"><span class="cl-icon">&#9989;</span>All acceptance criteria specific and testable</div>
+    <div class="cl-item done"><span class="cl-icon">&#9989;</span>Technical feasibility validated</div>
+    <div class="cl-item done"><span class="cl-icon">&#9989;</span>Success metrics defined and time-bound</div>
+    <div class="cl-item done"><span class="cl-icon">&#9989;</span>Risks identified with mitigation plans</div>
+    <div class="cl-item pending"><span class="cl-icon">&#9203;</span>Design partner sign-off on personas</div>
+    <div class="cl-item pending"><span class="cl-icon">&#9203;</span>Legal review of EU AI Act claims</div>
+    <div class="cl-item pending"><span class="cl-icon">&#9203;</span>Security review of API auth model</div>
+    <div class="cl-item pending"><span class="cl-icon">&#9203;</span>Open questions resolved before kickoff</div>
+  </div>
+  <div style="margin-top:32px;padding:20px 24px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);text-align:center;font-size:13px;color:var(--sub)">
+    Built as a PM portfolio project · <strong style="color:var(--violet)">Nullify AI</strong> · Pre-action enforcement for regulated AI agents
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+function switchScenario(id) {
+  document.querySelectorAll('.scenario-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+  document.getElementById('sc-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function togglePersona(id) { document.getElementById(id).classList.toggle('open'); }
+function toggleEpic(id) { document.getElementById(id).classList.toggle('open'); }
+function toggleFeat(id) { document.getElementById(id).classList.toggle('open'); }
+function navTo(id, el) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+const sections = ['s-cover','s-exec','s-problem','s-personas','s-journey','s-epics','s-features','s-moscow','s-tech','s-api','s-perf','s-ux','s-compliance','s-metrics','s-analytics','s-timeline','s-risks','s-open','s-checklist'];
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      document.querySelectorAll('.sb-link').forEach(l => {
+        const match = l.getAttribute('onclick')?.includes("'" + id + "'");
+        l.classList.toggle('active', !!match);
+      });
+    }
+  });
+}, { rootMargin: '-20% 0px -60% 0px', threshold: 0 });
+sections.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+</script>
+</body>
+</html>

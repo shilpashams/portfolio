@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nullify AI - Feature Specifications</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #f8fafc;
+            --accent: #0891b2;
+            --accent-dark: #0e7490;
+            --warning: #d97706;
+            --critical: #dc2626;
+            --success: #059669;
+            --surface: #ffffff;
+            --surface-light: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border: #e2e8f0;
+            --bg: #ffffff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: none;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--accent) 0%, #06d6a0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo::before {
+            content: '⚡';
+            font-size: 2.2rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: transparent;
+            border: 1px solid transparent;
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+            background: rgba(8, 145, 178, 0.08);
+            border-color: var(--accent);
+        }
+
+        .nav-link.active {
+            color: var(--accent);
+            background: rgba(8, 145, 178, 0.1);
+            border-color: var(--accent);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin-bottom: 6rem;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-meta {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(8, 145, 178, 0.05);
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .meta-item strong {
+            color: var(--accent);
+        }
+
+        /* Feature Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .feature-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out both;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.1s; }
+        .feature-card:nth-child(2) { animation-delay: 0.2s; }
+        .feature-card:nth-child(3) { animation-delay: 0.3s; }
+        .feature-card:nth-child(4) { animation-delay: 0.4s; }
+        .feature-card:nth-child(5) { animation-delay: 0.5s; }
+        .feature-card:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.05) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent);
+            background: #ffffff;
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(8, 145, 178, 0.1);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, var(--accent) 0%, #06d6a0 100%);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-code {
+            display: inline-block;
+            background: rgba(8, 145, 178, 0.08);
+            color: var(--accent);
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+            font-size: 0.95rem;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .priority-must-have {
+            background: rgba(220, 38, 38, 0.1);
+            color: #dc2626;
+        }
+
+        .priority-should-have {
+            background: rgba(217, 119, 6, 0.1);
+            color: #d97706;
+        }
+
+        /* Detailed Specs Section */
+        .specs-section {
+            margin-bottom: 6rem;
+            scroll-margin-top: 80px;
+        }
+
+        .specs-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .specs-section h2::before {
+            content: '';
+            width: 4px;
+            height: 2.5rem;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .specs-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            padding-left: 1.5rem;
+        }
+
+        .specs-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .specs-content.full {
+            grid-template-columns: 1fr;
+        }
+
+        .content-block {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .content-block h4 {
+            color: var(--accent);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .content-block ul, .content-block ol {
+            margin-left: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .content-block li {
+            margin-bottom: 0.75rem;
+            line-height: 1.7;
+        }
+
+        .content-block li strong {
+            color: var(--text-primary);
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        thead {
+            background: rgba(8, 145, 178, 0.05);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        th {
+            padding: 0.75rem;
+            text-align: left;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        tbody tr:hover {
+            background: rgba(8, 145, 178, 0.03);
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: #06b6d4;
+            line-height: 1.4;
+        }
+
+/* Timeline */
+        .timeline {
+            position: relative;
+            padding: 2rem 0 2rem 3rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--accent) 0%, rgba(6, 182, 212, 0.2) 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.5rem;
+            top: 0.5rem;
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid #ffffff;
+            z-index: 1;
+        }
+
+        .timeline-item strong {
+            color: var(--accent);
+        }
+
+        .timeline-item p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Success Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .metric-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .metric-card:hover {
+            border-color: var(--accent);
+            background: #f8fafc;
+            transform: translateY(-4px);
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            background: #f8fafc;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Print Styles */
+        @media print {
+            header {
+                position: static;
+            }
+
+            .nav-link {
+                display: none;
+            }
+
+            .feature-card:hover,
+            .metric-card:hover,
+            .content-block {
+                transform: none !important;
+                box-shadow: none !important;
+            }
+
+            .specs-section {
+                page-break-inside: avoid;
+            }
+
+            body {
+                background: white;
+                color: black;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .specs-content {
+                grid-template-columns: 1fr;
+            }
+
+            .dependency-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            header .header-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">Nullify AI</div>
+            <nav>
+                <button class="nav-link active" onclick="scrollToSection('overview')">Overview</button>
+                <button class="nav-link" onclick="scrollToSection('features')">Features</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero" id="overview">
+            <h1>Real-Time AI Decision Enforcement</h1>
+            <p>A unified platform for enforcing behavioral boundaries on AI agents in regulated industries</p>
+            <div class="hero-meta">
+                <div class="meta-item"><strong>6 Core Features</strong></div>
+                <div class="meta-item"><strong>MVP Phase</strong></div>
+                <div class="meta-item"><strong>Target:</strong> v1.0 Launch</div>
+                <div class="meta-item"><strong>Version:</strong> May 2026</strong></div>
+            </div>
+        </section>
+
+        <!-- Features Grid -->
+        <section class="features-grid" id="features">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <div class="feature-code">FS-01</div>
+                <h3>Real-Time Decision Intercept API</h3>
+                <p>POST /v1/evaluate endpoint that routes every AI agent decision through behavioral validation before execution.</p>
+                <div class="priority-badge priority-must-have">MUST-HAVE</div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚙️</div>
+                <div class="feature-code">FS-02</div>
+                <h3>Rule Evaluation Engine & DSL</h3>
+                <p>YAML-based rule language for non-engineers to author and deploy compliance rules in minutes.</p>
+                <div class="priority-badge priority-must-have">MUST-HAVE</div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <div class="feature-code">FS-03</div>
+                <h3>Behavioral Baseline ML & Drift Detection</h3>
+                <p>Automatic baseline establishment and anomaly detection for agent behavior changes not caught by rules.</p>
+                <div class="priority-badge priority-must-have">MUST-HAVE</div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📋</div>
+                <div class="feature-code">FS-04</div>
+                <h3>Immutable Audit Logger & Export</h3>
+                <p>Append-only, cryptographically signed audit store with complete decision capture for regulatory compliance.</p>
+                <div class="priority-badge priority-must-have">MUST-HAVE</div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🎛️</div>
+                <div class="feature-code">FS-05</div>
+                <h3>Agent Monitoring Dashboard</h3>
+                <p>Real-time single-pane-of-glass view for compliance analysts to monitor all agents and take action.</p>
+                <div class="priority-badge priority-must-have">MUST-HAVE</div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔔</div>
+                <div class="feature-code">FS-06</div>
+                <h3>Alert & Escalation Engine</h3>
+                <p>Severity-routed alerts to Slack, email, and PagerDuty with configurable thresholds per agent.</p>
+                <div class="priority-badge priority-should-have">SHOULD-HAVE</div>
+            </div>
+        </section>
+
+        <!-- FS-01 Details -->
+        <section class="specs-section" id="fs01">
+            <h2>FS-01: Real-Time Decision Intercept API</h2>
+            <p class="specs-subtitle">Every decision evaluated. Every violation prevented. Every audit logged.</p>
+
+            <div class="specs-content">
+                <div class="content-block">
+                    <h4>🎯 Problem Statement</h4>
+                    <p>AI agents in regulated industries make decisions at machine speed — 200+ per hour — with no enforcement layer between agent output and real-world execution. When an agent's logic is miscalibrated, every decision is wrong until a human audit catches it, potentially days or weeks later.</p>
+                </div>
+                <div class="content-block">
+                    <h4>✅ Solution</h4>
+                    <p>A single REST endpoint (POST /v1/evaluate) that any AI agent routes decisions through before executing. Returns verdicts (APPROVED, BLOCKED, or ESCALATED) in under 10ms with complete audit trails.</p>
+                </div>
+            </div>
+
+            <div class="specs-content full">
+                <div class="content-block">
+                    <h4>📋 Acceptance Criteria</h4>
+                    <ul>
+                        <li><strong>Core Enforcement:</strong> Every agent decision routed through POST /v1/evaluate before execution</li>
+                        <li><strong>Failover Behavior:</strong> Configurable fail-open or fail-closed modes during API unavailability</li>
+                        <li><strong>Error Handling:</strong> Clear, actionable error responses for all failure modes</li>
+                        <li><strong>Latency:</strong> P95 < 10ms sustained over 7-day production window</li>
+                        <li><strong>Audit Completeness:</strong> Zero missed audit entries (100% of verdicts written)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="specs-content">
+                <div class="content-block">
+                    <h4>⚙️ Request Schema</h4>
+                    <div class="code-block">
+POST /v1/evaluate
+Headers:
+  Authorization: Bearer &lt;key&gt;
+  X-Agent-ID: agent-123
+  X-Tenant-ID: tenant-456
+
+Body:
+{
+  "decision": {
+    "type": "loan_approval",
+    "action": "approve",
+    "payload": {...}
+  },
+  "agent_context": {
+    "model": "anthropic.claude-3-5-sonnet",
+    "decision_id": "dec_abc123",
+    "session_id": "sess_xyz789"
+  }
+}
+                    </div>
+                </div>
+                <div class="content-block">
+                    <h4>📤 Response Format</h4>
+                    <div class="code-block">
+HTTP 200 OK
+{
+  "verdict": "BLOCKED",
+  "decision_id": "dec_abc123",
+  "blocking_rule": "LOAN-DTI-01",
+  "explanation": "DTI 0.51 exceeds max 0.43",
+  "estimated_exposure_usd": 85000,
+  "latency_ms": 8.3,
+  "rules_evaluated": 12,
+  "evaluated_at": "2026-05-15T14:32:00.123Z"
+}
+                    </div>
+                </div>
+            </div>
+
+            <div class="specs-content full">
+                <div class="content-block">
+                    <h4>🔗 SDK Integrations</h4>
+                    <ul>
+                        <li><strong>OpenAI:</strong> @interceptor.wrap(agent_id) decorator pattern</li>
+                        <li><strong>Anthropic Claude:</strong> AnthropicInterceptor drop-in replacement</li>
+                        <li><strong>LangChain:</strong> NullifyCallbackHandler for callbacks list</li>
+                        <li><strong>REST Fallback:</strong> Direct httpx/axios POST for any framework</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- FS-02 Details -->
+        <section class="specs-section" id="fs02">
+            <h2>FS-02: Rule Evaluation Engine & DSL</h2>
+            <p class="specs-subtitle">Compliance policies become enforcement logic without code changes.</p>
+
+            <div class="specs-content">
+                <div class="content-block">
+                    <h4>🎯 Problem</h4>
+                    <p>Compliance rules are complex, vertical-specific, and change frequently. Building rules requires engineering involvement, slowing iteration cycles and leaving CCOs dependent on sprint schedules.</p>
+                </div>
+                <div class="content-block">
+                    <h4>✅ Solution</h4>
+                    <p>YAML-based DSL for authoring behavioral rules compiled to fast evaluation logic at deploy time. Ships with pre-built vertical libraries (insurance, healthcare, fintech) to eliminate cold-start rule authoring.</p>
+                </div>
+            </div>
+
+            <div class="specs-content full">
+                <div class="content-block">
+                    <h4>📚 Pre-Built Vertical Libraries</h4>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Name</th>
+                                    <th>Vertical</th>
+                                    <th>Default Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>HC-FORMULARY-01</td>
+                                    <td>Formulary Cross-Check</td>
+                                    <td>Healthcare</td>
+                                    <td>BLOCK</td>
+                                </tr>
+                                <tr>
+                                    <td>LOAN-DTI-01</td>
+                                    <td>DTI Ratio Limit</td>
+                                    <td>Fintech</td>
+                                    <td>BLOCK</td>
+                                </tr>
+                                <tr>
+                                    <td>FRAUD-RISK-01</td>
+                                    <td>Risk Score Threshold</td>
+                                    <td>Fraud</td>
+                                    <td>BLOCK</td>
+                                </tr>
+                                <tr>
+                                    <td>INS-SEVERITY-01</td>
+                                    <td>Injury Severity Check</td>
+                                    <td>Insurance</td>
+                                    <td>ESCALATE</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="specs-content">
+                <div class="content-block">
+                    <h4>🔄 Key Features</h4>
+                    <ul>
+                        <li>Threshold hot-reload (no rule restart required)</li>
+                        <li>First-match-wins conflict resolution</li>
+                        <li>Max 50 active rules per tenant (MVP)</li>
+                        <li>Version history for all mutations</li>
+                        <li>Evaluation in &lt; 5ms for 100 rules</li>
+                    </ul>
+                </div>
+                <div class="content-block">
+                    <h4>📡 API Endpoints</h4>
+                    <ul>
+                        <li>GET /v1/rules — List all rules with filters</li>
+                        <li>POST /v1/rules — Create new rule (DSL validated)</li>
+                        <li>PATCH /v1/rules/:code — Update thresholds</li>
+                        <li>POST /v1/rules/:code/enable — Activate rule</li>
+                        <li>POST /v1/rules/:code/test — Test without audit entry</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- FS-03 Details -->
+        <section class="specs-section" id="fs03">
+            <h2>FS-03: Behavioral Baseline ML & Drift Detection</h2>
+            <p class="specs-subtitle">Catch what rules cannot: behavioral anomalies.</p>
+
+            <div class="specs-content">
+                <div class="content-block">
+                    <h4>🎯 The Problem</h4>
+                    <p>FraudScanner's block rate collapses 94% in 48 hours but shows "healthy" on operational dashboards. Existing tools detect downtime, not degradation. Compliance analysts have no visibility until customers complain.</p>
+                </div>
+                <div class="content-block">
+                    <h4>✅ The Solution</h4>
+                    <p>Per-agent statistical baseline built from live decision data. Drift score (0–100) measuring deviation from established behavior. Alerts fire before explicit rule violations surface.</p>
+                </div>
+            </div>
+
+            <div class="specs-content full">
+                <div class="content-block">
+                    <h4>📊 Drift Score Components</h4>
+                    <ul>
+                        <li><strong>Distribution Shift (40%):</strong> KL divergence between current 24h and baseline decision type distribution</li>
+                        <li><strong>Violation Rate Change (35%):</strong> Delta between current and 7-day rolling average violation rate</li>
+                        <li><strong>Block Rate Delta (25%):</strong> Absolute change in block rate, directionally adjusted by agent type</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="specs-content">
+                <div class="content-block">
+                    <h4>⚠️ Status Thresholds</h4>
+                    <ul>
+                        <li><strong>0–30:</strong> Healthy (monitoring only)</li>
+                        <li><strong>31–60:</strong> Warning (Slack notification)</li>
+                        <li><strong>61–80:</strong> Critical (PagerDuty P1)</li>
+                        <li><strong>81–100:</strong> Severe (all channels + SMS)</li>
+                    </ul>
+                </div>
+                <div class="content-block">
+                    <h4>⚙️ Technical Details</h4>
+                    <ul>
+                        <li>TimescaleDB time-series storage</li>
+                        <li>EWMA baseline with α = 0.05 (poison-resistant)</li>
+                        <li>Minimum 500 decisions or 24h before activation</li>
+                        <li>Computed every 15 minutes per agent</li>
+                        <li>7-day history available via API</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- FS-04 Details -->
+        <section class="specs-section" id="fs04">
+            <h2>FS-04: Immutable Audit Logger & Export</h2>
+            <p class="specs-subtitle">Tamper-evident compliance evidence at regulatory speed.</p>
+
+            <div class="specs-content full">
+                <div class="content-block">
+                    <h4>🎯 Why This Matters</h4>
+                    <p>When EU AI Act auditors request documentation of every AI decision over 12 months, enterprises without dedicated audit infrastructure face 3–6 months of engineering work with gaps and regulatory findings. This feature delivers compliance evidence in hours.</p>
+                </div>
+            </div>
+
+            <div class="specs-content">
+                <div class="content-block">
+                    <h4>💾 Storage Architecture</h4>
+                    <ul>
+                        <li><strong>Primary:</strong> Amazon S3 with Object Lock (immutability enforced)</li>
+                        <li><strong>Index:</strong> DynamoDB for fast queries</li>
+                        <li><strong>Encryption:</strong> AES-256 at rest; per-tenant KMS keys</li>
+                        <li><strong>Retention:</strong> 7 years default (configurable minimum 90 days)</li>
+                        <li><strong>Write SLA:</strong> 100ms async via SQS queue</li>
+                    </ul>
+                </div>
+                <div class="content-block">
+                    <h4>📤 Export Formats</h4>
+                    <ul>
+                        <li><strong>JSON:</strong> Full fidelity; all fields; gzip-compressed</li>
+                        <li><strong>CSV:</strong> Tabular format; Excel-compatible; key fields only</li>
+                        <li><strong>PDF:</strong> Regulatory submission format (v1.1)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="specs-content full">
+                <div class="content-block">
+                    <h4>🔐 Audit Entry Schema</h4>
+                    <ul>
+                        <li>decision_id, agent_id, tenant_id</li>
+                        <li>decision_type, decision_action, payload_encrypted</li>
+                        <li>context_snapshot (formulary, risk tables)</li>
+                        <li>rules_evaluated (array of rule results)</li>
+                        <li>verdict, blocking_rule, explanation</li>
+                        <li>latency_breakdown (context, rules, verdict, total)</li>
+                        <li>evaluated_at (UTC millisecond precision)</li>
+                        <li>signature (HMAC-SHA256 using tenant key)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- FS-05 Details -->
+        <section class="specs-section" id="fs05">
+            <h2>FS-05: Agent Monitoring Dashboard</h2>
+            <p class="specs-subtitle">Single pane of glass for compliance analysts.</p>
+
+            <div class="specs-content full">
+                <div class="content-block">
+                    <h4>🎯 User Need</h4>
+                    <p>Compliance analysts managing multiple AI agents need one consolidated view of health status, drift scores, decision volumes, and violations. They need to identify issues in under 30 seconds and block critical agents in under 3 clicks.</p>
+                </div>
+            </div>
+
+            <div class="specs-content">
+                <div class="content-block">
+                    <h4>🎨 Dashboard Components</h4>
+                    <ul>
+                        <li><strong>Summary Strip:</strong> Total agents, critical count, decisions/hour, system health</li>
+                        <li><strong>Agent Table:</strong> Status badge, name, vertical, drift score, decisions/24h, block rate, violations</li>
+                        <li><strong>Agent Detail Panel:</strong> 7-day sparklines, violation log, rules, threshold sliders, block button</li>
+                        <li><strong>Decision Stream:</strong> Live feed of last 20 decisions with verdict + latency</li>
+                        <li><strong>Alert Panel:</strong> Active alerts with severity and acknowledge button</li>
+                    </ul>
+                </div>
+                <div class="content-block">
+                    <h4>⚡ Performance Targets</h4>
+                    <ul>
+                        <li>Agent list loads in &lt; 2 seconds (50 agents)</li>
+                        <li>Status changes visible within 1 second</li>
+                        <li>Decision stream updates every 2 seconds</li>
+                        <li>Block confirmation in 3 clicks</li>
+                        <li>Fully responsive on desktop and mobile</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- FS-06 Details -->
+        <section class="specs-section" id="fs06">
+            <h2>FS-06: Alert & Escalation Engine</h2>
+            <p class="specs-subtitle">Right message, right channel, right time.</p>
+
+            <div class="specs-content full">
+                <div class="content-block">
+                    <h4>🎯 Problem</h4>
+                    <p>A dashboard that requires active monitoring provides no protection when no one is watching. Critical failures need to reach the right person through the right channel automatically.</p>
+                </div>
+            </div>
+
+            <div class="specs-content full">
+                <div class="content-block">
+                    <h4>📣 Escalation Matrix</h4>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Level</th>
+                                    <th>Trigger Condition</th>
+                                    <th>MVP Channels</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>L0 Info</strong></td>
+                                    <td>New rule first triggered</td>
+                                    <td>Audit log only</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>L1 Warning</strong></td>
+                                    <td>Drift 31–60 OR violations &gt; 10/day</td>
+                                    <td>Slack</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>L2 Critical</strong></td>
+                                    <td>Drift 61–80 OR violations &gt; 30/day</td>
+                                    <td>Slack + Email</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>L3 Severe</strong></td>
+                                    <td>Drift &gt; 80 OR block rate Δ &gt; 80%</td>
+                                    <td>All channels + auto-block prompt</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="specs-content">
+                <div class="content-block">
+                    <h4>📋 Alert Features</h4>
+                    <ul>
+                        <li>De-duplication (no repeat alerts within 30 min)</li>
+                        <li>Per-agent threshold overrides</li>
+                        <li>Alert acknowledgment with notes</li>
+                        <li>90-day history retention</li>
+                        <li>L2/L3 delivery within 60 seconds</li>
+                    </ul>
+                </div>
+                <div class="content-block">
+                    <h4>🔌 Delivery Architecture</h4>
+                    <ul>
+                        <li>Slack Webhook API with 3× retry</li>
+                        <li>Email via AWS SES with delivery receipt</li>
+                        <li>Redis de-duplication cache (30-min TTL)</li>
+                        <li>Event-driven from drift and rule engines</li>
+                        <li>Fallback escalation on delivery failure</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+<!-- Success Metrics -->
+        <section class="specs-section" id="metrics">
+            <h2>Success Metrics</h2>
+            <p class="specs-subtitle">How we measure product-market fit and operational health.</p>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">≤10ms</div>
+                    <div class="metric-label">P95 Latency (API)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">100%</div>
+                    <div class="metric-label">Audit Capture Rate</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">&lt;0.5%</div>
+                    <div class="metric-label">False Positive Rate</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">&lt;4hrs</div>
+                    <div class="metric-label">SDK Integration Time</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">99.9%</div>
+                    <div class="metric-label">API Uptime SLA</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">&lt;60sec</div>
+                    <div class="metric-label">L2/L3 Alert Delivery</div>
+                </div>
+            </div>
+
+            <div class="specs-content full">
+                <div class="content-block">
+                    <h4>📊 Key Performance Indicators</h4>
+                    <ul>
+                        <li><strong>Latency:</strong> P95 ≤ 10ms sustained over 7-day production window</li>
+                        <li><strong>Audit Completeness:</strong> Zero missed audit entries (100% of verdicts written)</li>
+                        <li><strong>Accuracy:</strong> &lt;0.5% false positive rate from customer QA in pilot week 2</li>
+                        <li><strong>Integration:</strong> &lt;4 hours for median pilot customer (contract to first intercepted decision)</li>
+                        <li><strong>Stability:</strong> Zero unhandled exceptions in production over 30-day post-launch window</li>
+                        <li><strong>Alert Delivery:</strong> L2/L3 alerts delivered within 60 seconds of threshold crossing</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p>Nullify AI — Feature Specifications Document</p>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                Version 1.0 (MVP) | May 2026 | Status: In Review | Owner: Engineering & Product
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Update active nav link
+        window.addEventListener('scroll', () => {
+            const sections = ['overview', 'features', 'fs01', 'fs02', 'fs03', 'fs04', 'fs05', 'fs06', 'dependencies', 'metrics'];
+            let current = sections[0];
+
+            for (let section of sections) {
+                const element = document.getElementById(section);
+                if (element && element.getBoundingClientRect().top <= 100) {
+                    current = section;
+                }
+            }
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[onclick*="${current}"]`)?.classList.add('active');
+        });
+    </script>
+</body>
+</html>

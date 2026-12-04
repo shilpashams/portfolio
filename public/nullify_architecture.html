@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nullify AI — Architecture Explainer</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg:#08090f;--bg2:#0f1120;--bg3:#161830;
+  --border:rgba(255,255,255,0.07);
+  --purple:#7c3aed;--violet:#a78bfa;--blue:#3b82f6;--cyan:#06b6d4;
+  --green:#10b981;--red:#ef4444;--amber:#f59e0b;
+  --text:#f1f5f9;--muted:#64748b;--sub:#94a3b8;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: var(--text); line-height: 1.6; overflow-x: hidden;
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #2d2060; border-radius: 3px; }
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(8,9,15,0.9); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border); padding: 0 32px;
+  display: flex; align-items: center; justify-content: space-between; height: 54px;
+}
+.nav-logo { font-size: 15px; font-weight: 800; color: var(--violet); }
+.nav-logo span { color: var(--muted); font-weight: 400; }
+.nav-links { display: flex; gap: 6px; }
+.nav-links a {
+  font-size: 11px; padding: 5px 12px; border-radius: 6px;
+  color: var(--sub); text-decoration: none; transition: all 0.2s;
+}
+.nav-links a:hover { background: rgba(124,58,237,0.15); color: var(--violet); }
+.nav-badge {
+  font-size: 10px; padding: 3px 10px; border-radius: 10px;
+  background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.4);
+  color: var(--violet); letter-spacing: 1px; text-transform: uppercase;
+}
+
+section { padding: 80px 0; }
+.container { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+
+#hero {
+  min-height: 60vh; display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse 70% 50% at 50% 40%, rgba(124,58,237,0.12) 0%, transparent 70%);
+  padding-top: 0px;
+}
+.hero-eyebrow {
+  font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--violet); margin-bottom: 20px;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.pulse-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--purple);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+.hero-title {
+  font-size: clamp(36px, 6vw, 68px); font-weight: 800; line-height: 1.08;
+  letter-spacing: -2px; margin-bottom: 20px;
+}
+.hero-title .grad {
+  background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 50%, #34d399 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-sub { font-size: 18px; color: var(--sub); max-width: 600px; margin: 0 auto 36px; line-height: 1.7; }
+.hero-stats { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; margin-bottom: 48px; }
+.stat { text-align: center; }
+.stat-num { font-size: 32px; font-weight: 800; color: var(--violet); line-height: 1; }
+.stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+.hero-scroll {
+  font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  animation: bounce 2s ease-in-out infinite;
+}
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+.sec-label { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--purple); margin-bottom: 8px; }
+.sec-title { font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: -0.5px; margin-bottom: 12px; }
+.sec-sub { font-size: 15px; color: var(--sub); max-width: 600px; margin-bottom: 48px; line-height: 1.7; }
+
+.problem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.problem-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 24px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.problem-card:hover { border-color: rgba(124,58,237,0.4); transform: translateY(-3px); }
+.problem-icon { font-size: 28px; margin-bottom: 12px; }
+.problem-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.problem-card p { font-size: 13px; color: var(--sub); line-height: 1.6; }
+.problem-card .impact { margin-top: 14px; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; display: inline-block; }
+.impact-red { background: rgba(239,68,68,0.15); color: #f87171; }
+.impact-amber { background: rgba(245,158,11,0.15); color: #fbbf24; }
+
+#arch { background: var(--bg2); }
+.arch-flow {
+  position: relative; display: grid;
+  grid-template-columns: 1fr 52px 1fr 52px 1fr 52px 1fr;
+  gap: 0; align-items: start;
+}
+.arch-col-header {
+  text-align: center; padding: 8px 10px; border-radius: 8px 8px 0 0;
+  font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;
+}
+.ach-blue { border-top: 2px solid var(--blue); background: rgba(59,130,246,0.08); color: #60a5fa; }
+.ach-purple { border-top: 2px solid var(--purple); background: rgba(124,58,237,0.1); color: var(--violet); }
+.ach-green { border-top: 2px solid var(--green); background: rgba(16,185,129,0.08); color: #34d399; }
+.ach-amber { border-top: 2px solid var(--amber); background: rgba(245,158,11,0.08); color: #fbbf24; }
+
+.anode {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.25s;
+}
+.anode:hover { border-color: rgba(124,58,237,0.5); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.anode.selected { border-color: var(--purple); box-shadow: 0 0 0 2px rgba(124,58,237,0.3); }
+.anode-icon { font-size: 18px; margin-bottom: 4px; }
+.anode-label { font-size: 12px; font-weight: 700; color: var(--text); }
+.anode-sub { font-size: 10px; color: var(--sub); margin-top: 2px; line-height: 1.4; }
+.anode-tap { font-size: 9px; color: var(--purple); margin-top: 6px; }
+.anode.core { border-color: rgba(124,58,237,0.5); background: rgba(60,20,120,0.4); }
+.anode.core .anode-label { color: var(--violet); }
+
+.vnode {
+  border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+  cursor: pointer; transition: all 0.25s; border: 1.5px solid;
+}
+.vnode:hover { transform: translateY(-2px); }
+.vnode.approved { border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.08); }
+.vnode.blocked { border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.08); }
+.vnode.escalate { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.08); }
+.v-badge {
+  position: absolute; top: -8px; right: -6px;
+  font-size: 9px; font-weight: 800; letter-spacing: 1px; padding: 2px 7px;
+  border-radius: 10px; text-transform: uppercase;
+}
+.v-badge.approved { background: var(--green); color: #fff; }
+.v-badge.blocked { background: var(--red); color: #fff; }
+.v-badge.escalate { background: var(--amber); color: #000; }
+
+.arrow-col { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 34px; }
+.lat-bar { display: flex; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+.lat-seg { flex: 1; padding: 3px 2px; text-align: center; font-size: 9px; font-weight: 700; line-height: 1.3; }
+
+#detail-panel {
+  margin-top: 28px; background: var(--bg); border: 1px solid rgba(124,58,237,0.35);
+  border-radius: 14px; padding: 24px 28px; display: none; animation: fadeIn 0.3s ease;
+}
+#detail-panel.visible { display: block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+.dp-title { font-size: 16px; font-weight: 700; color: var(--violet); margin-bottom: 6px; }
+.dp-body { font-size: 14px; color: var(--sub); line-height: 1.7; }
+.dp-bullets { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.dp-bullet {
+  font-size: 11px; padding: 4px 12px; border-radius: 20px;
+  background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3); color: var(--violet);
+}
+.dp-code {
+  margin-top: 14px; background: rgba(0,0,0,0.4); border-radius: 8px; padding: 14px 16px;
+  font-family: 'Courier New', monospace; font-size: 12px; color: #a5f3fc;
+  border: 1px solid var(--border); line-height: 1.6; overflow-x: auto;
+}
+
+.drift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+@media(max-width:700px){ .drift-grid{grid-template-columns:1fr;} }
+.drift-chart-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+.drift-chart-title { font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 16px; letter-spacing: 1px; text-transform: uppercase; }
+canvas#driftChart { width: 100%; height: 200px; }
+.drift-legend { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+.dl-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--sub); }
+.dl-dot { width: 10px; height: 10px; border-radius: 50%; }
+.drift-zones { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+.dz { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; }
+.dz-bar { height: 6px; border-radius: 3px; }
+.dz-label { font-size: 12px; font-weight: 600; }
+.dz-desc { font-size: 11px; color: var(--sub); flex: 1; }
+.dz.healthy { background: rgba(16,185,129,0.08); }
+.dz.warning { background: rgba(245,158,11,0.08); }
+.dz.critical { background: rgba(239,68,68,0.08); }
+.drift-step { display: flex; gap: 16px; margin-bottom: 24px; align-items: flex-start; }
+.ds-num {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(124,58,237,0.2); border: 1.5px solid var(--purple);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: var(--violet);
+}
+.ds-content h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.ds-content p { font-size: 13px; color: var(--sub); line-height: 1.6; }
+
+.agent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.agent-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+}
+.agent-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.agent-card.healthy::before { background: var(--green); }
+.agent-card.warning::before { background: var(--amber); }
+.agent-card.critical::before { background: var(--red); }
+.agent-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+.agent-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.agent-name { font-size: 13px; font-weight: 700; }
+.agent-vert { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.status-badge { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; }
+.badge-healthy { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+.badge-warning { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+.badge-critical { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.agent-metrics { display: flex; gap: 16px; margin-bottom: 14px; }
+.metric-val { font-size: 20px; font-weight: 800; line-height: 1; }
+.metric-label { font-size: 10px; color: var(--muted); margin-top: 2px; letter-spacing: 0.5px; text-transform: uppercase; }
+.metric.drift .metric-val { color: var(--violet); }
+.metric.violations.red .metric-val { color: #f87171; }
+.metric.violations.amber .metric-val { color: #fbbf24; }
+.metric.violations.green .metric-val { color: #34d399; }
+.drift-bar-wrap { margin-bottom: 10px; }
+.drift-bar-track { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.06); overflow: hidden; }
+.drift-bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+.drift-bar-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 4px; }
+.agent-signal { font-size: 11px; color: var(--sub); padding: 8px 12px; background: rgba(0,0,0,0.2); border-radius: 8px; line-height: 1.5; }
+.agent-signal strong { color: var(--text); }
+.agent-expand { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--sub); line-height: 1.7; }
+.agent-expand.open { display: block; animation: fadeIn 0.3s ease; }
+.agent-expand h5 { font-size: 11px; font-weight: 700; color: var(--text); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+
+.verdict-tabs { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+.vtab {
+  padding: 8px 20px; border-radius: 20px; border: 1.5px solid;
+  font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; background: transparent;
+}
+.vtab.approved { border-color: rgba(16,185,129,0.4); color: #34d399; }
+.vtab.blocked { border-color: rgba(239,68,68,0.4); color: #f87171; }
+.vtab.escalate { border-color: rgba(245,158,11,0.4); color: #fbbf24; }
+.vtab.active.approved { background: rgba(16,185,129,0.15); }
+.vtab.active.blocked { background: rgba(239,68,68,0.15); }
+.vtab.active.escalate { background: rgba(245,158,11,0.15); }
+.verdict-panel { display: none; }
+.verdict-panel.active { display: block; animation: fadeIn 0.3s ease; }
+.verdict-flow-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin-bottom: 28px; }
+.vf-step {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 16px; text-align: center; min-width: 120px; flex: 1;
+}
+.vf-step .vf-icon { font-size: 22px; margin-bottom: 4px; }
+.vf-step .vf-label { font-size: 11px; font-weight: 700; }
+.vf-step .vf-sub { font-size: 10px; color: var(--sub); margin-top: 2px; }
+.vf-arrow { font-size: 18px; color: var(--muted); padding: 0 8px; flex-shrink: 0; }
+.vf-step.highlight-green { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.08); }
+.vf-step.highlight-red { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.08); }
+.vf-step.highlight-amber { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.08); }
+.vf-step.highlight-purple { border-color: rgba(124,58,237,0.5); background: rgba(124,58,237,0.08); }
+.verdict-example { background: var(--bg2); border-radius: 14px; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media(max-width:680px){ .verdict-example{grid-template-columns:1fr;} }
+.ve-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.ve-box { background: rgba(0,0,0,0.25); border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7; }
+
+#insight { background: var(--bg2); }
+.insight-box {
+  background: var(--bg); border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 16px; padding: 32px; position: relative; overflow: hidden;
+}
+.insight-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--red), var(--amber)); }
+.insight-title { font-size: 20px; font-weight: 800; margin-bottom: 16px; }
+.insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media(max-width:680px){ .insight-grid{grid-template-columns:1fr;} }
+.insight-half h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.insight-half p { font-size: 13px; color: var(--sub); line-height: 1.7; }
+.insight-callout {
+  margin-top: 24px; padding: 16px 20px; border-radius: 10px;
+  background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3);
+  font-size: 14px; color: var(--text); line-height: 1.7;
+}
+.insight-callout strong { color: #f87171; }
+.mini-chart { margin-top: 16px; }
+.mc-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 11px; color: var(--sub); }
+.mc-bar { height: 20px; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 700; }
+
+.int-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.int-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 24px; transition: all 0.25s; }
+.int-card:hover { border-color: rgba(124,58,237,0.4); transform: translateY(-3px); }
+.int-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--violet); }
+.int-card p { font-size: 13px; color: var(--sub); line-height: 1.6; margin-bottom: 12px; }
+.int-card .int-tag { font-size: 10px; padding: 3px 10px; border-radius: 10px; background: rgba(124,58,237,0.15); color: var(--violet); display: inline-block; font-weight: 600; }
+
+.qa-list { display: flex; flex-direction: column; gap: 14px; }
+.qa-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: border-color 0.2s; }
+.qa-item:hover { border-color: rgba(124,58,237,0.4); }
+.qa-item.open { border-color: rgba(124,58,237,0.5); }
+.qa-q { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; gap: 12px; }
+.qa-q .arrow { font-size: 16px; color: var(--purple); transition: transform 0.3s; flex-shrink: 0; }
+.qa-item.open .qa-q .arrow { transform: rotate(90deg); }
+.qa-a { display: none; padding: 0 20px 16px; font-size: 13px; color: var(--sub); line-height: 1.75; }
+.qa-item.open .qa-a { display: block; animation: fadeIn 0.3s ease; }
+
+footer { text-align: center; padding: 40px 32px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+footer span { color: var(--violet); }
+
+@keyframes flowDown { 0%{stroke-dashoffset:0} 100%{stroke-dashoffset:-40} }
+.flow-line { stroke-dasharray: 8 6; animation: flowDown 1s linear infinite; }
+</style>
+</head>
+<body>
+
+<section id="hero">
+  <div class="container">
+    <div class="hero-eyebrow"><div class="pulse-dot"></div> Pre-action AI enforcement</div>
+    <h1 class="hero-title">Stop AI agents<br><span class="grad">before they make mistakes</span></h1>
+    <p class="hero-sub">Nullify AI intercepts every agent decision, evaluates it against your policies, and issues a verdict — in under 10ms, before it touches the real world.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">&lt;10ms</div><div class="stat-label">Verdict latency</div></div>
+      <div class="stat"><div class="stat-num">3</div><div class="stat-label">Verdict types</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Calls intercepted</div></div>
+      <div class="stat"><div class="stat-num">Aug '26</div><div class="stat-label">EU AI Act deadline</div></div>
+    </div>
+    <div class="hero-scroll">&#8595; <span>Scroll to explore</span></div>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="container">
+    <div class="sec-label">The Problem</div>
+    <h2 class="sec-title">One agent. Thousands of bad decisions.</h2>
+    <p class="sec-sub">In regulated industries, AI agents make consequential decisions at scale. When something goes wrong, it's already gone wrong thousands of times before anyone notices.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="problem-icon">&#127973;</div>
+        <h3>Healthcare: Formulary drift</h3>
+        <p>A prior auth agent approves treatments insurers won't cover. 73 violations in a single day.</p>
+        <div class="impact impact-red">73 violations / 24h</div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">&#128269;</div>
+        <h3>Fraud: Silent failure</h3>
+        <p>Block rate collapses from 1.7% to 0.1% in 48 hours. No alarms fire.</p>
+        <div class="impact impact-red">94% block rate collapse</div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">&#128179;</div>
+        <h3>Lending: Stale data feeds</h3>
+        <p>Geo-risk data feed goes stale. Decisions based on outdated risk profiles.</p>
+        <div class="impact impact-amber">Stale since 3 days ago</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="arch">
+  <div class="container">
+    <div class="sec-label">How It Works</div>
+    <h2 class="sec-title">The enforcement layer</h2>
+    <p class="sec-sub">Click any component to understand what it does. Every agent API call passes through all five layers before reaching any real system.</p>
+
+    <div class="arch-flow">
+      <div>
+        <div class="arch-col-header ach-blue">AI Agents</div>
+        <div class="anode" onclick="showDetail('hc')"><div class="anode-icon">&#127973;</div><div class="anode-label">Healthcare Agent</div><div class="anode-sub">Prior auth · Claims</div><div class="anode-tap">Click to explore</div></div>
+        <div class="anode" onclick="showDetail('loan')"><div class="anode-icon">&#128179;</div><div class="anode-label">Loan Agent</div><div class="anode-sub">Approvals · Risk scoring</div><div class="anode-tap">Click to explore</div></div>
+        <div class="anode" onclick="showDetail('fraud')"><div class="anode-icon">&#128269;</div><div class="anode-label">Fraud Agent</div><div class="anode-sub">Wire detection · Anomaly</div><div class="anode-tap">Click to explore</div></div>
+        <div class="anode" onclick="showDetail('ops')"><div class="anode-icon">&#9881;&#65039;</div><div class="anode-label">Ops Agent</div><div class="anode-sub">DB writes · Deploys</div><div class="anode-tap">Click to explore</div></div>
+      </div>
+
+      <div class="arrow-col">
+        <svg width="36" height="320" viewBox="0 0 36 320">
+          <line x1="18" y1="20" x2="18" y2="290" stroke="#3b82f6" stroke-width="1.5" class="flow-line" opacity="0.6"/>
+          <polygon points="10,288 18,305 26,288" fill="#3b82f6" opacity="0.8"/>
+        </svg>
+        <div style="font-size:9px;color:#3b82f6;text-align:center;letter-spacing:1px;opacity:0.7;">API CALLS</div>
+      </div>
+
+      <div>
+        <div class="arch-col-header ach-purple">Nullify Enforcement</div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--purple);text-align:center;opacity:0.7;margin-bottom:8px;">ALL CALLS INTERCEPTED</div>
+        <div class="anode" onclick="showDetail('intercept')"><div class="anode-icon">&#128737;</div><div class="anode-label">Intercept Layer</div><div class="anode-sub">SDK wrapper or proxy · 1ms</div><div class="anode-tap">Click to explore</div></div>
+        <div class="anode" onclick="showDetail('rules')"><div class="anode-icon">&#128203;</div><div class="anode-label">Policy Engine</div><div class="anode-sub">Rule evaluation · 4ms</div><div class="anode-tap">Click to explore</div></div>
+        <div class="anode core" onclick="showDetail('core')"><div class="anode-icon">&#129504;</div><div class="anode-label">Decision Core</div><div class="anode-sub">Context fusion · Verdict</div>
+          <div class="lat-bar">
+            <div class="lat-seg" style="background:rgba(124,58,237,0.3);color:#c4b5fd;">1ms</div>
+            <div class="lat-seg" style="background:rgba(59,130,246,0.3);color:#93c5fd;">4ms</div>
+            <div class="lat-seg" style="background:rgba(16,185,129,0.3);color:#6ee7b7;">3ms</div>
+            <div class="lat-seg" style="background:rgba(245,158,11,0.3);color:#fde68a;">2ms</div>
+            <div class="lat-seg" style="background:rgba(255,255,255,0.08);color:#f1f5f9;font-weight:800;">~10ms</div>
+          </div>
+          <div class="anode-tap" style="margin-top:8px;">Click to explore</div>
+        </div>
+        <div class="anode" onclick="showDetail('drift')"><div class="anode-icon">&#128202;</div><div class="anode-label">Drift Detector</div><div class="anode-sub">CUSUM · 3ms</div><div class="anode-tap">Click to explore</div></div>
+        <div class="anode" onclick="showDetail('audit')"><div class="anode-icon">&#128450;</div><div class="anode-label">Audit Logger</div><div class="anode-sub">Immutable · EU AI Act</div><div class="anode-tap">Click to explore</div></div>
+      </div>
+
+      <div class="arrow-col">
+        <svg width="36" height="320" viewBox="0 0 36 320">
+          <line x1="18" y1="20" x2="18" y2="290" stroke="#7c3aed" stroke-width="1.5" class="flow-line" opacity="0.6"/>
+          <polygon points="10,288 18,305 26,288" fill="#7c3aed" opacity="0.8"/>
+        </svg>
+        <div style="font-size:9px;color:#7c3aed;text-align:center;letter-spacing:1px;opacity:0.7;">VERDICT</div>
+      </div>
+
+      <div>
+        <div class="arch-col-header ach-green">Verdicts</div>
+        <div style="padding-top:22px;">
+          <div class="vnode approved" onclick="showDetail('v_approved')" style="position:relative"><span class="v-badge approved">Approved</span><div class="anode-icon">&#9989;</div><div class="anode-label">Proceed</div><div class="anode-sub">Policy satisfied</div></div>
+          <div class="vnode blocked" onclick="showDetail('v_blocked')" style="position:relative"><span class="v-badge blocked">Blocked</span><div class="anode-icon">&#128683;</div><div class="anode-label">Halt</div><div class="anode-sub">Rule violated</div></div>
+          <div class="vnode escalate" onclick="showDetail('v_escalate')" style="position:relative"><span class="v-badge escalate">Escalate</span><div class="anode-icon">&#128276;</div><div class="anode-label">Human review</div><div class="anode-sub">High-risk edge case</div></div>
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <svg width="36" height="320" viewBox="0 0 36 320">
+          <line x1="18" y1="20" x2="18" y2="180" stroke="#10b981" stroke-width="1.5" class="flow-line" opacity="0.6"/>
+          <polygon points="10,178 18,195 26,178" fill="#10b981" opacity="0.8"/>
+        </svg>
+        <div style="font-size:9px;color:#10b981;text-align:center;letter-spacing:1px;opacity:0.7;">EXECUTE</div>
+      </div>
+
+      <div>
+        <div class="arch-col-header ach-amber">Real-World Systems</div>
+        <div class="anode" onclick="showDetail('ehr')"><div class="anode-icon">&#127973;</div><div class="anode-label">EHR / Claims</div><div class="anode-sub">Epic · Cerner</div></div>
+        <div class="anode" onclick="showDetail('banking')"><div class="anode-icon">&#127974;</div><div class="anode-label">Banking Core</div><div class="anode-sub">Loan origination · Wire</div></div>
+        <div class="anode" onclick="showDetail('notify')"><div class="anode-icon">&#128227;</div><div class="anode-label">Alert System</div><div class="anode-sub">PagerDuty · Slack</div></div>
+        <div class="anode" onclick="showDetail('siem')"><div class="anode-icon">&#128274;</div><div class="anode-label">SIEM</div><div class="anode-sub">Splunk · Datadog</div></div>
+      </div>
+    </div>
+
+    <div id="detail-panel">
+      <div class="dp-title" id="dp-title"></div>
+      <div class="dp-body" id="dp-body"></div>
+      <div class="dp-bullets" id="dp-bullets"></div>
+      <div class="dp-code" id="dp-code" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<section id="drift">
+  <div class="container">
+    <div class="sec-label">Drift Score</div>
+    <h2 class="sec-title">How behavioral drift is measured</h2>
+    <p class="sec-sub">Drift score measures whether an agent is deciding differently than it used to — a leading indicator of problems.</p>
+    <div class="drift-grid">
+      <div>
+        <div class="drift-chart-wrap">
+          <div class="drift-chart-title">CUSUM Drift Accumulation — FraudScanner-X (48h)</div>
+          <canvas id="driftChart"></canvas>
+          <div class="drift-legend">
+            <div class="dl-item"><div class="dl-dot" style="background:#10b981;"></div>Block rate</div>
+            <div class="dl-item"><div class="dl-dot" style="background:#ef4444;"></div>Drift score</div>
+          </div>
+        </div>
+        <div class="drift-zones" style="margin-top:20px;">
+          <div class="dz healthy"><div class="dz-bar" style="width:40px;background:var(--green);"></div><div class="dz-label" style="color:#34d399;min-width:70px;">0–29 Healthy</div><div class="dz-desc">Normal variance.</div></div>
+          <div class="dz warning"><div class="dz-bar" style="width:40px;background:var(--amber);"></div><div class="dz-label" style="color:#fbbf24;min-width:70px;">30–74 Warning</div><div class="dz-desc">Directional trend detected.</div></div>
+          <div class="dz critical"><div class="dz-bar" style="width:40px;background:var(--red);"></div><div class="dz-label" style="color:#f87171;min-width:70px;">75–100 Critical</div><div class="dz-desc">Immediate review required.</div></div>
+        </div>
+      </div>
+      <div class="drift-explain">
+        <div class="drift-step"><div class="ds-num">1</div><div class="ds-content"><h4>Baseline established (days 1–7)</h4><p>Nullify observes for 7 days, builds a statistical fingerprint.</p></div></div>
+        <div class="drift-step"><div class="ds-num">2</div><div class="ds-content"><h4>Every decision produces a residual</h4><p>Compared against baseline. Healthy agents have random residuals that cancel out.</p></div></div>
+        <div class="drift-step"><div class="ds-num">3</div><div class="ds-content"><h4>CUSUM accumulates directional drift</h4><p>When residuals all point the same direction, the sum grows. Drift score is 0–100 normalization.</p></div></div>
+        <div class="drift-step"><div class="ds-num">4</div><div class="ds-content"><h4>Why SPC instead of neural network?</h4><p>SPC is interpretable. You can show exactly when and where deviation started.</p></div></div>
+        <div class="drift-step"><div class="ds-num">5</div><div class="ds-content"><h4>Re-baselining when drift is intentional</h4><p>Admins can reset baseline for legitimate model updates.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="agents">
+  <div class="container">
+    <div class="sec-label">Live Agent Board</div>
+    <h2 class="sec-title">Why each agent is classified as it is</h2>
+    <p class="sec-sub">Click any agent card to see reasoning behind its status.</p>
+    <div class="agent-grid" id="agent-grid"></div>
+  </div>
+</section>
+
+<section id="insight">
+  <div class="container">
+    <div class="sec-label">The Key Insight</div>
+    <h2 class="sec-title">The agent that looks healthy — but isn't</h2>
+    <div class="insight-box">
+      <div class="insight-title">FraudScanner-X: 1 violation. Drift score 91. Critical.</div>
+      <div class="insight-grid">
+        <div class="insight-half">
+          <h4>What standard monitoring sees</h4>
+          <p>One violation. Low block rate. Looks fine.</p>
+          <div class="mini-chart">
+            <div class="mc-bar-row"><span style="min-width:80px;">Violations</span><div class="mc-bar" style="width:4%;background:rgba(16,185,129,0.6);color:#34d399;">1</div></div>
+            <div class="mc-bar-row"><span style="min-width:80px;">Block rate</span><div class="mc-bar" style="width:6%;background:rgba(16,185,129,0.6);color:#34d399;">0.1%</div></div>
+            <div style="font-size:11px;color:#34d399;margin-top:6px;">Standard verdict: Healthy</div>
+          </div>
+        </div>
+        <div class="insight-half">
+          <h4>What Nullify's drift detector sees</h4>
+          <p>Block rate dropped 94% in 48 hours. Fraud is getting through.</p>
+          <div class="mini-chart">
+            <div class="mc-bar-row"><span style="min-width:80px;">Drift score</span><div class="mc-bar" style="width:91%;background:rgba(239,68,68,0.6);color:#f87171;">91</div></div>
+            <div class="mc-bar-row"><span style="min-width:80px;">Block delta</span><div class="mc-bar" style="width:94%;background:rgba(239,68,68,0.6);color:#f87171;">-94%</div></div>
+            <div style="font-size:11px;color:#f87171;margin-top:6px;">Nullify verdict: Critical</div>
+          </div>
+        </div>
+      </div>
+      <div class="insight-callout">
+        <strong>Key insight:</strong> Traditional monitoring watches for agents doing too much. Drift detection catches agents doing too little. The most dangerous failure is an agent that quietly stops doing its job.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="integration">
+  <div class="container">
+    <div class="sec-label">Integration</div>
+    <h2 class="sec-title">Three ways to deploy</h2>
+    <div class="int-grid">
+      <div class="int-card"><h3>SDK Wrapper</h3><p>Wrap your agent framework. Lowest latency (~8ms). Best for greenfield.</p><span class="int-tag">Best for new builds</span></div>
+      <div class="int-card"><h3>Sidecar Proxy</h3><p>No code changes. Works with any language. Standard for K8s.</p><span class="int-tag">Best for containers</span></div>
+      <div class="int-card"><h3>Network / L7 Proxy</h3><p>Transparent proxy. Agents have zero awareness. Bypassing impossible.</p><span class="int-tag">Best for legacy</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>Built as a PM portfolio project · <span>Nullify AI</span> · Pre-action enforcement for regulated AI agents</div>
+</footer>
+
+<script>
+var DETAILS = {
+  hc: { title: "Healthcare Agent — PriorAuth-HC", body: "Handles prior authorizations. At drift score 87 with 73 violations/day, it's approving treatments without verifying formulary coverage.", bullets: ["Prior auth processing", "Formulary lookup (broken)", "CMS portal integration"] },
+  loan: { title: "Loan Agent — LoanBot-Alpha", body: "Handles personal loan approvals. Currently healthy (drift 12). Main rule: DTI must not exceed 50%.", bullets: ["DTI evaluation", "Credit scoring", "Employment verification"], code: "rule: HC-DTI-001\\ncondition: loan_dti > 0.50\\naction: BLOCK" },
+  fraud: { title: "Fraud Agent — FraudScanner-X", body: "Critical (drift 91) despite only 1 violation. Block rate collapsed 94% in 48 hours — fraud is getting through.", bullets: ["Wire transfer screening", "Velocity patterns", "After-hours rules"] },
+  ops: { title: "Ops Agent", body: "Handles infrastructure operations. Misconfigured ops agent can corrupt data. Strict permissions enforced.", bullets: ["Database write gating", "Deployment approval", "Config change auditing"] },
+  intercept: { title: "Intercept Layer", body: "Entry point for every agent action. Catches the call, packages context, passes downstream. 1ms target.", bullets: ["SDK hook", "Network proxy mode", "Context packaging"], code: "const nullify = new NullifySDK({ apiKey, orgId });\\nconst agent = nullify.wrap(myLangChainAgent);" },
+  rules: { title: "Policy Engine", body: "Evaluates intercepted calls against all active rules. Compiled rule cache, 4ms target.", bullets: ["Condition-action format", "In-memory cache", "Multi-rule stacking"] },
+  core: { title: "Decision Core", body: "Fuses all signals — rules, drift, ML risk — and issues final verdict. Total pipeline <10ms.", bullets: ["Multi-signal fusion", "Rule conflict resolution", "ML risk scoring (3ms)"] },
+  drift: { title: "Drift Detector", body: "Uses CUSUM statistical process control. Fully interpretable — shows exactly when drift started.", bullets: ["CUSUM algorithm", "7-day baseline", "Multi-dimensional tracking"] },
+  audit: { title: "Audit Logger", body: "Every decision written to append-only log. Satisfies EU AI Act Article 12 traceability.", bullets: ["Append-only (immutable)", "EU AI Act compliant", "SIEM export"] },
+  v_approved: { title: "APPROVED", body: "All policy checks passed, drift within range, ML risk below threshold. Action executes normally.", bullets: ["All rules passed", "Drift OK", "Audit entry written"] },
+  v_blocked: { title: "BLOCKED", body: "Rule fired. Action cancelled — never reaches downstream. Agent gets error with rule ID and reason.", bullets: ["Action cancelled", "Error + reason sent", "Alert fires"] },
+  v_escalate: { title: "ESCALATE", body: "Paused for human review. Implements EU AI Act 'meaningful human oversight' requirement.", bullets: ["Action paused", "Human reviewer paged", "Decision logged"] },
+  ehr: { title: "EHR / Claims", body: "Epic, Cerner, CMS portals. Only APPROVED verdicts reach these systems.", bullets: ["Epic, Cerner", "CMS portals", "HIPAA-governed"] },
+  banking: { title: "Banking Core", body: "Loan origination, wire transfers. Irreversible actions — BLOCKED prevents before execution.", bullets: ["Loan origination", "Wire systems", "Irreversible protection"] },
+  notify: { title: "Alert System", body: "BLOCKED/ESCALATE triggers alerts through PagerDuty, Slack, email.", bullets: ["PagerDuty", "Slack", "Severity routing"] },
+  siem: { title: "SIEM", body: "Real-time streaming to Splunk, Datadog for correlation and compliance reporting.", bullets: ["Splunk, Datadog", "Real-time streaming", "EU AI Act reports"] }
+};
+
+function showDetail(key) {
+  var d = DETAILS[key]; if (!d) return;
+  var panel = document.getElementById('detail-panel');
+  document.getElementById('dp-title').textContent = d.title;
+  document.getElementById('dp-body').textContent = d.body;
+  document.getElementById('dp-bullets').innerHTML = d.bullets.map(function(b){return '<span class="dp-bullet">'+b+'</span>';}).join('');
+  var codeEl = document.getElementById('dp-code');
+  if (d.code) { codeEl.style.display = 'block'; codeEl.textContent = d.code.replace(/\\n/g, '\n'); } else { codeEl.style.display = 'none'; }
+  panel.classList.add('visible');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+var AGENTS = [
+  { id:"loanbot", name:"LoanBot-Alpha", vert:"Personal Loan", status:"healthy", badge:"Healthy", drift:12, violations:0, violClass:"green", signal:"<strong>Drift 12</strong>, stable 6 days.", why:"Both signals green. Decisions match baseline." },
+  { id:"claims7", name:"ClaimsAgent-7", vert:"P&C Insurance", status:"warning", badge:"Warning", drift:58, violations:14, violClass:"amber", signal:"<strong>Drift 58</strong>, violations trending up.", why:"Warning band. Upward trend is the concern." },
+  { id:"priorauth", name:"PriorAuth-HC", vert:"Healthcare", status:"critical", badge:"Critical", drift:87, violations:73, violClass:"red", signal:"<strong>Drift 87</strong>, 73 violations/24h.", why:"Formulary lookup broken. Every approval without check is a denial waiting to happen." },
+  { id:"fraudscanner", name:"FraudScanner-X", vert:"Fraud Detection", status:"critical", badge:"Critical", drift:91, violations:1, violClass:"red", signal:"<strong>Drift 91</strong>, block rate collapsed 94%.", why:"The counterintuitive case. 1 violation but block rate dropped from 1.7% to 0.1%." }
+];
+
+var agentGrid = document.getElementById('agent-grid');
+AGENTS.forEach(function(a) {
+  var color = a.status === 'critical' ? '#ef4444' : a.status === 'warning' ? '#f59e0b' : '#10b981';
+  var card = document.createElement('div');
+  card.className = 'agent-card ' + a.status;
+  card.innerHTML = '<div class="agent-header"><div><div class="agent-name">'+a.name+'</div><div class="agent-vert">'+a.vert+'</div></div><div class="status-badge badge-'+a.status+'">'+a.badge+'</div></div><div class="agent-metrics"><div class="metric drift"><div class="metric-val">'+a.drift+'</div><div class="metric-label">Drift</div></div><div class="metric violations '+a.violClass+'"><div class="metric-val">'+a.violations+'</div><div class="metric-label">Violations/24h</div></div></div><div class="drift-bar-wrap"><div class="drift-bar-track"><div class="drift-bar-fill" style="width:'+a.drift+'%;background:'+color+';"></div></div><div class="drift-bar-labels"><span>0</span><span>30</span><span>75</span><span>100</span></div></div><div class="agent-signal">'+a.signal+'</div><div class="agent-expand" id="exp-'+a.id+'"><h5>Why this status?</h5><p>'+a.why+'</p></div>';
+  card.onclick = function() { document.getElementById('exp-'+a.id).classList.toggle('open'); };
+  agentGrid.appendChild(card);
+});
+
+// Drift chart
+(function() {
+  var canvas = document.getElementById('driftChart'); if (!canvas) return;
+  canvas.width = canvas.offsetWidth * 2; canvas.height = 200 * 2;
+  canvas.style.width = '100%'; canvas.style.height = '200px';
+  var ctx = canvas.getContext('2d'); ctx.scale(2, 2);
+  var W = canvas.offsetWidth, H = 200, hours = 48;
+  var blockRate = [], driftScore = [];
+  for (var i = 0; i < hours; i++) {
+    var t = i / hours;
+    blockRate.push(1.7 - 1.6 * Math.pow(t, 0.7) + (Math.random() - 0.5) * 0.15);
+    driftScore.push(Math.min(95, Math.max(0, 8 + 83 * Math.pow(t, 0.8) + (Math.random() - 0.5) * 4)));
+  }
+  var pad = { l: 36, r: 12, t: 12, b: 28 }, cW = W - pad.l - pad.r, cH = H - pad.t - pad.b;
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+  for (var j = 0; j <= 4; j++) { var y = pad.t + (cH/4)*j; ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+cW,y); ctx.stroke(); }
+  var threshY = pad.t + cH * (1 - 75/100);
+  ctx.strokeStyle = 'rgba(245,158,11,0.4)'; ctx.setLineDash([6,4]); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.l, threshY); ctx.lineTo(pad.l+cW, threshY); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(pad.l, pad.t+cH);
+  driftScore.forEach(function(v, idx) { ctx.lineTo(pad.l + (idx/(hours-1))*cW, pad.t + cH*(1-v/100)); });
+  ctx.lineTo(pad.l+cW, pad.t+cH); ctx.closePath();
+  var grad = ctx.createLinearGradient(0, pad.t, 0, pad.t+cH);
+  grad.addColorStop(0, 'rgba(239,68,68,0.3)'); grad.addColorStop(1, 'rgba(239,68,68,0.02)');
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.beginPath();
+  driftScore.forEach(function(v, idx) { var x = pad.l+(idx/(hours-1))*cW, yy = pad.t+cH*(1-v/100); idx===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy); });
+  ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath();
+  blockRate.forEach(function(v, idx) { var x = pad.l+(idx/(hours-1))*cW, yy = pad.t+cH*(1-v/2); idx===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy); });
+  ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(148,163,184,0.7)'; ctx.font = '9px system-ui'; ctx.textAlign = 'right';
+  ['100','75','50','25','0'].forEach(function(l,idx) { ctx.fillText(l, pad.l-4, pad.t+(cH/4)*idx+4); });
+  ctx.textAlign = 'center';
+  ['0h','12h','24h','36h','48h'].forEach(function(l,idx) { ctx.fillText(l, pad.l+(cW/4)*idx, H-6); });
+})();
+</script>
+</body>
+</html>

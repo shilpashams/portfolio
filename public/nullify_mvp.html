@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NullifyAI Prototype Feature Specification</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08090f;--bg2:#0f1120;--bg3:#161830;--bg4:#1c1f3a;--bg5:#222548;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);--border3:rgba(255,255,255,0.18);
+  --purple:#7c3aed;--violet:#a78bfa;--blue:#3b82f6;--cyan:#06b6d4;
+  --green:#10b981;--red:#ef4444;--amber:#f59e0b;--pink:#ec4899;
+  --text:#f1f5f9;--sub:#94a3b8;--muted:#475569;--dim:#2d3455;
+  --must:#7c3aed;--should:#3b82f6;--could:#10b981;--wont:#475569;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:'Segoe UI',system-ui,sans-serif;color:var(--text);line-height:1.6;min-height:100vh}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#2d2060;border-radius:3px}
+
+/* ── HEADER ── */
+.page-header{
+  padding:48px 40px 0;
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(124,58,237,0.12) 0%,transparent 70%);
+}
+.eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--violet);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--purple);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.page-title{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-1.5px;line-height:1.08;margin-bottom:10px}
+.page-title .grad{background:linear-gradient(135deg,#a78bfa 0%,#60a5fa 60%,#34d399 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.page-sub{font-size:14px;color:var(--sub);max-width:640px;line-height:1.7;margin-bottom:32px}
+
+/* ── STAT STRIP ── */
+.stat-strip{display:flex;gap:0;border:1px solid var(--border2);border-radius:12px;overflow:hidden;margin-bottom:36px;max-width:680px}
+.stat-item{flex:1;padding:14px 16px;border-right:1px solid var(--border2);background:var(--bg3)}
+.stat-item:last-child{border-right:none}
+.sv{font-size:22px;font-weight:800;line-height:1}
+.sl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+
+/* ── FILTER BAR ── */
+.filter-bar{
+  padding:0 40px;position:sticky;top:0;z-index:50;
+  background:rgba(8,9,15,0.96);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  display:flex;gap:0;align-items:center;
+  overflow-x:auto;
+}
+.filter-bar::-webkit-scrollbar{display:none}
+.ftab{
+  padding:14px 18px;font-size:12px;font-weight:700;cursor:pointer;
+  color:var(--muted);border-bottom:2px solid transparent;
+  white-space:nowrap;transition:all 0.2s;letter-spacing:0.3px;
+  display:flex;align-items:center;gap:6px;
+}
+.ftab:hover{color:var(--text)}
+.ftab.active{color:var(--violet);border-bottom-color:var(--purple)}
+.ftab .badge{font-size:10px;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,0.07);font-weight:700}
+.ftab.active .badge{background:rgba(124,58,237,0.25);color:var(--violet)}
+.filter-sep{width:1px;height:20px;background:var(--border2);margin:0 4px;flex-shrink:0}
+
+/* ── MAIN LAYOUT ── */
+.main{padding:32px 40px 60px}
+
+/* ── VIEW PANELS ── */
+.view{display:none}
+.view.active{display:block;animation:fadeIn 0.25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── EPIC OVERVIEW ── */
+.epic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:36px}
+.epic-card{
+  background:var(--bg3);border:1px solid var(--border2);border-radius:14px;
+  padding:22px;position:relative;overflow:hidden;transition:border-color 0.2s;
+}
+.epic-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+}
+.epic-card.ep1::before{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.epic-card.ep2::before{background:linear-gradient(90deg,#3b82f6,#06b6d4)}
+.epic-card.ep3::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.epic-card.ep4::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.epic-icon{font-size:32px;margin-bottom:12px}
+.epic-id{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.epic-name{font-size:17px;font-weight:800;margin-bottom:8px;letter-spacing:-0.3px}
+.epic-desc{font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:14px}
+.epic-meta{display:flex;gap:8px;flex-wrap:wrap}
+.epic-tag{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:700;border:1px solid}
+.epic-pct{
+  position:absolute;bottom:18px;right:20px;font-size:11px;
+  font-weight:800;color:var(--muted);font-family:monospace;
+}
+
+/* ── MOSCOW OVERVIEW ── */
+.moscow-row{display:grid;grid-template-columns:120px 1fr auto;gap:16px;align-items:start;margin-bottom:20px;padding:16px 0;border-bottom:1px solid var(--border)}
+.moscow-row:last-child{border-bottom:none}
+.moscow-tier{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.mtier-badge{font-size:11px;font-weight:800;padding:4px 12px;border-radius:20px;text-transform:uppercase;letter-spacing:0.5px}
+.mtier-count{font-size:11px;color:var(--muted);padding-left:4px}
+.moscow-features{display:flex;flex-wrap:wrap;gap:8px}
+.mf-chip{
+  padding:6px 14px;border-radius:8px;border:1px solid;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
+}
+.moscow-pct-bar{width:80px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.mpb-track{width:100%;height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden}
+.mpb-fill{height:100%;border-radius:3px;transition:width 0.6s ease}
+
+/* ── FEATURE CARDS ── */
+.feature-section{margin-bottom:40px}
+.section-heading{
+  display:flex;align-items:center;gap:12px;margin-bottom:18px;
+  padding-bottom:12px;border-bottom:1px solid var(--border2);
+}
+.sh-icon{font-size:20px}
+.sh-name{font-size:17px;font-weight:800}
+.sh-sub{font-size:12px;color:var(--sub);margin-left:auto}
+
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.feat-card{
+  background:var(--bg3);border:1px solid var(--border2);border-radius:12px;
+  overflow:hidden;transition:border-color 0.2s,transform 0.15s;
+  cursor:pointer;
+}
+.feat-card:hover{border-color:rgba(124,58,237,0.35);transform:translateY(-1px)}
+.feat-card.expanded{border-color:rgba(124,58,237,0.5)}
+
+.fc-header{padding:16px 18px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start}
+.fc-id{
+  font-size:11px;font-weight:800;font-family:monospace;padding:4px 10px;
+  border-radius:6px;background:rgba(124,58,237,0.15);color:var(--violet);
+  border:1px solid rgba(124,58,237,0.25);white-space:nowrap;align-self:center;
+}
+.fc-title-block{min-width:0}
+.fc-name{font-size:14px;font-weight:700;margin-bottom:3px;line-height:1.3}
+.fc-epictag{font-size:10px;color:var(--muted);font-weight:600}
+.fc-badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.moscow-badge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:10px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
+.status-badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;border:1px solid}
+
+.fc-desc{padding:0 18px 14px;font-size:12px;color:var(--sub);line-height:1.6;border-bottom:1px solid var(--border)}
+.fc-expand-btn{
+  padding:8px 18px;display:flex;align-items:center;gap:6px;
+  font-size:11px;color:var(--muted);font-weight:600;
+}
+.fc-expand-btn .arrow{transition:transform 0.2s;font-size:10px}
+.feat-card.expanded .arrow{transform:rotate(180deg)}
+
+.fc-details{display:none;padding:16px 18px;border-top:1px solid var(--border)}
+.feat-card.expanded .fc-details{display:block;animation:fadeIn 0.2s ease}
+
+.detail-section{margin-bottom:16px}
+.ds-label{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ac-list{list-style:none;display:flex;flex-direction:column;gap:5px}
+.ac-item{
+  display:flex;align-items:flex-start;gap:8px;
+  font-size:12px;color:var(--sub);line-height:1.5;
+}
+.ac-check{
+  width:16px;height:16px;border-radius:4px;flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;
+}
+.ac-check.must{background:rgba(124,58,237,0.2);color:var(--violet)}
+.ac-check.should{background:rgba(59,130,246,0.2);color:#60a5fa}
+.ac-check.could{background:rgba(16,185,129,0.2);color:#34d399}
+
+.api-block{
+  background:rgba(0,0,0,0.4);border:1px solid rgba(124,58,237,0.15);
+  border-radius:8px;padding:12px 14px;font-family:monospace;font-size:11px;
+  color:#a5f3fc;line-height:1.8;
+}
+.api-method{color:#fbbf24;font-weight:700}
+.api-path{color:#f1f5f9}
+.api-key{color:#c4b5fd}
+.api-val{color:#86efac}
+.api-type{color:#a5f3fc}
+.api-comment{color:var(--muted);font-style:italic}
+
+.dep-list{display:flex;flex-wrap:wrap;gap:6px}
+.dep-chip{font-size:11px;padding:3px 10px;border-radius:6px;background:var(--bg4);border:1px solid var(--border2);color:var(--sub);font-family:monospace}
+.dep-chip.blocking{border-color:rgba(239,68,68,0.3);color:#f87171}
+.dep-chip.blocked-by{border-color:rgba(245,158,11,0.3);color:#fbbf24}
+
+.metric-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+.metric-row:last-child{border-bottom:none}
+.mr-key{font-size:11px;color:var(--sub)}
+.mr-val{font-size:12px;font-weight:700;color:var(--text);font-family:monospace}
+
+/* ── FULL SPEC VIEW (table) ── */
+.spec-table{width:100%;border-collapse:collapse;font-size:12px}
+.spec-table th{
+  text-align:left;padding:10px 12px;background:var(--bg4);border:1px solid var(--border2);
+  font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);
+}
+.spec-table td{padding:10px 12px;border:1px solid var(--border);vertical-align:top;line-height:1.5}
+.spec-table tr:nth-child(even) td{background:rgba(255,255,255,0.01)}
+.spec-table tr:hover td{background:rgba(124,58,237,0.04)}
+.tbl-id{font-family:monospace;font-weight:700;color:var(--violet);white-space:nowrap}
+.tbl-name{font-weight:700;color:var(--text)}
+.tbl-desc{color:var(--sub)}
+.tbl-epic{font-size:11px;white-space:nowrap}
+.tbl-slo{font-family:monospace;font-size:11px;color:#34d399}
+
+/* ── MOSCOW TIER COLORS ── */
+.t-must  {background:rgba(124,58,237,0.12);color:#c4b5fd;border-color:rgba(124,58,237,0.3)}
+.t-should{background:rgba(59,130,246,0.12) ;color:#93c5fd;border-color:rgba(59,130,246,0.3)}
+.t-could {background:rgba(16,185,129,0.1)  ;color:#6ee7b7;border-color:rgba(16,185,129,0.3)}
+.t-wont  {background:rgba(71,85,105,0.2)   ;color:#94a3b8;border-color:rgba(71,85,105,0.3)}
+
+/* ── PROTOTYPE STATUS ── */
+.s-proto{background:rgba(245,158,11,0.15);color:#fbbf24;border-color:rgba(245,158,11,0.3)}
+.s-design{background:rgba(59,130,246,0.1);color:#60a5fa;border-color:rgba(59,130,246,0.3)}
+.s-planned{background:rgba(71,85,105,0.15);color:#94a3b8;border-color:rgba(71,85,105,0.3)}
+
+@media(max-width:700px){
+  .page-header,.main,.filter-bar{padding-left:20px;padding-right:20px}
+  .feat-grid{grid-template-columns:1fr}
+  .epic-grid{grid-template-columns:1fr}
+  .stat-strip{flex-wrap:wrap}
+  .stat-item{border-right:none;border-bottom:1px solid var(--border2)}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="page-header">
+  <div class="eyebrow"><div class="eyebrow-dot"></div>Prototype — Feature Specification v0.9</div>
+  <h1 class="page-title">NullifyAI <span class="grad">Prototype Feature Specification</span></h1>
+  <p class="page-sub">Pre-action enforcement middleware for AI agents. 4 epics · 7 Must-have features · P95 &lt;10ms enforcement latency · Zero agent code changes required.</p>
+  <div class="stat-strip">
+    <div class="stat-item"><div class="sv" style="color:var(--violet)">4</div><div class="sl">Epics</div></div>
+    <div class="stat-item"><div class="sv" style="color:#c4b5fd">7</div><div class="sl">Must-have</div></div>
+    <div class="stat-item"><div class="sv" style="color:#93c5fd">5</div><div class="sl">Should-have</div></div>
+    <div class="stat-item"><div class="sv" style="color:#6ee7b7">4</div><div class="sl">Could-have</div></div>
+    <div class="stat-item"><div class="sv" style="color:#94a3b8">3</div><div class="sl">Won't-have v1</div></div>
+    <div class="stat-item"><div class="sv" style="color:var(--green)">&lt;10ms</div><div class="sl">P95 SLA</div></div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="ftab active" onclick="switchView('overview')">Overview <span class="badge">4 Epics</span></div>
+  <div class="filter-sep"></div>
+  <div class="ftab" onclick="switchView('moscow')">MoSCoW <span class="badge">19</span></div>
+  <div class="filter-sep"></div>
+  <div class="ftab" onclick="switchView('ep1')">EP-1 · Onboarding <span class="badge">3</span></div>
+  <div class="ftab" onclick="switchView('ep2')">EP-2 · Enforcement <span class="badge">4</span></div>
+  <div class="ftab" onclick="switchView('ep3')">EP-3 · Drift <span class="badge">3</span></div>
+  <div class="ftab" onclick="switchView('ep4')">EP-4 · Audit <span class="badge">3</span></div>
+  <div class="filter-sep"></div>
+  <div class="ftab" onclick="switchView('table')">Full Spec Table <span class="badge">All</span></div>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════════════════════════════════════════
+     VIEW: OVERVIEW
+════════════════════════════════════════════════════ -->
+<div class="view active" id="view-overview">
+
+  <div class="epic-grid">
+
+    <div class="epic-card ep1">
+      <div class="epic-icon">🔌</div>
+      <div class="epic-id">EP-1</div>
+      <div class="epic-name">Agent Onboarding</div>
+      <div class="epic-desc">Register AI agents with Nullify in under 2 minutes. Single SDK call instruments any agent framework — LangChain, CrewAI, AutoGen, OpenAI Assistants, or custom — with no changes to agent logic.</div>
+      <div class="epic-meta">
+        <div class="epic-tag" style="color:#c4b5fd;border-color:rgba(124,58,237,0.3)">F-01 Registration API</div>
+        <div class="epic-tag" style="color:#c4b5fd;border-color:rgba(124,58,237,0.3)">F-02 Baseline Capture</div>
+        <div class="epic-tag" style="color:#93c5fd;border-color:rgba(59,130,246,0.3)">S-01 Multi-tenant Isolation</div>
+      </div>
+      <div class="epic-pct">3 features</div>
+    </div>
+
+    <div class="epic-card ep2">
+      <div class="epic-icon">⚡</div>
+      <div class="epic-id">EP-2</div>
+      <div class="epic-name">Real-Time Enforcement</div>
+      <div class="epic-desc">Intercept every agent API call before execution. Evaluate it against the full policy library in parallel. Return a signed verdict — APPROVED, BLOCKED, or ESCALATED — in P95 &lt;10ms.</div>
+      <div class="epic-meta">
+        <div class="epic-tag" style="color:#c4b5fd;border-color:rgba(124,58,237,0.3)">F-03 Intercept Layer</div>
+        <div class="epic-tag" style="color:#c4b5fd;border-color:rgba(124,58,237,0.3)">F-04 Policy Engine</div>
+        <div class="epic-tag" style="color:#c4b5fd;border-color:rgba(124,58,237,0.3)">F-05 Verdict Engine</div>
+        <div class="epic-tag" style="color:#93c5fd;border-color:rgba(59,130,246,0.3)">S-02 Shadow Mode</div>
+      </div>
+      <div class="epic-pct">4 features</div>
+    </div>
+
+    <div class="epic-card ep3">
+      <div class="epic-icon">📈</div>
+      <div class="epic-id">EP-3</div>
+      <div class="epic-name">Behavioral Drift Detection</div>
+      <div class="epic-desc">Build a 7-day rolling behavioral fingerprint per agent. Detect statistical drift using CUSUM — distribution shift, violation rate change, block rate delta. Score 0–100 with clear severity thresholds. Explainable, not a black box.</div>
+      <div class="epic-meta">
+        <div class="epic-tag" style="color:#c4b5fd;border-color:rgba(124,58,237,0.3)">F-06 Drift Detector</div>
+        <div class="epic-tag" style="color:#93c5fd;border-color:rgba(59,130,246,0.3)">S-03 Alert Routing</div>
+        <div class="epic-tag" style="color:#6ee7b7;border-color:rgba(16,185,129,0.3)">C-01 NLP Policy Creation</div>
+      </div>
+      <div class="epic-pct">3 features</div>
+    </div>
+
+    <div class="epic-card ep4">
+      <div class="epic-icon">📋</div>
+      <div class="epic-id">EP-4</div>
+      <div class="epic-name">Compliance Audit Export</div>
+      <div class="epic-desc">Every decision gets a signed, tamper-proof audit record: decision_id, agent, rule, metric value, verdict, latency, HMAC-SHA256 signature. Export to CSV, PDF, or SIEM. The evidence layer your GRC team and EU AI Act auditors will request.</div>
+      <div class="epic-meta">
+        <div class="epic-tag" style="color:#c4b5fd;border-color:rgba(124,58,237,0.3)">F-07 Audit Logger</div>
+        <div class="epic-tag" style="color:#93c5fd;border-color:rgba(59,130,246,0.3)">S-04 Compliance Dashboard</div>
+        <div class="epic-tag" style="color:#93c5fd;border-color:rgba(59,130,246,0.3)">S-05 Export API</div>
+      </div>
+      <div class="epic-pct">3 features</div>
+    </div>
+
+  </div>
+
+  <!-- Architecture flow -->
+  <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:14px;padding:28px;margin-bottom:32px">
+    <div style="font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:18px">Enforcement Flow — How Features Connect</div>
+    <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap;gap:4px">
+      <div style="background:var(--bg4);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;text-align:center;min-width:130px">
+        <div style="font-size:18px;margin-bottom:4px">🤖</div>
+        <div style="font-size:11px;font-weight:700;color:var(--sub)">AI Agent</div>
+        <div style="font-size:10px;color:var(--muted)">action() call</div>
+      </div>
+      <div style="color:var(--muted);font-size:18px;padding:0 4px">→</div>
+      <div style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.3);border-radius:10px;padding:12px 16px;text-align:center;min-width:130px">
+        <div style="font-size:18px;margin-bottom:4px">🔌</div>
+        <div style="font-size:11px;font-weight:700;color:var(--violet)">F-03 Intercept</div>
+        <div style="font-size:10px;color:var(--muted)">1ms · SDK hook</div>
+      </div>
+      <div style="color:var(--muted);font-size:18px;padding:0 4px">→</div>
+      <div style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:12px 16px;text-align:center;min-width:130px">
+        <div style="font-size:18px;margin-bottom:4px">⚖️</div>
+        <div style="font-size:11px;font-weight:700;color:#60a5fa">F-04 Policy Engine</div>
+        <div style="font-size:10px;color:var(--muted)">4ms · parallel eval</div>
+      </div>
+      <div style="color:var(--muted);font-size:18px;padding:0 4px">→</div>
+      <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:10px;padding:12px 16px;text-align:center;min-width:130px">
+        <div style="font-size:18px;margin-bottom:4px">📈</div>
+        <div style="font-size:11px;font-weight:700;color:#34d399">F-06 Drift Detect</div>
+        <div style="font-size:10px;color:var(--muted)">3ms · CUSUM</div>
+      </div>
+      <div style="color:var(--muted);font-size:18px;padding:0 4px">→</div>
+      <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:10px;padding:12px 16px;text-align:center;min-width:130px">
+        <div style="font-size:18px;margin-bottom:4px">🔒</div>
+        <div style="font-size:11px;font-weight:700;color:#fbbf24">F-05 Verdict</div>
+        <div style="font-size:10px;color:var(--muted)">2ms · signed</div>
+      </div>
+      <div style="color:var(--muted);font-size:18px;padding:0 4px">→</div>
+      <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:12px 16px;text-align:center;min-width:130px">
+        <div style="font-size:18px;margin-bottom:4px">📋</div>
+        <div style="font-size:11px;font-weight:700;color:#f87171">F-07 Audit Log</div>
+        <div style="font-size:10px;color:var(--muted)">async · HMAC</div>
+      </div>
+    </div>
+    <div style="margin-top:16px;font-size:12px;color:var(--muted)">Total P95 enforcement overhead: <strong style="color:var(--green)">1+4+3+2 = 10ms</strong> · All steps run in the critical path except F-07 (async, non-blocking)</div>
+  </div>
+
+  <!-- SLA grid -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+    <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Verdict Latency P95</div>
+      <div style="font-size:20px;font-weight:800;color:var(--green)">&lt;10ms</div>
+      <div style="font-size:11px;color:var(--muted)">at 500 concurrent req/s</div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Platform Uptime SLA</div>
+      <div style="font-size:20px;font-weight:800;color:var(--green)">99.9%</div>
+      <div style="font-size:11px;color:var(--muted)">fail-open or fail-closed</div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Onboarding Time</div>
+      <div style="font-size:20px;font-weight:800;color:var(--violet)">&lt;2 days</div>
+      <div style="font-size:11px;color:var(--muted)">sandbox to production</div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Parallel Rules</div>
+      <div style="font-size:20px;font-weight:800;color:var(--blue)">50+</div>
+      <div style="font-size:11px;color:var(--muted)">evaluated simultaneously</div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Drift Baseline Window</div>
+      <div style="font-size:20px;font-weight:800;color:#34d399">7 days</div>
+      <div style="font-size:11px;color:var(--muted)">rolling per-agent fingerprint</div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Audit Retention</div>
+      <div style="font-size:20px;font-weight:800;color:var(--amber)">7 years</div>
+      <div style="font-size:11px;color:var(--muted)">HMAC-SHA256 signed</div>
+    </div>
+  </div>
+
+</div><!-- /view-overview -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     VIEW: MOSCOW
+════════════════════════════════════════════════════ -->
+<div class="view" id="view-moscow">
+
+  <!-- MUST -->
+  <div class="moscow-row">
+    <div class="moscow-tier">
+      <div class="mtier-badge t-must">Must-have</div>
+      <div class="mtier-count">7 features · v1 ship</div>
+    </div>
+    <div class="moscow-features">
+      <div class="mf-chip t-must" onclick="switchView('ep1')">F-01 Agent Registration API</div>
+      <div class="mf-chip t-must" onclick="switchView('ep1')">F-02 Baseline Capture</div>
+      <div class="mf-chip t-must" onclick="switchView('ep2')">F-03 Intercept Layer</div>
+      <div class="mf-chip t-must" onclick="switchView('ep2')">F-04 Policy Engine</div>
+      <div class="mf-chip t-must" onclick="switchView('ep2')">F-05 Verdict Engine</div>
+      <div class="mf-chip t-must" onclick="switchView('ep3')">F-06 Drift Detector</div>
+      <div class="mf-chip t-must" onclick="switchView('ep4')">F-07 Audit Logger</div>
+    </div>
+    <div class="moscow-pct-bar">
+      <div style="font-size:11px;font-weight:700;color:#c4b5fd">37%</div>
+      <div class="mpb-track"><div class="mpb-fill" style="width:37%;background:#7c3aed"></div></div>
+    </div>
+  </div>
+
+  <!-- SHOULD -->
+  <div class="moscow-row">
+    <div class="moscow-tier">
+      <div class="mtier-badge t-should">Should-have</div>
+      <div class="mtier-count">5 features · v1.x</div>
+    </div>
+    <div class="moscow-features">
+      <div class="mf-chip t-should">S-01 Multi-tenant Policy Isolation</div>
+      <div class="mf-chip t-should">S-02 Shadow / Dry-run Mode</div>
+      <div class="mf-chip t-should">S-03 Alert Routing (PagerDuty, Slack)</div>
+      <div class="mf-chip t-should">S-04 Compliance Dashboard UI</div>
+      <div class="mf-chip t-should">S-05 Audit Export API (CSV, PDF)</div>
+    </div>
+    <div class="moscow-pct-bar">
+      <div style="font-size:11px;font-weight:700;color:#93c5fd">26%</div>
+      <div class="mpb-track"><div class="mpb-fill" style="width:26%;background:#3b82f6"></div></div>
+    </div>
+  </div>
+
+  <!-- COULD -->
+  <div class="moscow-row">
+    <div class="moscow-tier">
+      <div class="mtier-badge t-could">Could-have</div>
+      <div class="mtier-count">4 features · v2</div>
+    </div>
+    <div class="moscow-features">
+      <div class="mf-chip t-could">C-01 NLP Policy Authoring</div>
+      <div class="mf-chip t-could">C-02 Auto-Remediation Workflows</div>
+      <div class="mf-chip t-could">C-03 Model Card Integration</div>
+      <div class="mf-chip t-could">C-04 Cross-Agent Correlation</div>
+    </div>
+    <div class="moscow-pct-bar">
+      <div style="font-size:11px;font-weight:700;color:#6ee7b7">21%</div>
+      <div class="mpb-track"><div class="mpb-fill" style="width:21%;background:#10b981"></div></div>
+    </div>
+  </div>
+
+  <!-- WONT -->
+  <div class="moscow-row">
+    <div class="moscow-tier">
+      <div class="mtier-badge t-wont">Won't-have v1</div>
+      <div class="mtier-count">3 explicit exclusions</div>
+    </div>
+    <div class="moscow-features">
+      <div class="mf-chip t-wont">W-01 Model Training Control</div>
+      <div class="mf-chip t-wont">W-02 Agent Code Modification</div>
+      <div class="mf-chip t-wont">W-03 Prompt Injection Firewall</div>
+    </div>
+    <div class="moscow-pct-bar">
+      <div style="font-size:11px;font-weight:700;color:#94a3b8">16%</div>
+      <div class="mpb-track"><div class="mpb-fill" style="width:16%;background:#475569"></div></div>
+    </div>
+  </div>
+
+  <!-- Won't-have rationale -->
+  <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:20px 24px;margin-top:16px">
+    <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px">Won't-Have Rationale</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:4px">W-01 Model Training Control</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.6">Nullify is a runtime enforcement layer, not an MLOps platform. Training control is a different problem with different tooling (MLflow, Vertex, SageMaker). Scope creep risk.</div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:4px">W-02 Agent Code Modification</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.6">Our core promise is zero code changes. Modifying agent logic at the code level breaks this promise and creates a support burden that would collapse v1 engineering capacity.</div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:4px">W-03 Prompt Injection Firewall</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.6">Prompt injection defense is a distinct attack surface (input sanitization, not decision enforcement). Addressable in v2 as a complementary product layer once the enforcement core is proven.</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /view-moscow -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     SHARED: FEATURE SECTIONS (EP-1 through EP-4)
+     Each view shows the relevant epic's cards
+════════════════════════════════════════════════════ -->
+
+<!-- EP-1 ONBOARDING -->
+<div class="view" id="view-ep1">
+  <div class="feature-section">
+    <div class="section-heading">
+      <div class="sh-icon">🔌</div>
+      <div class="sh-name">EP-1 · Agent Onboarding</div>
+      <div class="sh-sub">Register any agent framework in &lt;2 days · Zero code changes</div>
+    </div>
+    <div class="feat-grid">
+
+      <!-- F-01 -->
+      <div class="feat-card" id="fc-f01" onclick="toggleFeat('f01')">
+        <div class="fc-header">
+          <div class="fc-id">F-01</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Agent Registration & Onboarding API</div>
+            <div class="fc-epictag">EP-1 · Agent Onboarding</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-must">Must-have</div>
+            <div class="status-badge s-proto">Prototype</div>
+          </div>
+        </div>
+        <div class="fc-desc">REST API to register an AI agent with Nullify. Accepts agent metadata, framework type, vertical, and environment. Returns an agent_id and SDK config used to instrument the agent. Registration takes under 2 minutes for any supported framework.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · API contract · SLOs</div>
+        <div class="fc-details" id="fd-f01">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check must">✓</span>POST /v1/agents registers a new agent and returns agent_id within 200ms</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Supports framework types: langchain, crewai, autogen, openai-assistants, custom-rest</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Agent status transitions: PENDING → ACTIVE within 30 seconds of first heartbeat</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Duplicate registration (same agent_name + env) returns 409 with existing agent_id</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Registration validated against schema; invalid payloads return 422 with field-level errors</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>SDK config includes enforcement endpoint URL, auth token, and retry policy</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">API Contract</div>
+            <div class="api-block">
+<span class="api-method">POST</span> <span class="api-path">/v1/agents</span>
+<span class="api-comment">// Request body</span>
+{
+  <span class="api-key">"agent_name"</span>:    <span class="api-type">string</span>,       <span class="api-comment">// "PriorAuth-HC"</span>
+  <span class="api-key">"framework"</span>:     <span class="api-type">enum</span>,         <span class="api-comment">// langchain | crewai | ...</span>
+  <span class="api-key">"vertical"</span>:      <span class="api-type">enum</span>,         <span class="api-comment">// healthcare | lending | fraud</span>
+  <span class="api-key">"environment"</span>:   <span class="api-type">enum</span>,         <span class="api-comment">// sandbox | staging | prod</span>
+  <span class="api-key">"policy_ids"</span>:    <span class="api-type">string[]</span>      <span class="api-comment">// optional: attach on register</span>
+}
+<span class="api-comment">// Response 201</span>
+{
+  <span class="api-key">"agent_id"</span>:      <span class="api-val">"agt_7f3a8e2b"</span>,
+  <span class="api-key">"status"</span>:        <span class="api-val">"PENDING"</span>,
+  <span class="api-key">"sdk_config"</span>:    <span class="api-type">object</span>
+}</div>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Performance Targets</div>
+            <div class="metric-row"><span class="mr-key">Registration response time</span><span class="mr-val">&lt;200ms</span></div>
+            <div class="metric-row"><span class="mr-key">Time to ACTIVE status</span><span class="mr-val">&lt;30s</span></div>
+            <div class="metric-row"><span class="mr-key">Max agents per org</span><span class="mr-val">1,000</span></div>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Dependencies</div>
+            <div class="dep-list">
+              <span class="dep-chip">Auth service</span>
+              <span class="dep-chip">Agent metadata store</span>
+              <span class="dep-chip blocked-by">Blocks: F-02, F-03</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- F-02 -->
+      <div class="feat-card" id="fc-f02" onclick="toggleFeat('f02')">
+        <div class="fc-header">
+          <div class="fc-id">F-02</div>
+          <div class="fc-title-block">
+            <div class="fc-name">7-Day Behavioral Baseline Capture</div>
+            <div class="fc-epictag">EP-1 · Agent Onboarding</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-must">Must-have</div>
+            <div class="status-badge s-proto">Prototype</div>
+          </div>
+        </div>
+        <div class="fc-desc">After agent registration, Nullify enters a 7-day observation window. Every decision is logged and used to build a statistical fingerprint: action distribution, metric value distributions, request rate, outcome ratios. This baseline is the reference for all future drift detection.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · API contract · SLOs</div>
+        <div class="fc-details" id="fd-f02">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check must">✓</span>Observation window begins automatically on first decision received after ACTIVE status</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Minimum 100 decisions required before drift detection activates; agent shows CALIBRATING status until met</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Baseline profile stores: action_distribution, metric_percentiles (p50/p90/p99), request_rate_per_hour, outcome_ratios</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Baseline recalculates on a rolling 7-day window; past data does not expire — it shifts out</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>GET /v1/agents/{id}/baseline returns current fingerprint as JSON</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Baseline Profile Schema</div>
+            <div class="api-block">
+<span class="api-comment">// GET /v1/agents/{agent_id}/baseline → 200</span>
+{
+  <span class="api-key">"agent_id"</span>:         <span class="api-val">"agt_7f3a8e2b"</span>,
+  <span class="api-key">"window_days"</span>:      <span class="api-val">7</span>,
+  <span class="api-key">"decisions_n"</span>:      <span class="api-val">4821</span>,
+  <span class="api-key">"action_dist"</span>:      { <span class="api-key">"approve"</span>:<span class="api-val">0.73</span>, <span class="api-key">"deny"</span>:<span class="api-val">0.27</span> },
+  <span class="api-key">"metric_p99"</span>:       { <span class="api-key">"formulary_ok_rate"</span>:<span class="api-val">0.991</span> },
+  <span class="api-key">"baseline_status"</span>:  <span class="api-val">"ACTIVE"</span> <span class="api-comment">// CALIBRATING | ACTIVE</span>
+}</div>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Dependencies</div>
+            <div class="dep-list">
+              <span class="dep-chip blocking">Requires: F-01</span>
+              <span class="dep-chip blocked-by">Blocks: F-06 (drift)</span>
+              <span class="dep-chip">Time-series store</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S-01 -->
+      <div class="feat-card" id="fc-s01" onclick="toggleFeat('s01')">
+        <div class="fc-header">
+          <div class="fc-id">S-01</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Multi-Tenant Policy Isolation</div>
+            <div class="fc-epictag">EP-1 · Agent Onboarding</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-should">Should-have</div>
+            <div class="status-badge s-design">In Design</div>
+          </div>
+        </div>
+        <div class="fc-desc">Hard tenant boundaries ensure no agent, policy, or audit record from Tenant A is visible or accessible to Tenant B. Policy libraries are tenant-scoped. Org-level RBAC controls which users can read, write, or deploy policies.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · Isolation model</div>
+        <div class="fc-details" id="fd-s01">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check should">✓</span>Tenant ID injected into all data records at write time; all reads are tenant-scoped at the DB layer</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Cross-tenant API calls return 403 regardless of auth token validity</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>RBAC roles: Owner, Admin, Compliance Viewer, Read-Only. Policy write requires Admin+</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Shared policy templates (vertical rule libraries) are read-only copies per tenant — edits do not propagate</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Isolation Model</div>
+            <div style="font-size:12px;color:var(--sub);line-height:1.7">
+              Row-level security on all tenant-scoped tables. Enforcement engine receives tenant_id on every decision; policy library lookup is filtered to that tenant. Audit records include tenant_id in HMAC input so cross-tenant tampering is detectable.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- /view-ep1 -->
+
+
+<!-- EP-2 ENFORCEMENT -->
+<div class="view" id="view-ep2">
+  <div class="feature-section">
+    <div class="section-heading">
+      <div class="sh-icon">⚡</div>
+      <div class="sh-name">EP-2 · Real-Time Enforcement</div>
+      <div class="sh-sub">Intercept → Evaluate → Verdict in P95 &lt;10ms</div>
+    </div>
+    <div class="feat-grid">
+
+      <!-- F-03 -->
+      <div class="feat-card" id="fc-f03" onclick="toggleFeat('f03')">
+        <div class="fc-header">
+          <div class="fc-id">F-03</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Decision Intercept Layer</div>
+            <div class="fc-epictag">EP-2 · Real-Time Enforcement</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-must">Must-have</div>
+            <div class="status-badge s-proto">Prototype</div>
+          </div>
+        </div>
+        <div class="fc-desc">SDK middleware that wraps the agent's action() or run() call. Intercepts every decision before it reaches any downstream system. Adds exactly 1ms to the critical path. Zero changes to agent logic, model, prompt, or downstream integrations.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · SDK usage · SLOs</div>
+        <div class="fc-details" id="fd-f03">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check must">✓</span>SDK intercept adds P95 &lt;1ms overhead to the calling thread</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Supports sync and async agent call patterns</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Fail-open and fail-closed modes configurable per agent; default fail-open with ALERT</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>If Nullify is unreachable within 5ms timeout, fail policy applied without raising exception to agent</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Decision payload captured: action_type, parameters, agent_id, timestamp, request_context</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">SDK Usage (Python)</div>
+            <div class="api-block">
+<span class="api-comment"># Before Nullify</span>
+result = agent.run(task=task_input)
+
+<span class="api-comment"># After Nullify — one line change</span>
+from nullify import enforce
+result = enforce(agent.run)(task=task_input)
+
+<span class="api-comment"># Or decorator form</span>
+@enforce(agent_id=<span class="api-val">"agt_7f3a8e2b"</span>)
+def run_agent(task): ...
+            </div>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Latency Budget</div>
+            <div class="metric-row"><span class="mr-key">Intercept layer (F-03)</span><span class="mr-val">1ms</span></div>
+            <div class="metric-row"><span class="mr-key">Policy Engine (F-04)</span><span class="mr-val">4ms</span></div>
+            <div class="metric-row"><span class="mr-key">Drift Detector (F-06)</span><span class="mr-val">3ms</span></div>
+            <div class="metric-row"><span class="mr-key">Verdict Engine (F-05)</span><span class="mr-val">2ms</span></div>
+            <div class="metric-row"><span class="mr-key" style="color:var(--green);font-weight:700">Total P95</span><span class="mr-val" style="color:var(--green)">10ms</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- F-04 -->
+      <div class="feat-card" id="fc-f04" onclick="toggleFeat('f04')">
+        <div class="fc-header">
+          <div class="fc-id">F-04</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Policy Rule Engine</div>
+            <div class="fc-epictag">EP-2 · Real-Time Enforcement</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-must">Must-have</div>
+            <div class="status-badge s-proto">Prototype</div>
+          </div>
+        </div>
+        <div class="fc-desc">Evaluates every rule in the agent's policy library simultaneously (not sequentially) in under 4ms. Rules are expressed in a YAML DSL with conditions, thresholds, and actions. Ships with 18+ pre-built rules per vertical. Supports runtime rule deployment with zero downtime.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · Rule DSL · Verticals</div>
+        <div class="fc-details" id="fd-f04">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check must">✓</span>All active rules evaluated in parallel; P95 eval time &lt;4ms for up to 50 rules</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Rules support: threshold comparison, rate checks, enumeration matching, composite AND/OR conditions</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Rule schema validated on write; invalid DSL rejected with line-level error message</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>New rules deployed via API take effect within 30 seconds across all enforcement nodes</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Pre-built vertical libraries: 18+ rules for healthcare, lending, fraud each</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Rules support severity levels: low, medium, high, critical — mapped to alert escalation paths</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Rule DSL Example</div>
+            <div class="api-block">
+<span class="api-key">rule_code</span>:   <span class="api-val">HC-001</span>
+<span class="api-key">name</span>:        <span class="api-val">"Formulary Lookup Required"</span>
+<span class="api-key">severity</span>:    <span class="api-val">high</span>
+<span class="api-key">vertical</span>:    <span class="api-val">healthcare</span>
+<span class="api-key">condition</span>:
+  <span class="api-key">metric</span>:    <span class="api-val">formulary_lookup_success_rate</span>
+  <span class="api-key">operator</span>:  <span class="api-val">less_than</span>
+  <span class="api-key">threshold</span>: <span class="api-val">0.95</span>
+<span class="api-key">action</span>:     <span class="api-val">BLOCK</span>   <span class="api-comment"># BLOCK | ESCALATE | ALERT</span>
+<span class="api-key">version</span>:    <span class="api-val">"1.0.0"</span>
+            </div>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Pre-built Rule Library Counts</div>
+            <div class="metric-row"><span class="mr-key">Healthcare (prior auth, formulary, HIPAA)</span><span class="mr-val">18 rules</span></div>
+            <div class="metric-row"><span class="mr-key">Lending (DTI, credit score, fair lending)</span><span class="mr-val">21 rules</span></div>
+            <div class="metric-row"><span class="mr-key">Fraud detection (block rate, anomaly)</span><span class="mr-val">15 rules</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- F-05 -->
+      <div class="feat-card" id="fc-f05" onclick="toggleFeat('f05')">
+        <div class="fc-header">
+          <div class="fc-id">F-05</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Verdict Engine</div>
+            <div class="fc-epictag">EP-2 · Real-Time Enforcement</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-must">Must-have</div>
+            <div class="status-badge s-proto">Prototype</div>
+          </div>
+        </div>
+        <div class="fc-desc">Aggregates policy evaluation results and drift score into a final signed verdict. Three possible outcomes: APPROVED (proceed), BLOCKED (halt execution), ESCALATED (route to human review). Verdict returned to the intercept layer in 2ms. Every verdict is HMAC-SHA256 signed and timestamped.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · Verdict schema · Routing logic</div>
+        <div class="fc-details" id="fd-f05">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check must">✓</span>Exactly three verdict types: APPROVED, BLOCKED, ESCALATED — no ambiguous states</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Verdict generation P95 &lt;2ms after policy evaluation completes</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Every verdict signed with HMAC-SHA256; signature includes decision_id, agent_id, timestamp, verdict, rule_ids_fired</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>BLOCKED verdicts halt execution before any downstream system call; agent receives VerdictBlockedError</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>ESCALATED verdicts route to configured queue (PagerDuty / Slack / webhook) AND allow or block based on policy config</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Verdict Response Schema</div>
+            <div class="api-block">
+{
+  <span class="api-key">"decision_id"</span>:    <span class="api-val">"dec_7f3a8e2b"</span>,
+  <span class="api-key">"agent_id"</span>:       <span class="api-val">"agt_7f3a8e2b"</span>,
+  <span class="api-key">"verdict"</span>:        <span class="api-val">"BLOCKED"</span>,        <span class="api-comment">// APPROVED|BLOCKED|ESCALATED</span>
+  <span class="api-key">"rules_fired"</span>:    [<span class="api-val">"HC-001"</span>],
+  <span class="api-key">"drift_score"</span>:    <span class="api-val">87</span>,
+  <span class="api-key">"latency_ms"</span>:     <span class="api-val">9</span>,
+  <span class="api-key">"evaluated_at"</span>:   <span class="api-val">"2026-06-10T14:23:01.342Z"</span>,
+  <span class="api-key">"signature"</span>:      <span class="api-val">"hmac-sha256:a3f9..."</span>
+}</div>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Verdict Routing Logic</div>
+            <div class="metric-row"><span class="mr-key">Any rule fires with action=BLOCK</span><span class="mr-val" style="color:#f87171">→ BLOCKED</span></div>
+            <div class="metric-row"><span class="mr-key">Any rule fires with action=ESCALATE</span><span class="mr-val" style="color:#fbbf24">→ ESCALATED</span></div>
+            <div class="metric-row"><span class="mr-key">Drift score ≥ 81 (Severe)</span><span class="mr-val" style="color:#f87171">→ BLOCKED</span></div>
+            <div class="metric-row"><span class="mr-key">Drift score 61–80 (Critical)</span><span class="mr-val" style="color:#fbbf24">→ ESCALATED</span></div>
+            <div class="metric-row"><span class="mr-key">No rules fire, drift &lt; 61</span><span class="mr-val" style="color:#34d399">→ APPROVED</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S-02 -->
+      <div class="feat-card" id="fc-s02" onclick="toggleFeat('s02')">
+        <div class="fc-header">
+          <div class="fc-id">S-02</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Shadow / Dry-Run Mode</div>
+            <div class="fc-epictag">EP-2 · Real-Time Enforcement</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-should">Should-have</div>
+            <div class="status-badge s-design">In Design</div>
+          </div>
+        </div>
+        <div class="fc-desc">Run Nullify in shadow mode: every decision is intercepted and evaluated, verdicts are generated and logged, but no decisions are blocked. Allows customers to calibrate thresholds against their production traffic before switching enforcement live. Zero production risk.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · Use case</div>
+        <div class="fc-details" id="fd-s02">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check should">✓</span>Shadow mode configurable per agent via API or dashboard toggle</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>In shadow mode, BLOCKED verdicts are logged but not enforced — agent proceeds as if APPROVED</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Shadow mode audit log clearly tagged with shadow:true field on every entry</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Shadow mode can be promoted to live enforcement with a single API call; no redeploy needed</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Recommended Onboarding Path</div>
+            <div style="font-size:12px;color:var(--sub);line-height:1.7">
+              Day 1–7: Register agent, shadow mode ON. Observe what would have been blocked against real production traffic. Tune thresholds. Day 7: Review shadow audit log with customer. Flip enforcement live. First real block happens within minutes.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- /view-ep2 -->
+
+
+<!-- EP-3 DRIFT -->
+<div class="view" id="view-ep3">
+  <div class="feature-section">
+    <div class="section-heading">
+      <div class="sh-icon">📈</div>
+      <div class="sh-name">EP-3 · Behavioral Drift Detection</div>
+      <div class="sh-sub">CUSUM · 7-day rolling baseline · Score 0–100 · Explainable</div>
+    </div>
+    <div class="feat-grid">
+
+      <!-- F-06 -->
+      <div class="feat-card" id="fc-f06" onclick="toggleFeat('f06')">
+        <div class="fc-header">
+          <div class="fc-id">F-06</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Behavioral Drift Detector</div>
+            <div class="fc-epictag">EP-3 · Drift Detection</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-must">Must-have</div>
+            <div class="status-badge s-proto">Prototype</div>
+          </div>
+        </div>
+        <div class="fc-desc">Continuously scores each agent's behavioral drift from its 7-day baseline using CUSUM (Statistical Process Control). Drift score is a weighted composite: distribution shift (40%), violation rate change (35%), block rate delta (25%). Fully explainable — every score includes the component breakdown.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · Score model · Thresholds</div>
+        <div class="fc-details" id="fd-f06">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check must">✓</span>Drift score 0–100 computed on every decision evaluation after baseline is ACTIVE</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Score updated in P95 &lt;3ms using pre-computed baseline statistics</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>GET /v1/agents/{id}/drift returns current score, component breakdown, and trend (7-day sparkline data)</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Drift score persisted to time-series store for historical analysis and audit</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Score component breakdown included in every verdict response (explainability requirement)</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Drift Score Composition</div>
+            <div class="metric-row"><span class="mr-key">Distribution shift (KL divergence)</span><span class="mr-val" style="color:var(--violet)">40% weight</span></div>
+            <div class="metric-row"><span class="mr-key">Violation rate change (7d rolling delta)</span><span class="mr-val" style="color:var(--blue)">35% weight</span></div>
+            <div class="metric-row"><span class="mr-key">Block rate delta (vs. baseline)</span><span class="mr-val" style="color:var(--green)">25% weight</span></div>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Severity Thresholds & Actions</div>
+            <div class="metric-row"><span class="mr-key">0–30 · Healthy</span><span class="mr-val" style="color:#34d399">No action</span></div>
+            <div class="metric-row"><span class="mr-key">31–60 · Warning</span><span class="mr-val" style="color:#fbbf24">L1 Slack alert</span></div>
+            <div class="metric-row"><span class="mr-key">61–80 · Critical</span><span class="mr-val" style="color:#fb923c">L2 PagerDuty + ESCALATED</span></div>
+            <div class="metric-row"><span class="mr-key">81–100 · Severe</span><span class="mr-val" style="color:#f87171">Agent BLOCKED + L2 wake</span></div>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Algorithm: CUSUM</div>
+            <div style="font-size:12px;color:var(--sub);line-height:1.7">Statistical Process Control — detects both upward and downward deviations from the mean. Chosen over ML anomaly detection because: (1) fully interpretable, (2) no training data requirement, (3) fast to compute, (4) well-understood by compliance teams. The drift score maps directly to auditable statistical evidence.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S-03 -->
+      <div class="feat-card" id="fc-s03" onclick="toggleFeat('s03')">
+        <div class="fc-header">
+          <div class="fc-id">S-03</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Alert Routing (PagerDuty, Slack)</div>
+            <div class="fc-epictag">EP-3 · Drift Detection</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-should">Should-have</div>
+            <div class="status-badge s-design">In Design</div>
+          </div>
+        </div>
+        <div class="fc-desc">Route BLOCKED, ESCALATED, and drift alerts to the right team through the right channel. Configurable escalation paths per severity level and per agent. Supports PagerDuty L1/L2, Slack webhooks, and generic webhook endpoints. Alert payload includes the full verdict context.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · Alert config</div>
+        <div class="fc-details" id="fd-s03">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check should">✓</span>Alert delivered within 5 seconds of verdict for high/critical severity</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>PagerDuty integration: L1 (warning) and L2 (critical) escalation policies configurable per agent</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Slack webhook: channel configurable per severity level</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Alert payload includes: agent_name, decision_id, verdict, rule_fired, drift_score, estimated_exposure</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Alert deduplication: same rule + same agent does not re-fire within 15-minute window</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Default Alert Routing</div>
+            <div class="metric-row"><span class="mr-key">Warning (drift 31–60)</span><span class="mr-val">#compliance-alerts Slack</span></div>
+            <div class="metric-row"><span class="mr-key">Critical (drift 61–80)</span><span class="mr-val">PagerDuty L1</span></div>
+            <div class="metric-row"><span class="mr-key">Severe (drift 81–100)</span><span class="mr-val">PagerDuty L2 + Slack</span></div>
+            <div class="metric-row"><span class="mr-key">BLOCKED verdict (any)</span><span class="mr-val">PagerDuty + webhook</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C-01 -->
+      <div class="feat-card" id="fc-c01" onclick="toggleFeat('c01')">
+        <div class="fc-header">
+          <div class="fc-id">C-01</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Natural Language Policy Authoring</div>
+            <div class="fc-epictag">EP-3 · Drift Detection</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-could">Could-have</div>
+            <div class="status-badge s-planned">Planned v2</div>
+          </div>
+        </div>
+        <div class="fc-desc">Allow compliance officers to describe rules in plain English. "Block any prior auth decision if the formulary lookup success rate drops below 95%." Nullify LLM layer translates to DSL, shows a preview, and requires human confirmation before deployment.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Rationale · Prototype concept</div>
+        <div class="fc-details" id="fd-c01">
+          <div class="detail-section">
+            <div class="ds-label">Rationale</div>
+            <div style="font-size:12px;color:var(--sub);line-height:1.7">Marcus (CCO) cannot write YAML. Today he relies on Priya to translate compliance intent into rules. NLP authoring removes this dependency for simple rules and lets compliance teams move faster. Complex rules still go through engineering.</div>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Prototype Concept</div>
+            <div class="api-block">
+<span class="api-comment">// Input (plain English)</span>
+<span class="api-val">"Block prior auth decisions if formulary
+ lookup rate drops below 95%"</span>
+
+<span class="api-comment">// Generated DSL (shown for human review)</span>
+<span class="api-key">rule_code</span>: <span class="api-val">HC-AUTO-001</span>
+<span class="api-key">condition</span>:
+  <span class="api-key">metric</span>:    <span class="api-val">formulary_lookup_success_rate</span>
+  <span class="api-key">operator</span>:  <span class="api-val">less_than</span>
+  <span class="api-key">threshold</span>: <span class="api-val">0.95</span>
+<span class="api-key">action</span>: <span class="api-val">BLOCK</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- /view-ep3 -->
+
+
+<!-- EP-4 AUDIT -->
+<div class="view" id="view-ep4">
+  <div class="feature-section">
+    <div class="section-heading">
+      <div class="sh-icon">📋</div>
+      <div class="sh-name">EP-4 · Compliance Audit Export</div>
+      <div class="sh-sub">Tamper-proof · HMAC-SHA256 · 7-year retention · EU AI Act ready</div>
+    </div>
+    <div class="feat-grid">
+
+      <!-- F-07 -->
+      <div class="feat-card" id="fc-f07" onclick="toggleFeat('f07')">
+        <div class="fc-header">
+          <div class="fc-id">F-07</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Tamper-Proof Audit Logger</div>
+            <div class="fc-epictag">EP-4 · Audit & Compliance</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-must">Must-have</div>
+            <div class="status-badge s-proto">Prototype</div>
+          </div>
+        </div>
+        <div class="fc-desc">Asynchronous audit record written for every decision. Includes decision_id, agent_id, action type, all metric values at evaluation time, rule(s) fired, drift score, verdict, latency, and HMAC-SHA256 signature. 7-year retention. Append-only. The evidence layer for EU AI Act Article 13 and SOC 2 audit trails.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · Audit record schema · Retention</div>
+        <div class="fc-details" id="fd-f07">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check must">✓</span>Audit record written asynchronously — must not add latency to the critical enforcement path</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Every record signed with HMAC-SHA256; key rotation supported without invalidating historical records</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Append-only storage; records cannot be modified or deleted via API (only expired per retention policy)</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>GET /v1/audit?agent_id=&amp;from=&amp;to= returns paginated records in under 200ms for 30-day window</li>
+              <li class="ac-item"><span class="ac-check must">✓</span>Signature verification endpoint: POST /v1/audit/{id}/verify returns tamper status</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Bulk export: CSV and PDF formats within 60 seconds for up to 100K records</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Audit Record Schema</div>
+            <div class="api-block">
+{
+  <span class="api-key">"record_id"</span>:       <span class="api-val">"aud_4c1d9f7a"</span>,
+  <span class="api-key">"decision_id"</span>:     <span class="api-val">"dec_7f3a8e2b"</span>,
+  <span class="api-key">"agent_id"</span>:        <span class="api-val">"agt_7f3a8e2b"</span>,
+  <span class="api-key">"tenant_id"</span>:       <span class="api-val">"org_abc123"</span>,
+  <span class="api-key">"action_type"</span>:     <span class="api-val">"prior_auth_decision"</span>,
+  <span class="api-key">"metrics"</span>:         { <span class="api-key">"formulary_ok_rate"</span>:<span class="api-val">0.78</span> },
+  <span class="api-key">"rules_evaluated"</span>: [<span class="api-val">"HC-001"</span>, <span class="api-val">"HC-003"</span>],
+  <span class="api-key">"rules_fired"</span>:     [<span class="api-val">"HC-001"</span>],
+  <span class="api-key">"drift_score"</span>:     <span class="api-val">87</span>,
+  <span class="api-key">"verdict"</span>:         <span class="api-val">"BLOCKED"</span>,
+  <span class="api-key">"latency_ms"</span>:      <span class="api-val">9</span>,
+  <span class="api-key">"evaluated_at"</span>:    <span class="api-val">"2026-06-10T14:23:01.342Z"</span>,
+  <span class="api-key">"shadow_mode"</span>:     <span class="api-val">false</span>,
+  <span class="api-key">"signature"</span>:       <span class="api-val">"hmac-sha256:a3f91c..."</span>
+}</div>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Retention & Compliance</div>
+            <div class="metric-row"><span class="mr-key">Default retention</span><span class="mr-val">7 years</span></div>
+            <div class="metric-row"><span class="mr-key">Encryption at rest</span><span class="mr-val">AES-256</span></div>
+            <div class="metric-row"><span class="mr-key">Encryption in transit</span><span class="mr-val">TLS 1.3</span></div>
+            <div class="metric-row"><span class="mr-key">Signature algorithm</span><span class="mr-val">HMAC-SHA256</span></div>
+            <div class="metric-row"><span class="mr-key">EU AI Act article</span><span class="mr-val">Art. 13 (transparency)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S-04 -->
+      <div class="feat-card" id="fc-s04" onclick="toggleFeat('s04')">
+        <div class="fc-header">
+          <div class="fc-id">S-04</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Compliance Dashboard UI</div>
+            <div class="fc-epictag">EP-4 · Audit & Compliance</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-should">Should-have</div>
+            <div class="status-badge s-design">In Design</div>
+          </div>
+        </div>
+        <div class="fc-desc">Web UI for compliance officers and CCOs. Shows: active agents and their drift scores, recent verdicts, policy library, and audit search. Not a developer tool — designed for Marcus and his team to self-serve without involving engineering.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · Primary user</div>
+        <div class="fc-details" id="fd-s04">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check should">✓</span>Agent fleet overview: all agents, status, drift score, last blocked decision timestamp</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Verdict timeline: last 7 days of verdicts, filterable by agent, verdict type, rule fired</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Policy library viewer: browse, search, version history. Edit requires Admin role</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Audit search: full-text and filter by date, agent, verdict, rule code</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Export button generates PDF compliance report (audit summary, policy list, drift history)</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Primary User: Marcus (CCO)</div>
+            <div style="font-size:12px;color:var(--sub);line-height:1.7">Marcus needs to answer "are our agents compliant right now?" without asking Priya. The dashboard must be readable by a non-technical compliance professional. No code, no JSON, no SQL. Plain-English summaries alongside the data.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S-05 -->
+      <div class="feat-card" id="fc-s05" onclick="toggleFeat('s05')">
+        <div class="fc-header">
+          <div class="fc-id">S-05</div>
+          <div class="fc-title-block">
+            <div class="fc-name">Audit Export API (CSV, PDF, SIEM)</div>
+            <div class="fc-epictag">EP-4 · Audit & Compliance</div>
+          </div>
+          <div class="fc-badges">
+            <div class="moscow-badge t-should">Should-have</div>
+            <div class="status-badge s-design">In Design</div>
+          </div>
+        </div>
+        <div class="fc-desc">Programmatic export of audit records for GRC tools, SIEM integrations (Splunk, Datadog), and regulatory submissions. Supports CSV, JSON lines, and PDF. Streaming export for large datasets. Webhook push mode for near-real-time SIEM ingestion.</div>
+        <div class="fc-expand-btn"><span class="arrow">▼</span> Acceptance criteria · Export API</div>
+        <div class="fc-details" id="fd-s05">
+          <div class="detail-section">
+            <div class="ds-label">Acceptance Criteria</div>
+            <ul class="ac-list">
+              <li class="ac-item"><span class="ac-check should">✓</span>GET /v1/audit/export?format=csv&from=&to= returns streaming CSV within 60s for up to 100K records</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>POST /v1/audit/export/pdf generates a formatted compliance report with cover page, summary stats, and full record table</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>Webhook push: configurable endpoint receives new audit records within 5 seconds of creation</li>
+              <li class="ac-item"><span class="ac-check should">✓</span>SIEM format: JSON lines with standard CEF fields for Splunk/Datadog compatibility</li>
+            </ul>
+          </div>
+          <div class="detail-section">
+            <div class="ds-label">Export Endpoints</div>
+            <div class="api-block">
+<span class="api-method">GET</span>  <span class="api-path">/v1/audit/export</span>       <span class="api-comment">?format=csv|json|pdf</span>
+<span class="api-method">POST</span> <span class="api-path">/v1/audit/export/pdf</span>   <span class="api-comment">// generates report</span>
+<span class="api-method">POST</span> <span class="api-path">/v1/audit/webhooks</span>    <span class="api-comment">// register push endpoint</span>
+<span class="api-method">GET</span>  <span class="api-path">/v1/audit/{id}/verify</span> <span class="api-comment">// signature check</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- /view-ep4 -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     VIEW: FULL SPEC TABLE
+════════════════════════════════════════════════════ -->
+<div class="view" id="view-table">
+  <div style="overflow-x:auto;border-radius:12px;border:1px solid var(--border2)">
+  <table class="spec-table">
+    <thead>
+      <tr>
+        <th style="width:70px">ID</th>
+        <th style="width:200px">Feature Name</th>
+        <th>Description</th>
+        <th style="width:90px">Epic</th>
+        <th style="width:90px">MoSCoW</th>
+        <th style="width:90px">Status</th>
+        <th style="width:90px">Key SLO</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="tbl-id">F-01</td><td class="tbl-name">Agent Registration API</td><td class="tbl-desc">Register any agent framework with Nullify via REST. Returns agent_id and SDK config.</td><td class="tbl-epic">EP-1</td><td><span class="moscow-badge t-must">Must</span></td><td><span class="status-badge s-proto">Prototype</span></td><td class="tbl-slo">&lt;200ms reg</td></tr>
+      <tr><td class="tbl-id">F-02</td><td class="tbl-name">Baseline Capture</td><td class="tbl-desc">7-day rolling behavioral fingerprint per agent. Min 100 decisions to activate drift detection.</td><td class="tbl-epic">EP-1</td><td><span class="moscow-badge t-must">Must</span></td><td><span class="status-badge s-proto">Prototype</span></td><td class="tbl-slo">7d window</td></tr>
+      <tr><td class="tbl-id">F-03</td><td class="tbl-name">Decision Intercept Layer</td><td class="tbl-desc">SDK middleware wrapping agent action(). Zero code changes. Fail-open or fail-closed.</td><td class="tbl-epic">EP-2</td><td><span class="moscow-badge t-must">Must</span></td><td><span class="status-badge s-proto">Prototype</span></td><td class="tbl-slo">1ms P95</td></tr>
+      <tr><td class="tbl-id">F-04</td><td class="tbl-name">Policy Rule Engine</td><td class="tbl-desc">Parallel evaluation of all rules in policy library. YAML DSL. 18+ pre-built rules per vertical.</td><td class="tbl-epic">EP-2</td><td><span class="moscow-badge t-must">Must</span></td><td><span class="status-badge s-proto">Prototype</span></td><td class="tbl-slo">4ms · 50 rules</td></tr>
+      <tr><td class="tbl-id">F-05</td><td class="tbl-name">Verdict Engine</td><td class="tbl-desc">Aggregates policy + drift into APPROVED / BLOCKED / ESCALATED. HMAC-SHA256 signed.</td><td class="tbl-epic">EP-2</td><td><span class="moscow-badge t-must">Must</span></td><td><span class="status-badge s-proto">Prototype</span></td><td class="tbl-slo">2ms P95</td></tr>
+      <tr><td class="tbl-id">F-06</td><td class="tbl-name">Behavioral Drift Detector</td><td class="tbl-desc">CUSUM score 0–100. Distribution shift (40%) + violation rate (35%) + block rate (25%).</td><td class="tbl-epic">EP-3</td><td><span class="moscow-badge t-must">Must</span></td><td><span class="status-badge s-proto">Prototype</span></td><td class="tbl-slo">3ms P95</td></tr>
+      <tr><td class="tbl-id">F-07</td><td class="tbl-name">Tamper-Proof Audit Logger</td><td class="tbl-desc">Async audit record per decision. HMAC-SHA256 signed. Append-only. 7-year retention.</td><td class="tbl-epic">EP-4</td><td><span class="moscow-badge t-must">Must</span></td><td><span class="status-badge s-proto">Prototype</span></td><td class="tbl-slo">Async · 0ms</td></tr>
+      <tr><td class="tbl-id">S-01</td><td class="tbl-name">Multi-Tenant Isolation</td><td class="tbl-desc">Row-level security. Hard tenant boundaries. RBAC: Owner / Admin / Compliance Viewer / Read-Only.</td><td class="tbl-epic">EP-1</td><td><span class="moscow-badge t-should">Should</span></td><td><span class="status-badge s-design">In Design</span></td><td class="tbl-slo">403 on cross-tenant</td></tr>
+      <tr><td class="tbl-id">S-02</td><td class="tbl-name">Shadow / Dry-Run Mode</td><td class="tbl-desc">Evaluate and log verdicts without enforcing blocks. Calibrate thresholds before going live.</td><td class="tbl-epic">EP-2</td><td><span class="moscow-badge t-should">Should</span></td><td><span class="status-badge s-design">In Design</span></td><td class="tbl-slo">Zero prod risk</td></tr>
+      <tr><td class="tbl-id">S-03</td><td class="tbl-name">Alert Routing</td><td class="tbl-desc">PagerDuty L1/L2 + Slack + webhook. Configurable per severity and per agent. 5s delivery SLA.</td><td class="tbl-epic">EP-3</td><td><span class="moscow-badge t-should">Should</span></td><td><span class="status-badge s-design">In Design</span></td><td class="tbl-slo">&lt;5s delivery</td></tr>
+      <tr><td class="tbl-id">S-04</td><td class="tbl-name">Compliance Dashboard</td><td class="tbl-desc">UI for CCOs: agent fleet, drift scores, verdict timeline, audit search, PDF export.</td><td class="tbl-epic">EP-4</td><td><span class="moscow-badge t-should">Should</span></td><td><span class="status-badge s-design">In Design</span></td><td class="tbl-slo">Non-technical UX</td></tr>
+      <tr><td class="tbl-id">S-05</td><td class="tbl-name">Audit Export API</td><td class="tbl-desc">CSV / JSON-lines / PDF export. SIEM push (Splunk, Datadog). Streaming 100K records &lt;60s.</td><td class="tbl-epic">EP-4</td><td><span class="moscow-badge t-should">Should</span></td><td><span class="status-badge s-design">In Design</span></td><td class="tbl-slo">100K in &lt;60s</td></tr>
+      <tr><td class="tbl-id">C-01</td><td class="tbl-name">NLP Policy Authoring</td><td class="tbl-desc">Plain-English → DSL translation with human confirmation. For compliance officers who can't write YAML.</td><td class="tbl-epic">EP-3</td><td><span class="moscow-badge t-could">Could</span></td><td><span class="status-badge s-planned">Planned v2</span></td><td class="tbl-slo">LLM-generated DSL</td></tr>
+      <tr><td class="tbl-id">C-02</td><td class="tbl-name">Auto-Remediation</td><td class="tbl-desc">Automated remediation actions when BLOCKED verdict fires: rollback, reroute, quarantine agent.</td><td class="tbl-epic">EP-2</td><td><span class="moscow-badge t-could">Could</span></td><td><span class="status-badge s-planned">Planned v2</span></td><td class="tbl-slo">Configurable</td></tr>
+      <tr><td class="tbl-id">C-03</td><td class="tbl-name">Model Card Integration</td><td class="tbl-desc">Link agent audit records to model card metadata (training data, evaluation results, known limitations).</td><td class="tbl-epic">EP-4</td><td><span class="moscow-badge t-could">Could</span></td><td><span class="status-badge s-planned">Planned v2</span></td><td class="tbl-slo">EU AI Act Art. 11</td></tr>
+      <tr><td class="tbl-id">C-04</td><td class="tbl-name">Cross-Agent Correlation</td><td class="tbl-desc">Detect correlated drift across multiple agents in the same workflow or vertical.</td><td class="tbl-epic">EP-3</td><td><span class="moscow-badge t-could">Could</span></td><td><span class="status-badge s-planned">Planned v2</span></td><td class="tbl-slo">Multi-agent scope</td></tr>
+      <tr><td class="tbl-id">W-01</td><td class="tbl-name">Model Training Control</td><td class="tbl-desc">Out of scope: Nullify is runtime-only. Training control is MLOps domain (MLflow, Vertex, SageMaker).</td><td class="tbl-epic">—</td><td><span class="moscow-badge t-wont">Won't v1</span></td><td><span class="status-badge s-planned">Excluded</span></td><td class="tbl-slo">—</td></tr>
+      <tr><td class="tbl-id">W-02</td><td class="tbl-name">Agent Code Modification</td><td class="tbl-desc">Breaks core promise of zero code changes. Would collapse v1 engineering capacity.</td><td class="tbl-epic">—</td><td><span class="moscow-badge t-wont">Won't v1</span></td><td><span class="status-badge s-planned">Excluded</span></td><td class="tbl-slo">—</td></tr>
+      <tr><td class="tbl-id">W-03</td><td class="tbl-name">Prompt Injection Firewall</td><td class="tbl-desc">Distinct attack surface from decision enforcement. Addressable as a complementary v2 product.</td><td class="tbl-epic">—</td><td><span class="moscow-badge t-wont">Won't v1</span></td><td><span class="status-badge s-planned">Excluded</span></td><td class="tbl-slo">—</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div><!-- /view-table -->
+
+</div><!-- /main -->
+
+<script>
+function switchView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  // match tab
+  document.querySelectorAll('.ftab').forEach(t => {
+    if (t.getAttribute('onclick').includes("'" + id + "'")) t.classList.add('active');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toggleFeat(id) {
+  const card = document.getElementById('fc-' + id);
+  const det  = document.getElementById('fd-' + id);
+  if (!det) return;
+  const isOpen = card.classList.contains('expanded');
+  card.classList.toggle('expanded', !isOpen);
+  det.style.display = isOpen ? 'none' : 'block';
+}
+</script>
+</body>
+</html>

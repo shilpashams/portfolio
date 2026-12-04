@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adventures Of — MVP Document</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f8f7f4;--bg3:#f1efe8;
+  --tx:#1a1a1a;--tx2:#555550;--tx3:#888780;
+  --bd:rgba(0,0,0,0.09);--bd2:rgba(0,0,0,0.17);
+  --r:8px;--rl:14px;
+  --fn:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --P:#534AB7;--PL:#EEEDFE;--PD:#26215C;
+  --T:#0F6E56;--TL:#E1F5EE;--TD:#04342C;
+  --B:#185FA5;--BL:#E6F1FB;--BD2:#042C53;
+  --A:#BA7517;--AL:#FAEEDA;--AD:#412402;
+  --R:#A32D2D;--RL2:#FCEBEB;
+  --G:#3B6D11;--GL:#EAF3DE;--GD:#173404;
+  --C:#993C1D;--CL:#FAECE7;
+  --GR:#5F5E5A;--GRL:#F1EFE8;
+}
+body{font-family:var(--fn);background:#ffffff;color:var(--tx);font-size:13px}
+.page{max-width:1080px;margin:0 auto;padding:1.4rem 1rem}
+
+/* ── HEADER ── */
+.hdr{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);padding:1.4rem 1.6rem;margin-bottom:.9rem}
+.hdr-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:.9rem}
+.hdr-title{font-size:22px;font-weight:600;color:var(--tx);margin-bottom:4px}
+.hdr-sub{font-size:13px;color:var(--tx2);line-height:1.5;max-width:560px}
+.status-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.spill{font-size:12px;padding:4px 12px;border-radius:100px;font-weight:500;border:.5px solid}
+
+/* ── NAV ── */
+.nav{display:flex;gap:3px;flex-wrap:wrap;background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);padding:.55rem;margin-bottom:.9rem}
+.nb{font-size:12px;padding:6px 12px;border:.5px solid transparent;border-radius:var(--r);background:transparent;color:var(--tx2);cursor:pointer;font-family:var(--fn);display:flex;align-items:center;gap:5px;transition:all .12s;white-space:nowrap}
+.nb i{font-size:14px}
+.nb:hover{background:var(--bg2);color:var(--tx)}
+.nb.on{background:var(--P);border-color:var(--P);color:#fff;font-weight:500}
+
+/* ── LAYOUT ── */
+.sec{display:none}.sec.on{display:block}
+.card{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);padding:1rem 1.25rem;margin-bottom:.9rem}
+.card-flush{background:var(--bg);border:.5px solid var(--bd);border-radius:var(--rl);overflow:hidden;margin-bottom:.9rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;margin-bottom:.85rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.85rem;margin-bottom:.85rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:.85rem}
+@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:380px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* ── KPI CARDS ── */
+.kpi{background:var(--bg2);border-radius:var(--r);padding:.9rem 1rem;position:relative;overflow:hidden}
+.kpi-l{font-size:11px;color:var(--tx3);margin-bottom:4px}
+.kpi-v{font-size:22px;font-weight:600;line-height:1}
+.kpi-s{font-size:11px;color:var(--tx3);margin-top:4px}
+.kpi-bar{position:absolute;bottom:0;left:0;height:3px}
+
+/* ── TYPE ── */
+h2{font-size:16px;font-weight:600;margin-bottom:.6rem;color:var(--tx)}
+h3{font-size:14px;font-weight:500;margin-bottom:.45rem;color:var(--tx)}
+p{font-size:13px;line-height:1.65;color:var(--tx2);margin-bottom:.45rem}
+ul,ol{padding-left:1.1rem;margin-bottom:.4rem}
+li{font-size:13px;line-height:1.65;color:var(--tx2);margin-bottom:2px}
+strong{font-weight:500;color:var(--tx)}
+code{font-family:monospace;font-size:11px;color:var(--P);background:var(--PL);padding:1px 5px;border-radius:4px}
+.div{border:none;border-top:.5px solid var(--bd);margin:.75rem 0}
+em{font-style:italic;color:var(--tx3)}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:var(--bg2);padding:7px 10px;font-weight:500;text-align:left;border-bottom:.5px solid var(--bd2);color:var(--tx2);font-size:11px;letter-spacing:.03em}
+.tbl td{padding:7px 10px;border-bottom:.5px solid var(--bd);vertical-align:top;color:var(--tx2);line-height:1.5}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg2)}
+
+/* ── CALLOUT ── */
+.clt{border-radius:var(--r);padding:.75rem 1rem;margin-bottom:.75rem;display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.6}
+.clt i{font-size:16px;flex-shrink:0;margin-top:2px}
+
+/* ── BADGES ── */
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:var(--r);font-weight:500}
+.t-green{background:var(--GL);color:var(--G)}.t-amber{background:var(--AL);color:var(--A)}.t-red{background:var(--RL2);color:var(--R)}.t-blue{background:var(--BL);color:var(--B)}.t-purple{background:var(--PL);color:var(--P)}.t-gray{background:var(--GRL);color:var(--GR)}
+.pill{display:inline-block;font-size:11px;padding:3px 10px;border-radius:100px;font-weight:500;border:.5px solid var(--bd);background:var(--bg2);color:var(--tx2);margin:2px}
+
+/* ── STEP WIZARD ── */
+.step{display:flex;gap:14px;align-items:flex-start;padding:.9rem 0;border-bottom:.5px solid var(--bd)}
+.step:last-child{border-bottom:none;padding-bottom:0}
+.step-num{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;border:2px solid}
+.step-body{flex:1}
+.step-title{font-size:14px;font-weight:500;margin-bottom:4px;color:var(--tx)}
+.step-route{font-size:11px;font-family:monospace;padding:2px 7px;border-radius:4px;background:var(--bg2);border:.5px solid var(--bd);color:var(--tx3);margin-left:6px}
+
+/* ── FEATURE CARDS ── */
+.feat{border:.5px solid var(--bd);border-radius:var(--rl);overflow:hidden;margin-bottom:.75rem}
+.feat-hdr{padding:.7rem 1rem;display:flex;align-items:center;gap:10px;border-bottom:.5px solid var(--bd)}
+.feat-hdr i{font-size:18px}
+.feat-hdr-text h3{font-size:13px;font-weight:500;margin:0;line-height:1.3}
+.feat-hdr-text p{font-size:11px;color:var(--tx3);margin:0}
+.feat-body{padding:.75rem 1rem}
+
+/* ── MOOD GRID ── */
+.mood-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:.75rem}
+@media(max-width:500px){.mood-grid{grid-template-columns:1fr 1fr}}
+.mood-card{border-radius:var(--r);padding:.75rem .9rem;border:.5px solid var(--bd)}
+.mood-name{font-size:13px;font-weight:500;margin-bottom:4px}
+.mood-arc{font-size:11px;color:var(--tx2);line-height:1.5}
+
+/* ── DB SCHEMA ── */
+.db-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+@media(max-width:520px){.db-grid{grid-template-columns:1fr}}
+.db-table{border:.5px solid var(--bd);border-radius:var(--r);overflow:hidden}
+.db-header{padding:.5rem .8rem;font-size:12px;font-weight:600;border-bottom:.5px solid var(--bd2);font-family:monospace}
+.db-col{display:flex;justify-content:space-between;padding:.3rem .8rem;border-bottom:.5px solid var(--bd);gap:6px}
+.db-col:last-child{border-bottom:none}
+.db-name{font-family:monospace;font-size:11px;color:var(--tx2)}
+.db-type{font-family:monospace;font-size:10px;color:var(--tx3)}
+.db-pk{color:var(--A);font-weight:600}.db-fk{color:var(--B)}.db-arr{color:var(--P)}
+
+/* ── READING LEVEL ── */
+.rl-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+@media(max-width:500px){.rl-grid{grid-template-columns:1fr}}
+.rl-card{border-radius:var(--r);border:.5px solid var(--bd);overflow:hidden}
+.rl-header{padding:.6rem 1rem;font-size:13px;font-weight:500;border-bottom:.5px solid var(--bd2)}
+.rl-item{display:flex;gap:8px;padding:.35rem 1rem;border-bottom:.5px solid var(--bd);font-size:12px;align-items:flex-start}
+.rl-item:last-child{border-bottom:none}
+.rl-label{color:var(--tx3);min-width:110px;flex-shrink:0;font-size:11px;padding-top:1px}
+.rl-val{color:var(--tx2);line-height:1.5}
+
+/* ── PROGRESS BAR ── */
+.prog-bar{height:6px;border-radius:100px;background:var(--bd);margin-top:5px;overflow:hidden}
+.prog-fill{height:100%;border-radius:100px}
+
+/* ── OUT OF SCOPE ── */
+.oos-item{display:flex;gap:10px;align-items:flex-start;padding:.5rem 0;border-bottom:.5px solid var(--bd)}
+.oos-item:last-child{border-bottom:none}
+.oos-icon{width:26px;height:26px;border-radius:var(--r);background:var(--RL2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.oos-icon i{font-size:14px;color:var(--R)}
+
+/* ── RISK ── */
+.risk-row{display:flex;gap:10px;align-items:flex-start;padding:.65rem 0;border-bottom:.5px solid var(--bd)}
+.risk-row:last-child{border-bottom:none}
+.risk-num{width:22px;height:22px;border-radius:50%;background:var(--RL2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--R);flex-shrink:0;margin-top:1px}
+
+/* ── SVG wrap ── */
+.svg-w{overflow-x:auto;width:100%;padding:.25rem 0}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+
+/* ── LANDING SECTION ── */
+.lp-section{border-left:3px solid var(--bd2);padding-left:.9rem;margin-bottom:.75rem}
+.lp-num{font-size:11px;color:var(--tx3);font-weight:500;margin-bottom:2px}
+.lp-title{font-size:13px;font-weight:500;margin-bottom:3px;color:var(--tx)}
+.lp-desc{font-size:12px;color:var(--tx2)}
+
+/* ── STACK PILLS ── */
+.stack-group{margin-bottom:.65rem}
+.stack-label{font-size:11px;color:var(--tx3);font-weight:500;letter-spacing:.04em;margin-bottom:5px}
+.stack-pills{display:flex;flex-wrap:wrap;gap:5px}
+.sp{font-size:11px;padding:3px 10px;border-radius:100px;border:.5px solid var(--bd);background:var(--bg2);color:var(--tx2)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ── HEADER ── -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-title">Adventures Of</div>
+      <div class="hdr-sub">AI-generated personalised children's storybooks — 8 illustrated pages authored and illustrated by AI from a parent's photos and a short child profile. No account required. Story created and read in minutes.</div>
+    </div>
+    <div class="status-pills">
+      <span class="spill" style="background:var(--GL);color:var(--G);border-color:var(--G)"><i class="ti ti-check" style="font-size:11px;vertical-align:-1px"></i> MVP Production-Ready</span>
+      <span class="spill" style="background:var(--PL);color:var(--P);border-color:var(--P)">June 2026</span>
+      <span class="spill" style="background:var(--AL);color:var(--A);border-color:var(--A)">Ages 3–7</span>
+    </div>
+  </div>
+  <div class="g4" style="margin-bottom:0">
+    <div class="kpi"><div class="kpi-l">Story pages</div><div class="kpi-v" style="color:var(--P)">8</div><div class="kpi-s">Per story, fully illustrated</div><div class="kpi-bar" style="width:80%;background:var(--P)"></div></div>
+    <div class="kpi"><div class="kpi-l">Target gen time</div><div class="kpi-v" style="color:var(--T)">&lt;90s</div><div class="kpi-s">End-to-end</div><div class="kpi-bar" style="width:90%;background:var(--T)"></div></div>
+    <div class="kpi"><div class="kpi-l">Completion target</div><div class="kpi-v" style="color:var(--A)">&gt;70%</div><div class="kpi-s">Wizard completion rate</div><div class="kpi-bar" style="width:70%;background:var(--A)"></div></div>
+    <div class="kpi"><div class="kpi-l">Success rate target</div><div class="kpi-v" style="color:var(--B)">&gt;95%</div><div class="kpi-s">Including fallback stories</div><div class="kpi-bar" style="width:95%;background:var(--B)"></div></div>
+  </div>
+</div>
+
+<!-- ── NAV ── -->
+<div class="nav">
+  <button class="nb on" onclick="show('s1')"><i class="ti ti-layout-dashboard"></i>Overview</button>
+  <button class="nb" onclick="show('s2')"><i class="ti ti-user-circle"></i>User Flow</button>
+  <button class="nb" onclick="show('s3')"><i class="ti ti-sparkles"></i>Core Features</button>
+  <button class="nb" onclick="show('s4')"><i class="ti ti-code"></i>Tech Stack</button>
+  <button class="nb" onclick="show('s5')"><i class="ti ti-home"></i>Landing Page</button>
+  <button class="nb" onclick="show('s6')"><i class="ti ti-chart-bar"></i>Metrics & Risks</button>
+  <button class="nb" onclick="show('s7')"><i class="ti ti-circle-off"></i>Out of Scope</button>
+</div>
+
+<!-- ════════════════════════════════════════
+     S1 · OVERVIEW
+════════════════════════════════════════ -->
+<div id="s1" class="sec on">
+
+<div class="g2">
+  <div>
+    <div class="card">
+      <h3>The problem</h3>
+      <p>Generic personalised books on the market do a <strong>name swap</strong>. They change "Emma" to "Lily" in a pre-written story with stock art that looks nothing like the child. Parents pay premium prices for something that feels templated. Kids lose interest quickly because the character doesn't feel like <em>them</em>.</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:.5rem">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <i class="ti ti-x" style="color:var(--R);font-size:16px;margin-top:1px;flex-shrink:0"></i>
+          <span style="font-size:13px;color:var(--tx2)">Illustrations bear <strong>no resemblance</strong> to the child</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <i class="ti ti-x" style="color:var(--R);font-size:16px;margin-top:1px;flex-shrink:0"></i>
+          <span style="font-size:13px;color:var(--tx2)">Stories <strong>not adapted</strong> to the child's actual interests</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <i class="ti ti-x" style="color:var(--R);font-size:16px;margin-top:1px;flex-shrink:0"></i>
+          <span style="font-size:13px;color:var(--tx2)">Reading level <strong>ignored</strong> — vocabulary doesn't match child's age</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <i class="ti ti-x" style="color:var(--R);font-size:16px;margin-top:1px;flex-shrink:0"></i>
+          <span style="font-size:13px;color:var(--tx2)"><strong>One-size-fits-all</strong> content — re-read engagement drops quickly</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>The solution</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <i class="ti ti-check" style="color:var(--T);font-size:16px;margin-top:1px;flex-shrink:0"></i>
+          <span style="font-size:13px;color:var(--tx2)"><strong>Uploaded photos</strong> → child-likeness in every illustration via fal.ai Flux Pro</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <i class="ti ti-check" style="color:var(--T);font-size:16px;margin-top:1px;flex-shrink:0"></i>
+          <span style="font-size:13px;color:var(--tx2)"><strong>Child profile</strong> (name, age, interests, toy, mood, family phrase) shapes narrative and world</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <i class="ti ti-check" style="color:var(--T);font-size:16px;margin-top:1px;flex-shrink:0"></i>
+          <span style="font-size:13px;color:var(--tx2)"><strong>Reading level calibration</strong> auto-selected by age — vocabulary and sentence structure matched</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <i class="ti ti-check" style="color:var(--T);font-size:16px;margin-top:1px;flex-shrink:0"></i>
+          <span style="font-size:13px;color:var(--tx2)"><strong>Theme and mood selection</strong> controls emotional tone and story arc</span>
+        </div>
+      </div>
+      <div class="clt" style="background:var(--TL);margin-top:.75rem;margin-bottom:0">
+        <i class="ti ti-star" style="color:var(--T)"></i>
+        <div style="font-size:12px;color:var(--tx2)">The result is <strong>8 illustrated pages</strong> that feel authored for one specific child — every story is unique.</div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h3>Target users</h3>
+      <div style="border:.5px solid var(--bd);border-radius:var(--r);padding:.75rem;margin-bottom:.6rem;border-left:3px solid var(--P)">
+        <div style="font-size:12px;font-weight:500;color:var(--P);margin-bottom:3px">PRIMARY</div>
+        <div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:3px">Parents of children aged 3–7</div>
+        <div style="font-size:12px;color:var(--tx2)">Read bedtime stories regularly. Want something more engaging and personal than a library book or generic personalised gift.</div>
+      </div>
+      <div style="border:.5px solid var(--bd);border-radius:var(--r);padding:.75rem;border-left:3px solid var(--GR)">
+        <div style="font-size:12px;font-weight:500;color:var(--GR);margin-bottom:3px">SECONDARY</div>
+        <div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:3px">Grandparents · Gift buyers · Educators</div>
+        <div style="font-size:12px;color:var(--tx2)">Family members buying birthday/holiday gifts. Educators and libraries exploring supplemental reading materials.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>What makes each story unique</h3>
+      <table class="tbl">
+        <thead><tr><th>Ingredient</th><th>Seeded from</th></tr></thead>
+        <tbody>
+          <tr><td>Opening hook</td><td>1 of 12 random hooks at prompt time</td></tr>
+          <tr><td>Conflict type</td><td>1 of 12 random conflict types</td></tr>
+          <tr><td>Plot twist</td><td>1 of 10 random twists</td></tr>
+          <tr><td>Superpower / skill</td><td>Child's "proud of" field from profile</td></tr>
+          <tr><td>Obstacle</td><td>Child's "currently learning" challenge</td></tr>
+          <tr><td>Recurring refrain</td><td>Parent's custom "family phrase"</td></tr>
+          <tr><td>Character illustration</td><td>Child's photos via GPT-4V + fal.ai</td></tr>
+          <tr><td>Story arc tone</td><td>Mood selection (6 options)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT vs INCUMBENT COMPARISON -->
+<div class="card">
+<h3>Adventures Of vs existing personalised books</h3>
+<div style="overflow-x:auto">
+<table class="tbl">
+<thead><tr><th>Dimension</th><th>Existing products (Wonderbly etc.)</th><th style="color:var(--T)">Adventures Of</th></tr></thead>
+<tbody>
+<tr><td>Character illustrations</td><td><span class="tag t-red">Generic stock art</span></td><td><span class="tag t-green">AI-generated from uploaded photos</span></td></tr>
+<tr><td>Story narrative</td><td><span class="tag t-red">Pre-written template with name swap</span></td><td><span class="tag t-green">Unique story from child profile every time</span></td></tr>
+<tr><td>Reading level</td><td><span class="tag t-red">One fixed level</span></td><td><span class="tag t-green">Auto-calibrated by age (2 levels, validated)</span></td></tr>
+<tr><td>Interests</td><td><span class="tag t-red">Ignored</span></td><td><span class="tag t-green">Woven into narrative, world, and arc</span></td></tr>
+<tr><td>Mood / tone</td><td><span class="tag t-red">Fixed</span></td><td><span class="tag t-green">6 mood options (Calm, Adventure, Bravery, etc.)</span></td></tr>
+<tr><td>Account required</td><td><span class="tag t-amber">Required</span></td><td><span class="tag t-green">No — session ID only, no sign-up</span></td></tr>
+<tr><td>Delivery time</td><td><span class="tag t-amber">Days (physical), hours (digital)</span></td><td><span class="tag t-green">&lt;90 seconds to reading</span></td></tr>
+<tr><td>Price</td><td><span class="tag t-amber">$25–$55 per book</span></td><td><span class="tag t-green">Free (MVP — no paywall yet)</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     S2 · USER FLOW
+════════════════════════════════════════ -->
+<div id="s2" class="sec">
+
+<!-- FLOW SVG -->
+<div class="card">
+<h3>4-step wizard — end-to-end flow</h3>
+<div class="svg-w">
+<svg viewBox="0 0 860 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:600px;font-family:inherit">
+<defs>
+  <marker id="fa" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#534AB7"/></marker>
+</defs>
+<!-- Step blocks -->
+<rect x="20" y="30" width="165" height="100" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="40" y="55" font-size="10" font-weight="700" fill="#7F77DD">STEP 1</text>
+<text x="103" y="55" text-anchor="middle" font-size="12" font-weight="500" fill="#26215C">Upload Photos</text>
+<text x="103" y="72" text-anchor="middle" font-size="10" fill="#534AB7">/create/photos</text>
+<text x="103" y="89" text-anchor="middle" font-size="10" fill="#888780">1–3 photos of child</text>
+<text x="103" y="104" text-anchor="middle" font-size="10" fill="#888780">Session ID auto-generated</text>
+<text x="103" y="119" text-anchor="middle" font-size="10" fill="#888780">No account required</text>
+
+<rect x="228" y="30" width="165" height="100" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="248" y="55" font-size="10" font-weight="700" fill="#0F6E56">STEP 2</text>
+<text x="311" y="55" text-anchor="middle" font-size="12" font-weight="500" fill="#04342C">Child Profile</text>
+<text x="311" y="72" text-anchor="middle" font-size="10" fill="#0F6E56">/create/profile</text>
+<text x="311" y="89" text-anchor="middle" font-size="10" fill="#888780">Name · age · nickname</text>
+<text x="311" y="104" text-anchor="middle" font-size="10" fill="#888780">Interests · mood · phrase</text>
+<text x="311" y="119" text-anchor="middle" font-size="10" fill="#888780">Themes to avoid</text>
+
+<rect x="436" y="30" width="165" height="100" rx="10" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+<text x="456" y="55" font-size="10" font-weight="700" fill="#BA7517">STEP 3</text>
+<text x="519" y="55" text-anchor="middle" font-size="12" font-weight="500" fill="#412402">Choose Theme</text>
+<text x="519" y="72" text-anchor="middle" font-size="10" fill="#BA7517">/create/theme</text>
+<text x="519" y="89" text-anchor="middle" font-size="10" fill="#888780">Superhero Quest</text>
+<text x="519" y="104" text-anchor="middle" font-size="10" fill="#888780">Fairy Tale Kingdom</text>
+<text x="519" y="119" text-anchor="middle" font-size="10" fill="#888780">Cartoon style (fixed)</text>
+
+<rect x="644" y="30" width="196" height="100" rx="10" fill="#FAECE7" stroke="#993C1D" stroke-width="1.5"/>
+<text x="664" y="55" font-size="10" font-weight="700" fill="#993C1D">STEP 4</text>
+<text x="742" y="55" text-anchor="middle" font-size="12" font-weight="500" fill="#4A1B0C">Generate &amp; Read</text>
+<text x="742" y="72" text-anchor="middle" font-size="10" fill="#993C1D">/create/generating → /story/:id</text>
+<text x="742" y="89" text-anchor="middle" font-size="10" fill="#888780">Live progress indicator</text>
+<text x="742" y="104" text-anchor="middle" font-size="10" fill="#888780">Poll every 2s · 3 min timeout</text>
+<text x="742" y="119" text-anchor="middle" font-size="10" fill="#888780">8-page reader with nav</text>
+
+<!-- Arrows -->
+<line x1="185" y1="80" x2="226" y2="80" stroke="#534AB7" stroke-width="1.5" marker-end="url(#fa)"/>
+<line x1="393" y1="80" x2="434" y2="80" stroke="#534AB7" stroke-width="1.5" marker-end="url(#fa)"/>
+<line x1="601" y1="80" x2="642" y2="80" stroke="#534AB7" stroke-width="1.5" marker-end="url(#fa)"/>
+<text x="198" y="75" font-size="9" fill="#534AB7">Next</text>
+<text x="406" y="75" font-size="9" fill="#534AB7">Next</text>
+<text x="614" y="75" font-size="9" fill="#534AB7">Create</text>
+</svg>
+</div>
+</div>
+
+<div class="g2">
+  <div class="card">
+    <div class="step">
+      <div class="step-num" style="background:var(--PL);border-color:var(--P);color:var(--P)">1</div>
+      <div class="step-body">
+        <div class="step-title">Upload Photos <span class="step-route">/create/photos</span></div>
+        <p>Parent uploads 1–3 photos of their child. Best results from well-lit, front-facing images. Photos stored securely in Supabase Storage. No account required — a UUID session ID is generated automatically on first visit and stored in <code>localStorage</code>.</p>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:.35rem">
+          <span class="pill">1–3 photos</span><span class="pill">JPG / PNG / HEIC</span><span class="pill">Session auto-created</span>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--TL);border-color:var(--T);color:var(--T)">2</div>
+      <div class="step-body">
+        <div class="step-title">Build the Child's Profile <span class="step-route">/create/profile</span></div>
+        <p><strong>Name</strong>, <strong>age</strong> (3–7), <strong>nickname</strong> — then up to 5 interests from: Space, Animals, Princesses, Superheroes, Cars, Fairies & Magic, Sports, Music, Robots, Art.</p>
+        <p>Also collects: <strong>favourite things</strong> (colour, animal, food, toy), <strong>story mood</strong>, <strong>family phrase</strong> (optional refrain), <strong>themes to avoid</strong>, proud skill, currently learning.</p>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:.35rem">
+          <span class="pill">10 interest options</span><span class="pill">6 moods</span><span class="pill">Optional avoid list</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="step">
+      <div class="step-num" style="background:var(--AL);border-color:var(--A);color:var(--A)">3</div>
+      <div class="step-body">
+        <div class="step-title">Choose a Theme <span class="step-route">/create/theme</span></div>
+        <p>Two themes available at MVP:</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:.4rem 0">
+          <div style="flex:1;min-width:140px;border-radius:var(--r);background:var(--PL);padding:.6rem .75rem;border:.5px solid var(--P)">
+            <div style="font-size:12px;font-weight:500;color:var(--P);margin-bottom:2px">Superhero Quest</div>
+            <div style="font-size:11px;color:var(--PD)">Neighbourhood setting · kindness-driven superpower arc</div>
+          </div>
+          <div style="flex:1;min-width:140px;border-radius:var(--r);background:var(--AL);padding:.6rem .75rem;border:.5px solid var(--A)">
+            <div style="font-size:12px;font-weight:500;color:var(--A);margin-bottom:2px">Fairy Tale Kingdom</div>
+            <div style="font-size:11px;color:var(--AD)">Dragon · castle · jolly king · storybook kingdom</div>
+          </div>
+        </div>
+        <p style="margin:0;font-size:12px">All themes use <strong>Cartoon</strong> illustration style — bold outlines, vivid flat colour.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="background:var(--CL);border-color:var(--C);color:var(--C)">4</div>
+      <div class="step-body">
+        <div class="step-title">Generation & Reading <span class="step-route">/create/story/:id</span></div>
+        <p>App generates while showing a live animated progress indicator. Polls Supabase DB every 2 seconds. Times out after 3 minutes with fallback handling.</p>
+        <p>Story reader: 8 pages shown one at a time — <strong>full illustration + text</strong>, prev/next controls, dot indicators, page counter, and a "Create another" CTA at the end.</p>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:.35rem">
+          <span class="pill">&lt;90s generation</span><span class="pill">Paginated reader</span><span class="pill">Dot nav</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Session-based access — no auth required</h3>
+  <div class="g3">
+    <div style="border-radius:var(--r);background:var(--bg2);padding:.75rem">
+      <div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:4px"><i class="ti ti-key" style="font-size:14px;vertical-align:-2px;color:var(--P);margin-right:4px"></i>How identity works</div>
+      <p style="margin:0;font-size:12px">A UUID session ID is generated on first visit and stored in <code>localStorage</code>. All stories, profiles, and photos are tied to this session ID. No sign-up, no email, no friction.</p>
+    </div>
+    <div style="border-radius:var(--r);background:var(--bg2);padding:.75rem">
+      <div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:4px"><i class="ti ti-clock" style="font-size:14px;vertical-align:-2px;color:var(--T);margin-right:4px"></i>Time to story</div>
+      <p style="margin:0;font-size:12px">Parents reach the story reader in under 5 minutes from landing page. No account, no payment, no confirmation email. Session persists across browser sessions on the same device.</p>
+    </div>
+    <div style="border-radius:var(--r);background:var(--bg2);padding:.75rem">
+      <div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:4px"><i class="ti ti-alert-triangle" style="font-size:14px;vertical-align:-2px;color:var(--A);margin-right:4px"></i>Known limitation</div>
+      <p style="margin:0;font-size:12px">If a user clears storage or switches devices, their story is inaccessible. Acceptable for MVP — must be addressed before paid tier with proper auth.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     S3 · CORE FEATURES
+════════════════════════════════════════ -->
+<div id="s3" class="sec">
+
+<!-- Story Generation -->
+<div class="feat card-flush">
+  <div class="feat-hdr" style="background:var(--PL)">
+    <i class="ti ti-wand" style="color:var(--P)"></i>
+    <div class="feat-hdr-text"><h3 style="color:var(--PD)">Personalised Story Generation</h3><p style="color:var(--P)">GPT-4o generates a unique 8-page story as structured JSON — different every time</p></div>
+  </div>
+  <div class="feat-body">
+    <div class="g2">
+      <div>
+        <h3>What gets woven into every story</h3>
+        <ul>
+          <li>Child's <strong>name</strong> appears throughout narrative</li>
+          <li>Child's <strong>interests</strong> shape the world and side characters</li>
+          <li><strong>Favourite toy</strong> becomes a plot element or lucky charm</li>
+          <li><strong>Family phrase</strong> appears as a recurring refrain (3+ times)</li>
+          <li>"<strong>Proud of</strong>" skill becomes the superpower that resolves the story</li>
+          <li>"<strong>Currently learning</strong>" challenge becomes the obstacle to overcome</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Uniqueness engine</h3>
+        <ul>
+          <li><strong>12</strong> opening hooks seeded randomly at prompt time</li>
+          <li><strong>12</strong> conflict types seeded randomly</li>
+          <li><strong>10</strong> plot twists seeded randomly</li>
+          <li>Story output: structured JSON — title + page text + illustration prompt per page</li>
+          <li>All theme combinations produce distinct narratives</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reading Levels -->
+<div class="feat card-flush">
+  <div class="feat-hdr" style="background:var(--TL)">
+    <i class="ti ti-book-2" style="color:var(--T)"></i>
+    <div class="feat-hdr-text"><h3 style="color:var(--TD)">Reading Level Calibration</h3><p style="color:var(--T)">Auto-selected by age · validated per-page · failing pages auto-rewritten</p></div>
+  </div>
+  <div class="feat-body">
+    <div class="rl-grid">
+      <div class="rl-card">
+        <div class="rl-header" style="background:var(--PL);color:var(--PD)">Beginner &nbsp;<span style="font-weight:400;font-size:11px;color:var(--P)">Ages 3–4</span></div>
+        <div class="rl-item"><span class="rl-label">Sentences/page</span><span class="rl-val">1–2 (strict)</span></div>
+        <div class="rl-item"><span class="rl-label">Words/sentence</span><span class="rl-val">5–9 (strict)</span></div>
+        <div class="rl-item"><span class="rl-label">Vocabulary</span><span class="rl-val">Preschool only</span></div>
+        <div class="rl-item"><span class="rl-label">Dialogue</span><span class="rl-val">Exclamations only — Oh no! Yay!</span></div>
+        <div class="rl-item"><span class="rl-label">Onomatopoeia</span><span class="rl-val">1 per page</span></div>
+        <div class="rl-item"><span class="rl-label">Refrain</span><span class="rl-val">3–5 words · appears 4+ times</span></div>
+        <div class="rl-item"><span class="rl-label">Metaphors</span><span class="rl-val">None (unless physical)</span></div>
+        <div class="rl-item"><span class="rl-label">Story arc</span><span class="rl-val">discover → try → oops → try again → yay</span></div>
+      </div>
+      <div class="rl-card">
+        <div class="rl-header" style="background:var(--TL);color:var(--TD)">Intermediate &nbsp;<span style="font-weight:400;font-size:11px;color:var(--T)">Ages 5–7</span></div>
+        <div class="rl-item"><span class="rl-label">Sentences/page</span><span class="rl-val">2–3 (strict)</span></div>
+        <div class="rl-item"><span class="rl-label">Words/sentence</span><span class="rl-val">8–14</span></div>
+        <div class="rl-item"><span class="rl-label">Vocabulary</span><span class="rl-val">curious, enormous, shimmer, glimmered, whispered</span></div>
+        <div class="rl-item"><span class="rl-label">Dialogue</span><span class="rl-val">Real exchanges on 4+ pages</span></div>
+        <div class="rl-item"><span class="rl-label">Sensory detail</span><span class="rl-val">Every page — sight, sound, texture</span></div>
+        <div class="rl-item"><span class="rl-label">Refrain</span><span class="rl-val">5–8 words · appears 3+ times</span></div>
+        <div class="rl-item"><span class="rl-label">Metaphors</span><span class="rl-val">Exactly 1 gentle metaphor per story</span></div>
+        <div class="rl-item"><span class="rl-label">Story arc</span><span class="rl-val">setup → rising action → false solution → real solution → reflection</span></div>
+      </div>
+    </div>
+    <div class="clt" style="background:var(--BL)">
+      <i class="ti ti-refresh" style="color:var(--B)"></i>
+      <div style="font-size:12px;color:var(--tx2)"><strong>Automatic validation loop:</strong> After generation, the AI validates each page against the level rules. Pages that fail (wrong sentence count, complex vocabulary, missing refrain, etc.) are automatically rewritten in a targeted follow-up prompt before illustrations are produced.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Illustration Gen -->
+<div class="feat card-flush">
+  <div class="feat-hdr" style="background:var(--CL)">
+    <i class="ti ti-photo-ai" style="color:var(--C)"></i>
+    <div class="feat-hdr-text"><h3 style="color:var(--CD)">Illustration Generation</h3><p style="color:var(--C)">fal.ai Flux Pro Kontext · photo-reference · 8 pages · graceful degradation</p></div>
+  </div>
+  <div class="feat-body">
+    <div class="g3">
+      <div>
+        <h3>How it works</h3>
+        <ul>
+          <li>GPT-4V extracts child's appearance details from uploaded photos (safe visual description)</li>
+          <li>Each of 8 illustration prompts incorporates child's appearance + scene description from story</li>
+          <li>Prompts submitted to <code>fal-ai/flux-pro/kontext/max</code></li>
+          <li>Processed in <strong>batches of 2 pages</strong> to stay within edge function timeout limits</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Illustration style</h3>
+        <ul>
+          <li><strong>Cartoon</strong> — bold outlines, vivid flat colour</li>
+          <li>Oversized head (⅓ body), huge expressive eyes</li>
+          <li>Bold primary palette, simple geometric backgrounds</li>
+          <li>Motion lines where appropriate</li>
+          <li>No text in illustrations</li>
+          <li>Always warm, friendly, age-appropriate</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Resilience</h3>
+        <div style="border-radius:var(--r);background:var(--GL);padding:.6rem .75rem;margin-bottom:.5rem">
+          <div style="font-size:12px;font-weight:500;color:var(--T)">Per-page fallback</div>
+          <div style="font-size:11px;color:var(--tx2)">If fal.ai fails for any individual page, that page uses a Pexels stock image. Other pages keep their AI illustrations.</div>
+        </div>
+        <div style="border-radius:var(--r);background:var(--AL);padding:.6rem .75rem">
+          <div style="font-size:12px;font-weight:500;color:var(--A)">Full fallback</div>
+          <div style="font-size:11px;color:var(--tx2)">If fal.ai is completely unavailable, all 8 pages use theme-matched Pexels images. Story always completes.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mood System -->
+<div class="feat card-flush">
+  <div class="feat-hdr" style="background:var(--AL)">
+    <i class="ti ti-mood-happy" style="color:var(--A)"></i>
+    <div class="feat-hdr-text"><h3 style="color:var(--AD)">Mood & Tone System</h3><p style="color:var(--A)">6 moods — each with distinct arc, tone guidance, and vocabulary register</p></div>
+  </div>
+  <div class="feat-body">
+    <div class="mood-grid">
+      <div class="mood-card" style="border-color:var(--P);background:var(--PL)">
+        <div class="mood-name" style="color:var(--PD)">🌙 Bedtime Calm</div>
+        <div class="mood-arc" style="color:var(--PD)">Gentle, quiet, ends in warmth and safety. Slow pacing, soothing vocabulary.</div>
+      </div>
+      <div class="mood-card" style="border-color:var(--A);background:var(--AL)">
+        <div class="mood-name" style="color:var(--AD)">😄 Silly Adventure</div>
+        <div class="mood-arc" style="color:var(--AD)">Playful, absurd moments, belly-laugh joy. Fast pacing, comic vocabulary.</div>
+      </div>
+      <div class="mood-card" style="border-color:var(--C);background:var(--CL)">
+        <div class="mood-name" style="color:var(--CD)">🦁 Bravery</div>
+        <div class="mood-arc" style="color:var(--CD)">Uncertain → courageous → proud. Rising tension, triumph arc.</div>
+      </div>
+      <div class="mood-card" style="border-color:var(--T);background:var(--TL)">
+        <div class="mood-name" style="color:var(--TD)">🤝 Friendship</div>
+        <div class="mood-arc" style="color:var(--TD)">Acts of sharing, listening, helping. Deep belonging as the emotional resolution.</div>
+      </div>
+      <div class="mood-card" style="border-color:var(--B);background:var(--BL)">
+        <div class="mood-name" style="color:var(--BD2)">⭐ Confidence</div>
+        <div class="mood-arc" style="color:var(--BD2)">Self-doubt → inner discovery → self-belief. Identity-affirming arc.</div>
+      </div>
+      <div class="mood-card" style="border-color:var(--G);background:var(--GL)">
+        <div class="mood-name" style="color:var(--GD)">🔍 Curiosity</div>
+        <div class="mood-arc" style="color:var(--GD)">Questions lead to discovery and wonder. Open-ended, knowledge-forward arc.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Analytics Dashboard -->
+<div class="feat card-flush">
+  <div class="feat-hdr" style="background:var(--GRL)">
+    <i class="ti ti-chart-dots" style="color:var(--GR)"></i>
+    <div class="feat-hdr-text"><h3 style="color:#2C2C2A">Internal Analytics Dashboard</h3><p style="color:var(--GR)">/dashboard route · real-time operational and quality metrics</p></div>
+  </div>
+  <div class="feat-body">
+    <div class="g3">
+      <div>
+        <h3>System reliability</h3>
+        <ul>
+          <li>Overall success rate</li>
+          <li>Fallback rate (Pexels / pre-written)</li>
+          <li>Average generation time</li>
+          <li>Stuck stories count</li>
+          <li>OpenAI retry rate</li>
+          <li>fal.ai failure rate</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Story quality scores</h3>
+        <ul>
+          <li><strong>Reading level score</strong> (0–100)</li>
+          <li><strong>Personalization score</strong> (0–100)</li>
+          <li><strong>Uniqueness score</strong> (0–100)</li>
+          <li>Structure validity rate</li>
+          <li>Theme contamination rate</li>
+          <li>Refrain presence rate</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Usage metrics</h3>
+        <ul>
+          <li>Total stories created</li>
+          <li>Theme distribution (Superhero vs Fairy Tale)</li>
+          <li>Volume over last 24h / 7d / 30d</li>
+          <li>Mood selection distribution</li>
+          <li>Age group distribution</li>
+        </ul>
+      </div>
+    </div>
+    <div class="clt" style="background:var(--GRL)">
+      <i class="ti ti-database" style="color:var(--GR)"></i>
+      <div style="font-size:12px;color:var(--tx2)">Powered by the <code>story_evals</code> table — every generation records: <code>used_fallback</code>, <code>generation_time_ms</code>, <code>openai_retries</code>, <code>fal_failures</code>, <code>reading_level_score</code>, <code>personalization_score</code>, <code>uniqueness_score</code>, <code>theme_contamination</code>, <code>refrain_count</code>, <code>page_count_valid</code>.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     S4 · TECH STACK
+════════════════════════════════════════ -->
+<div id="s4" class="sec">
+
+<div class="g2">
+  <div class="card">
+    <h3>Frontend</h3>
+    <div class="stack-group">
+      <div class="stack-label">FRAMEWORK</div>
+      <div class="stack-pills"><span class="sp" style="background:var(--BL);color:var(--B);border-color:var(--B)">React + TypeScript</span><span class="sp" style="background:var(--AL);color:var(--A);border-color:var(--A)">Vite</span></div>
+    </div>
+    <div class="stack-group">
+      <div class="stack-label">ROUTING</div>
+      <div class="stack-pills"><span class="sp">React Router v6</span><span class="sp">Nested wizard layout</span></div>
+    </div>
+    <div class="stack-group">
+      <div class="stack-label">STYLING</div>
+      <div class="stack-pills"><span class="sp">Tailwind CSS</span><span class="sp">Custom 8px spacing system</span><span class="sp">Brand color ramps</span></div>
+    </div>
+    <div class="stack-group">
+      <div class="stack-label">STATE</div>
+      <div class="stack-pills"><span class="sp" style="background:var(--PL);color:var(--P);border-color:var(--P)">WizardContext</span><span class="sp">Single React context</span><span class="sp">Reset on completion</span></div>
+    </div>
+    <div class="div"></div>
+    <h3>Backend</h3>
+    <div class="stack-group">
+      <div class="stack-label">PLATFORM</div>
+      <div class="stack-pills"><span class="sp" style="background:var(--TL);color:var(--T);border-color:var(--T)">Supabase</span></div>
+    </div>
+    <div class="stack-group">
+      <div class="stack-label">COMPUTE</div>
+      <div class="stack-pills"><span class="sp">Edge Function: generate-story</span><span class="sp">Deno runtime</span></div>
+    </div>
+    <div class="stack-group">
+      <div class="stack-label">STORAGE</div>
+      <div class="stack-pills"><span class="sp">Supabase Storage (child-photos)</span><span class="sp">PostgreSQL via Supabase</span></div>
+    </div>
+    <div class="div"></div>
+    <h3>AI / ML</h3>
+    <div class="stack-group">
+      <div class="stack-label">LANGUAGE MODEL</div>
+      <div class="stack-pills"><span class="sp" style="background:var(--PL);color:var(--P);border-color:var(--P)">OpenAI GPT-4o</span><span class="sp">Story generation + validation rewrites</span></div>
+    </div>
+    <div class="stack-group">
+      <div class="stack-label">VISION</div>
+      <div class="stack-pills"><span class="sp">OpenAI GPT-4V</span><span class="sp">Child photo appearance extraction</span></div>
+    </div>
+    <div class="stack-group">
+      <div class="stack-label">IMAGE GENERATION</div>
+      <div class="stack-pills"><span class="sp" style="background:var(--CL);color:var(--C);border-color:var(--C)">fal.ai Flux Pro Kontext</span><span class="sp">Photo reference · 8 pages</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h3>Resilience architecture</h3>
+      <table class="tbl">
+        <thead><tr><th>Component</th><th>Strategy</th><th>Fallback</th></tr></thead>
+        <tbody>
+          <tr><td>OpenAI rate limit</td><td>Up to 5 retries with 21s backoff</td><td>Pre-written stories if all fail</td></tr>
+          <tr><td>Single page illustration</td><td>Per-page try/catch</td><td>Pexels stock image for that page</td></tr>
+          <tr><td>fal.ai complete failure</td><td>All-page fallback trigger</td><td>8 Pexels images (theme-matched)</td></tr>
+          <tr><td>OpenAI complete failure</td><td>generateFallbackStory()</td><td>"Kindness Badge" / "Wobbly Kingdom"</td></tr>
+          <tr><td>Frontend polling</td><td>Check every 2s</td><td>3-minute timeout with error state</td></tr>
+          <tr><td>Edge function timeout</td><td>Batch images (2 per batch)</td><td>Partial story saved on interrupt</td></tr>
+        </tbody>
+      </table>
+      <div class="clt" style="background:var(--GL);margin-top:.75rem;margin-bottom:0">
+        <i class="ti ti-shield-check" style="color:var(--G)"></i>
+        <div style="font-size:12px;color:var(--tx2)"><strong>Two full pre-written fallback stories:</strong> Superhero: "Kindness Badge" and Fairy Tale: "Wobbly Kingdom" — complete with all 8 pages if OpenAI is entirely unavailable. Story always reaches the reader.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Edge function pipeline — what happens inside generate-story</h3>
+      <div style="font-size:12px;color:var(--tx2)">
+        <div style="padding:.3rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="font-weight:600;color:var(--P);min-width:24px">1.</span>Photo analysis — GPT-4V extracts appearance details from uploaded photos</div>
+        <div style="padding:.3rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="font-weight:600;color:var(--P);min-width:24px">2.</span>Story generation — GPT-4o writes unique 8-page structured JSON</div>
+        <div style="padding:.3rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="font-weight:600;color:var(--P);min-width:24px">3.</span>Reading level validation — each page checked against level rules</div>
+        <div style="padding:.3rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="font-weight:600;color:var(--A);min-width:24px">3b.</span>Targeted rewrite — failing pages automatically rewritten in follow-up prompt</div>
+        <div style="padding:.3rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="font-weight:600;color:var(--C);min-width:24px">4.</span>Illustration generation — fal.ai generates 8 images in batches of 2</div>
+        <div style="padding:.3rem 0;border-bottom:.5px solid var(--bd);display:flex;gap:8px"><span style="font-weight:600;color:var(--T);min-width:24px">5.</span>Database write — INSERT 8 story_pages, UPDATE story status → complete</div>
+        <div style="padding:.3rem 0;display:flex;gap:8px"><span style="font-weight:600;color:var(--T);min-width:24px">6.</span>story_evals record created with all quality and performance metrics</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DB SCHEMA -->
+<div class="card">
+  <h3>Database schema (PostgreSQL via Supabase)</h3>
+  <div class="db-grid">
+    <div class="db-table">
+      <div class="db-header" style="background:var(--TL);color:var(--TD)">child_profiles</div>
+      <div class="db-col"><span class="db-name db-pk">id</span><span class="db-type">uuid PK</span></div>
+      <div class="db-col"><span class="db-name">name</span><span class="db-type">text NN</span></div>
+      <div class="db-col"><span class="db-name">age</span><span class="db-type">integer NN</span></div>
+      <div class="db-col"><span class="db-name db-arr">interests[]</span><span class="db-type">text[] NN</span></div>
+      <div class="db-col"><span class="db-name">favorite_things</span><span class="db-type">text NN</span></div>
+      <div class="db-col"><span class="db-name">themes_to_avoid</span><span class="db-type">text NN</span></div>
+      <div class="db-col"><span class="db-name">reading_level</span><span class="db-type">text NN</span></div>
+      <div class="db-col"><span class="db-name db-arr">photo_urls[]</span><span class="db-type">text[] NN</span></div>
+      <div class="db-col"><span class="db-name">session_id</span><span class="db-type">text NN (idx)</span></div>
+      <div class="db-col"><span class="db-name db-fk">user_id</span><span class="db-type">uuid FK? null</span></div>
+      <div class="db-col"><span class="db-name">created_at</span><span class="db-type">timestamptz</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-header" style="background:var(--PL);color:var(--PD)">stories</div>
+      <div class="db-col"><span class="db-name db-pk">id</span><span class="db-type">uuid PK</span></div>
+      <div class="db-col"><span class="db-name db-fk">child_profile_id</span><span class="db-type">uuid FK NN</span></div>
+      <div class="db-col"><span class="db-name">title</span><span class="db-type">text NN</span></div>
+      <div class="db-col"><span class="db-name">theme</span><span class="db-type">text NN</span></div>
+      <div class="db-col"><span class="db-name">illustration_style</span><span class="db-type">text NN='cartoon'</span></div>
+      <div class="db-col"><span class="db-name">status</span><span class="db-type">text NN (idx)</span></div>
+      <div class="db-col" style="font-size:10px;color:var(--tx3);padding:.25rem .8rem">pending → generating → complete / failed</div>
+      <div class="db-col"><span class="db-name">page_count</span><span class="db-type">integer NN</span></div>
+      <div class="db-col"><span class="db-name">created_at</span><span class="db-type">timestamptz</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-header" style="background:var(--BL);color:var(--BD2)">story_pages</div>
+      <div class="db-col"><span class="db-name db-pk">id</span><span class="db-type">uuid PK</span></div>
+      <div class="db-col"><span class="db-name db-fk">story_id</span><span class="db-type">uuid FK NN (idx)</span></div>
+      <div class="db-col"><span class="db-name">page_number</span><span class="db-type">integer NN (idx)</span></div>
+      <div class="db-col" style="font-size:10px;color:var(--tx3);padding:.25rem .8rem">composite idx on (story_id, page_number)</div>
+      <div class="db-col"><span class="db-name">text_content</span><span class="db-type">text NN</span></div>
+      <div class="db-col"><span class="db-name">illustration_url</span><span class="db-type">text NN</span></div>
+      <div class="db-col"><span class="db-name">created_at</span><span class="db-type">timestamptz</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-header" style="background:var(--GRL);color:var(--GR)">story_evals</div>
+      <div class="db-col"><span class="db-name db-pk">id</span><span class="db-type">uuid PK</span></div>
+      <div class="db-col"><span class="db-name db-fk">story_id</span><span class="db-type">uuid FK NN</span></div>
+      <div class="db-col"><span class="db-name">used_fallback</span><span class="db-type">boolean</span></div>
+      <div class="db-col"><span class="db-name">generation_time_ms</span><span class="db-type">integer</span></div>
+      <div class="db-col"><span class="db-name">openai_retries</span><span class="db-type">integer</span></div>
+      <div class="db-col"><span class="db-name">fal_failures</span><span class="db-type">integer</span></div>
+      <div class="db-col"><span class="db-name">reading_level_score</span><span class="db-type">integer (0-100)</span></div>
+      <div class="db-col"><span class="db-name">personalization_score</span><span class="db-type">integer (0-100)</span></div>
+      <div class="db-col"><span class="db-name">uniqueness_score</span><span class="db-type">integer (0-100)</span></div>
+      <div class="db-col"><span class="db-name">theme_contamination</span><span class="db-type">boolean</span></div>
+      <div class="db-col"><span class="db-name">refrain_count</span><span class="db-type">integer</span></div>
+      <div class="db-col"><span class="db-name">page_count_valid</span><span class="db-type">boolean</span></div>
+      <div class="db-col"><span class="db-name">created_at</span><span class="db-type">timestamptz</span></div>
+    </div>
+  </div>
+  <div class="clt" style="background:var(--TL)">
+    <i class="ti ti-lock" style="color:var(--T)"></i>
+    <div style="font-size:12px;color:var(--tx2)"><strong>Row Level Security</strong> enabled on all tables. Access gated by <code>session_id</code> header match or <code>user_id</code> match. Storage bucket (<code>child-photos</code>) is public; path: <code>{'{'}session_id{'}'}/{'{'}uuid{'}'}.{'{'}ext{'}'}</code>.</div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     S5 · LANDING PAGE
+════════════════════════════════════════ -->
+<div id="s5" class="sec">
+
+<div class="clt" style="background:var(--PL)">
+  <i class="ti ti-target" style="color:var(--P)"></i>
+  <div>The landing page is designed to <strong>convert first-time visitors into story creators</strong>. Nine sections in a linear scroll — problem framing first, conversion last. Every section reduces a different objection.</div>
+</div>
+
+<div class="g2">
+  <div class="card">
+    <h3>Section structure</h3>
+    <div>
+      <div class="lp-section"><div class="lp-num">SECTION 1</div><div class="lp-title">Header</div><div class="lp-desc">Logo, navigation (Dashboard · How It Works · Create a Story), sticky with scroll-aware styling.</div></div>
+      <div class="lp-section"><div class="lp-num">SECTION 2</div><div class="lp-title">Hero</div><div class="lp-desc">Headline, YouTube demo video (click-to-play), floating social proof cards, dual CTA buttons (primary + secondary).</div></div>
+      <div class="lp-section"><div class="lp-num">SECTION 3</div><div class="lp-title">Problem</div><div class="lp-desc">4 pain points of existing products with competitive contrast. "The book that gathers dust" framing.</div></div>
+      <div class="lp-section"><div class="lp-num">SECTION 4</div><div class="lp-title">Solution</div><div class="lp-desc">Benefits list, how Adventures Of differs, lifestyle visual. Transitions from pain to hope.</div></div>
+      <div class="lp-section"><div class="lp-num">SECTION 5</div><div class="lp-title">How It Works</div><div class="lp-desc">4-step visual process flow. Designed to show simplicity — under 5 minutes from start to reading.</div></div>
+      <div class="lp-section"><div class="lp-num">SECTION 6</div><div class="lp-title">Testimonials</div><div class="lp-desc">Parent quote with 5-star rating. 4 KPIs: 98% re-read rate · 4.9 avg rating · 3.2× more re-reads · 12K+ stories.</div></div>
+      <div class="lp-section"><div class="lp-num">SECTION 7</div><div class="lp-title">Trust Strip</div><div class="lp-desc">Institution logos — schools, libraries, early childhood programs. Social proof for parent confidence.</div></div>
+      <div class="lp-section"><div class="lp-num">SECTION 8</div><div class="lp-title">Final CTA</div><div class="lp-desc">Conversion push with 3 trust markers: safe content · fast generation · family loved.</div></div>
+      <div class="lp-section"><div class="lp-num">SECTION 9</div><div class="lp-title">Footer</div><div class="lp-desc">Brand, product links, copyright.</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h3>Headline KPIs shown in testimonials section</h3>
+      <div class="g2" style="margin-bottom:.75rem">
+        <div class="kpi"><div class="kpi-l">Re-read rate</div><div class="kpi-v" style="color:var(--P)">98%</div><div class="kpi-s">Kids ask to read again</div><div class="kpi-bar" style="width:98%;background:var(--P)"></div></div>
+        <div class="kpi"><div class="kpi-l">Avg rating</div><div class="kpi-v" style="color:var(--A)">4.9</div><div class="kpi-s">Out of 5 stars</div><div class="kpi-bar" style="width:98%;background:var(--A)"></div></div>
+        <div class="kpi"><div class="kpi-l">More re-reads</div><div class="kpi-v" style="color:var(--T)">3.2×</div><div class="kpi-s">vs generic books</div><div class="kpi-bar" style="width:64%;background:var(--T)"></div></div>
+        <div class="kpi"><div class="kpi-l">Stories created</div><div class="kpi-v" style="color:var(--B)">12K+</div><div class="kpi-s">And growing</div><div class="kpi-bar" style="width:75%;background:var(--B)"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>CTA hierarchy</h3>
+      <table class="tbl">
+        <thead><tr><th>CTA</th><th>Location</th><th>Copy</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag t-purple">Primary</span></td><td>Hero · Final CTA</td><td>"Create Your Story" → /create/photos</td></tr>
+          <tr><td><span class="tag t-gray">Secondary</span></td><td>Hero</td><td>"See How It Works" → scroll anchor</td></tr>
+          <tr><td><span class="tag t-gray">Navigation</span></td><td>Header (sticky)</td><td>"Create a Story" → /create/photos</td></tr>
+          <tr><td><span class="tag t-gray">Navigation</span></td><td>Header</td><td>"Dashboard" → /dashboard</td></tr>
+          <tr><td><span class="tag t-gray">Navigation</span></td><td>Header</td><td>"How It Works" → scroll anchor</td></tr>
+          <tr><td><span class="tag t-green">End of story</span></td><td>Story reader</td><td>"Create Another Story" → /create/photos</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Trust markers (Final CTA section)</h3>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:120px;border-radius:var(--r);background:var(--GL);padding:.6rem .75rem;text-align:center">
+          <i class="ti ti-shield-check" style="font-size:20px;color:var(--G);display:block;margin-bottom:4px"></i>
+          <div style="font-size:12px;font-weight:500;color:var(--GD)">Safe Content</div>
+          <div style="font-size:11px;color:var(--tx2)">Age-appropriate · parent-controlled</div>
+        </div>
+        <div style="flex:1;min-width:120px;border-radius:var(--r);background:var(--BL);padding:.6rem .75rem;text-align:center">
+          <i class="ti ti-bolt" style="font-size:20px;color:var(--B);display:block;margin-bottom:4px"></i>
+          <div style="font-size:12px;font-weight:500;color:var(--BD2)">Fast Generation</div>
+          <div style="font-size:11px;color:var(--tx2)">Ready to read in minutes</div>
+        </div>
+        <div style="flex:1;min-width:120px;border-radius:var(--r);background:var(--CL);padding:.6rem .75rem;text-align:center">
+          <i class="ti ti-heart" style="font-size:20px;color:var(--C);display:block;margin-bottom:4px"></i>
+          <div style="font-size:12px;font-weight:500;color:var(--CD)">Family Loved</div>
+          <div style="font-size:11px;color:var(--tx2)">12K+ stories · 4.9 rating</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     S6 · METRICS & RISKS
+════════════════════════════════════════ -->
+<div id="s6" class="sec">
+
+<div class="g2">
+  <div class="card">
+    <h3>Success metrics</h3>
+    <div style="margin-bottom:.75rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:13px;color:var(--tx)"><strong>Wizard completion rate</strong></span>
+        <span style="font-size:13px;font-weight:500;color:var(--P)">&gt; 70%</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:70%;background:var(--P)"></div></div>
+      <div style="font-size:11px;color:var(--tx3);margin-top:2px">Users who start the wizard and complete a story</div>
+    </div>
+    <div style="margin-bottom:.75rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:13px;color:var(--tx)"><strong>Generation success rate</strong></span>
+        <span style="font-size:13px;font-weight:500;color:var(--T)">&gt; 95%</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:95%;background:var(--T)"></div></div>
+      <div style="font-size:11px;color:var(--tx3);margin-top:2px">Including fallback stories — story always reaches reader</div>
+    </div>
+    <div style="margin-bottom:.75rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:13px;color:var(--tx)"><strong>Avg reading level score</strong></span>
+        <span style="font-size:13px;font-weight:500;color:var(--B)">&gt; 80</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:80%;background:var(--B)"></div></div>
+      <div style="font-size:11px;color:var(--tx3);margin-top:2px">0–100 scale measured by story_evals table</div>
+    </div>
+    <div style="margin-bottom:.75rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:13px;color:var(--tx)"><strong>Avg personalization score</strong></span>
+        <span style="font-size:13px;font-weight:500;color:var(--A)">&gt; 75</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:75%;background:var(--A)"></div></div>
+      <div style="font-size:11px;color:var(--tx3);margin-top:2px">0–100 scale — how much child-specific data appears in story</div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:13px;color:var(--tx)"><strong>Avg generation time</strong></span>
+        <span style="font-size:13px;font-weight:500;color:var(--C)">&lt; 90s</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:90%;background:var(--C)"></div></div>
+      <div style="font-size:11px;color:var(--tx3);margin-top:2px">End-to-end — photo upload to story reader</div>
+    </div>
+    <div class="div"></div>
+    <p style="font-size:12px;color:var(--tx3)"><strong>Re-read engagement</strong> tracked qualitatively via testimonials in MVP — not yet instrumented in code. Post-MVP: track page opens and repeat views via analytics events.</p>
+  </div>
+  <div class="card">
+    <h3>Known risks</h3>
+    <div>
+      <div class="risk-row">
+        <div class="risk-num">1</div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:3px">fal.ai latency / availability <span class="tag t-amber" style="margin-left:4px">Medium</span></div>
+          <p style="margin:0;font-size:12px">Illustration generation is the longest and least reliable step. Fallback images are functional but not personalised — child doesn't appear in them. Pexels images are theme-matched but generic.</p>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-num">2</div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:3px">OpenAI rate limits <span class="tag t-amber" style="margin-left:4px">Medium</span></div>
+          <p style="margin:0;font-size:12px">Under load, retries add significant latency. Rate limit strategy handles 1–2 concurrent users comfortably. Needs job queue architecture before scaling beyond that.</p>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-num">3</div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:3px">Session loss <span class="tag t-amber" style="margin-left:4px">Medium</span></div>
+          <p style="margin:0;font-size:12px">If a user clears storage or switches devices, their story is inaccessible. Acceptable for MVP, must be addressed before paid tier with proper authentication.</p>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-num">4</div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:3px">Photo privacy <span class="tag t-red" style="margin-left:4px">High</span></div>
+          <p style="margin:0;font-size:12px">Child photos are stored in a public Supabase Storage bucket. Access requires knowing the path, but should move to authenticated private storage (signed URLs, 30-day TTL) before scale.</p>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-num">5</div>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:3px">Edge function timeout <span class="tag t-amber" style="margin-left:4px">Medium</span></div>
+          <p style="margin:0;font-size:12px">Supabase edge functions have a wall-clock limit. Batching mitigates this (2 images per batch) but very slow fal.ai responses can still cause timeouts, leaving story stuck in 'generating' state.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+     S7 · OUT OF SCOPE
+════════════════════════════════════════ -->
+<div id="s7" class="sec">
+
+<div class="clt" style="background:var(--GRL)">
+  <i class="ti ti-circle-off" style="color:var(--GR)"></i>
+  <div>The following features are <strong>known gaps acknowledged for post-MVP</strong>. None block the current release — each is a deliberate deferral to keep the MVP focused and shippable.</div>
+</div>
+
+<div class="g2">
+  <div class="card">
+    <h3>Deferred features</h3>
+    <div>
+      <div class="oos-item">
+        <div class="oos-icon"><i class="ti ti-user-circle"></i></div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:2px">User accounts &amp; authentication</div><div style="font-size:12px;color:var(--tx2)">Session-based only. Stories not recoverable after session loss or device switch. Required before any paid tier.</div></div>
+      </div>
+      <div class="oos-item">
+        <div class="oos-icon"><i class="ti ti-books"></i></div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:2px">Story saving / library</div><div style="font-size:12px;color:var(--tx2)">No persistent per-user story history. Each session is ephemeral. Post-MVP: personal library with thumbnails and re-read tracking.</div></div>
+      </div>
+      <div class="oos-item">
+        <div class="oos-icon"><i class="ti ti-file-type-pdf"></i></div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:2px">PDF / print export</div><div style="font-size:12px;color:var(--tx2)">Story reader only — no download. Post-MVP: PDF export and Printful POD integration for physical books.</div></div>
+      </div>
+      <div class="oos-item">
+        <div class="oos-icon"><i class="ti ti-palette"></i></div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:2px">More illustration styles</div><div style="font-size:12px;color:var(--tx2)">Storybook and Watercolor styles are defined in the AI prompt system but not exposed in the UI. Only Cartoon available at MVP.</div></div>
+      </div>
+      <div class="oos-item">
+        <div class="oos-icon"><i class="ti ti-map"></i></div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:2px">More themes</div><div style="font-size:12px;color:var(--tx2)">Only Superhero Quest and Fairy Tale Kingdom available. Post-MVP: Space Explorer, Ocean Adventure, Dinosaur World, and more.</div></div>
+      </div>
+      <div class="oos-item">
+        <div class="oos-icon"><i class="ti ti-users"></i></div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:2px">Age range expansion</div><div style="font-size:12px;color:var(--tx2)">Currently ages 3–7. Teen and adult reading tiers not supported. Requires new reading level specs and different narrative conventions.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Infrastructure &amp; compliance gaps</h3>
+    <div>
+      <div class="oos-item">
+        <div class="oos-icon"><i class="ti ti-trash"></i></div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:2px">Photo deletion post-processing</div><div style="font-size:12px;color:var(--tx2)">Photos remain in storage bucket after generation is complete. Post-MVP: 30-day TTL auto-deletion and private bucket with signed URLs.</div></div>
+      </div>
+      <div class="oos-item">
+        <div class="oos-icon"><i class="ti ti-credit-card"></i></div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:2px">Payment / monetisation</div><div style="font-size:12px;color:var(--tx2)">No paywall, no credits, no subscription at MVP. All stories free. Post-MVP: subscription model with monthly story delivery and character continuity.</div></div>
+      </div>
+      <div class="oos-item">
+        <div class="oos-icon"><i class="ti ti-share"></i></div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:2px">Email / share flow</div><div style="font-size:12px;color:var(--tx2)">No way to share or send a story to another device. Story lives only in the browser. Post-MVP: share link, email delivery, family sharing.</div></div>
+      </div>
+      <div class="oos-item">
+        <div class="oos-icon"><i class="ti ti-accessible"></i></div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--tx);margin-bottom:2px">Accessibility audit</div><div style="font-size:12px;color:var(--tx2)">Basic semantic HTML throughout but no formal WCAG 2.1 AA review has been completed. Required before any public institution (library, school) integration.</div></div>
+      </div>
+    </div>
+    <div class="div"></div>
+    <h3>Post-MVP priority order</h3>
+    <table class="tbl">
+      <thead><tr><th>#</th><th>Feature</th><th>Why it unlocks</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>User accounts + auth</td><td>Paid tier, story library, multi-device</td></tr>
+        <tr><td>2</td><td>Photo deletion / private storage</td><td>Privacy compliance, COPPA, institution trust</td></tr>
+        <tr><td>3</td><td>PDF / print export</td><td>Gift use case, higher-value product</td></tr>
+        <tr><td>4</td><td>Payment + subscription</td><td>Revenue, character continuity moat</td></tr>
+        <tr><td>5</td><td>Email + share flow</td><td>Word of mouth, gifting, grandparent segment</td></tr>
+        <tr><td>6</td><td>More themes</td><td>Replay value, interest range expansion</td></tr>
+        <tr><td>7</td><td>Accessibility audit</td><td>School / library partnerships</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+</div><!-- /page -->
+<script>
+function show(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  const m={s1:0,s2:1,s3:2,s4:3,s5:4,s6:5,s7:6};
+  document.querySelectorAll('.nb')[m[id]].classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
