@@ -2,25 +2,26 @@
 
 ## Product intent & audience
 
-- Vite + React starter (Node.js toolchain); actual product appears to be a personal **portfolio website** (contains links to GitHub profile "shilpashams" on the site).
+- Vite + React starter (Node.js toolchain); actual product is a personal **portfolio website** (links to GitHub profile "shilpashams").
 
 ## Brand personality & voice
 
-- Personal developer/creator portfolio; no distinct brand voice inferred yet beyond what `.bolt/prompt` mandates.
+- Personal developer/creator portfolio; no distinct brand voice beyond `.bolt/prompt` requirements.
 
 ## Visual design & UX direction
 
-- Built with Tailwind CSS classes, React hooks, and lucide-react icons (per `.bolt/prompt`; no separate UI/theme/icon packages).
-- Site includes outbound GitHub profile links; link targets should account for repo visibility (private repos won't render for visitors).
+- Tailwind CSS, React hooks, lucide-react icons only (no extra UI/theme/icon packages per `.bolt/prompt`).
+- Outbound GitHub profile links exist; link targets should account for repo visibility (private repos won't render for visitors).
 
 ## Decisions, constraints & rationale
 
-- Project is **not connected to GitHub**; the repo the user expected was never created (Bolt-side, not a code issue).
-- Troubleshooting guidance given (2025-05 era Bolt flows): create repo via GitHub icon in project; reconnect via GitHub App configure/authorize; new repos are private by default; only the project owner can connect GitHub.
-- Do not treat GitHub-connection issues as app bugs; they live outside the codebase.
+- Project is **not connected to GitHub**; the expected repo was never created (Bolt-side, not a code issue). Troubleshooting given: create repo via GitHub icon, reconnect via GitHub App; new repos are private by default; only the owner can connect.
+- **Contact form email sending is not functional** — the project uses Resend for the contact form, but no Resend API key is currently stored in Bolt Secrets.
+- Key management guidance given: revoke API keys on the issuing service's dashboard (e.g., Resend API Keys page), then remove from Bolt via database icon → Secrets. `SUPABASE_`-prefixed keys are built-in and cannot be deleted. Deleting from Bolt does not revoke the key with the service.
 
 ## Open questions & assumptions
 
-- Assumed: portfolio content is the current codebase's purpose — confirm actual scope.
-- Unknown: whether user will reconnect GitHub and make the repo public; whether portfolio GitHub links should be updated once repos exist.
-- No confirmed design system (colors, typography) beyond Tailwind defaults — not yet established.
+- Confirm portfolio content is the codebase's actual scope.
+- Unknown: whether user will reconnect GitHub / make the repo public; whether GitHub links should be updated once repos exist.
+- No confirmed design system (colors, typography) beyond Tailwind defaults.
+- Whether the user wants to re-establish Resend email sending with a new key is unresolved.
